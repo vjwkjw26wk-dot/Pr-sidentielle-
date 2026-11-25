@@ -80,3 +80,14 @@ def test_identite_dette(envs):
     tr = ref["trajectoire"]
     for t in range(2027, 2047):
         assert abs(tr.dette[t] - tr.dette[t - 1] + tr.solde[t]) / tr.pib_nominal[t] < 1e-6
+
+
+def test_requalification_sur_part_additionnelle(envs):
+    """v1.1b : sans investissement additionnel (additionnalité nulle), la requalification ne crée aucune dépense
+    (la part non additionnelle est déjà dans la référence)."""
+    base = {**V11, "hors_apu_additionnalite": 0.0}
+    e0 = _effet(envs, "melenchon", ["L33"], base)
+    e1 = _effet(envs, "melenchon", ["L33"], {**base, "requalification": 1.0})
+    X.AUDIT.update({"hors_apu_additionnalite": None})
+    for t in (2030, 2040):
+        assert abs(e1["variante"]["trajectoire"].solde_pib[t] - e0["variante"]["trajectoire"].solde_pib[t]) < 1e-9

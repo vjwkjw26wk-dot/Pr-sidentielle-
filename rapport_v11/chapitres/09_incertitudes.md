@@ -78,15 +78,19 @@ Chaque résultat (indicateur × candidat × horizon) est classé par une règle 
 
 **1. L'investissement hors budget de LFI.**
 
-!!FIG:audit_lfi_hors_apu|L'investissement hors budget fait passer le PIB de LFI à vingt ans de −1,7 % (sans lui) à +5,2 % (intégralement additionnel et productif) ; une requalification en dépense publique transformerait le gain de dette en coût.|LFI, lecture A : PIB et dette selon l'hypothèse sur l'investissement de 100 Md€ hors budget (écarts à la référence). Source : modèle.!!
+!!FIG:audit_lfi_hors_apu|L'investissement hors budget fait passer le PIB de LFI à vingt ans de −1,7 % (sans lui) à +5,2 % (intégralement additionnel et productif) ; un reclassement comptable du pôle et de ses opérations transformerait le gain de dette en coût.|LFI, lecture A : PIB et dette selon l'hypothèse sur l'investissement de 100 Md€ hors budget (écarts à la référence). Source : modèle.!!
 
 Sans l'investissement hors budget, le programme de LFI produirait un PIB inférieur de 1,7 % à la référence à vingt
 ans et une dette inférieure de 29 points ; avec l'hypothèse centrale (50 % additionnel, montée en trois ans), −1,4 % et
-−45 points ; en borne haute (100 % immédiat, effet d'offre), +5,2 % et −39 points. Si la moitié des montants était
-requalifiée en dépense publique, l'écart de dette serait presque nul à vingt ans (−7 points) ; si la totalité
-l'était, la dette serait **supérieure** de 32 points à la référence. **C'est la question qui conditionne le plus le
-diagnostic budgétaire du programme de LFI, et elle ne peut pas être tranchée sans le schéma juridique et financier du
-pôle public.**
+−45 points ; en borne haute (100 % immédiat, effet d'offre), +5,2 % et −39 points. Le risque comptable a deux formes
+(audit B) : si la moitié des investissements additionnels était réalisée par des emprunteurs classés dans les
+administrations (collectivités, hôpitaux), la dette du programme serait inférieure de 26 points à la référence à
+vingt ans (l'effet propre de la mesure sur la dette serait nul) ; si tous les emprunteurs l'étaient **et** si le pôle
+lui-même était classé dans les administrations (son encours de prêts, environ 31 points de PIB en 2046, s'ajoutant à
+la dette brute), la dette serait **supérieure** de 24 points à la référence. **C'est la question qui conditionne le
+plus le diagnostic budgétaire du programme de LFI, et elle ne peut pas être tranchée sans le schéma juridique et
+financier du pôle public.** S'y ajoute une question de faisabilité : 100 Md€ par an représentent près de 80 % du flux
+annuel de placements financiers des ménages (128 Md€ en 2025).
 
 **2. La vitesse de retour au potentiel.** Avec $\rho = 0{,}1$, les effets de demande durent deux fois plus longtemps :
 le PIB de LFI à dix ans passe de −0,8 % à +0,3 % ; la dette d'Horizons à vingt ans de +17 à +32 points.

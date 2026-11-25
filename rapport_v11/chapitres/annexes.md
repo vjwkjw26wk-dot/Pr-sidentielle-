@@ -19,7 +19,10 @@
 | Additionnalité nette de l'investissement hors APU | 25 % | 50 % | 100 % | [H] | `simulateur/executer.py`, `HORS_APU` |
 | Montée en charge de l'investissement hors APU | 5 ans | 3 ans | immédiate | [H] | idem |
 | Élasticité de la production au capital (hors APU) | 0 | 0 | 0,08 | [L] | idem |
-| Part requalifiée en dépense publique | — | 0 | — | [H], variantes 50 % et 100 % | `AUDIT["requalification"]` |
+| Part de l'investissement additionnel réalisée par des emprunteurs des APU | — | 0 | — | [H], variantes 50 % et 100 % (v1.1b : sur la part additionnelle) | `AUDIT["requalification"]` |
+| Collecte effective des 100 Md€ | — | 100 % | — | [H], variante 50 % | `AUDIT["hors_apu_mobilisation"]` |
+| Coût des bonifications et pertes à la charge de l'État | — | 0 | — | [H], variante 1 % de l'encours par an | `AUDIT["hors_apu_cout_encours"]` |
+| Durée d'amortissement des prêts du pôle | — | 20 ans | — | [H] (encours, classement de l'organisme) | `AUDIT["hors_apu_maturite"]` |
 | Érosion des prélèvements sur les entreprises | 5 % | 15 % | 40 % | [H] | `RECETTES_CIBLEES` |
 | Érosion des prélèvements sur la finance | 10 % | 30 % | 60 % | [L] | idem |
 | Érosion de la taxe sur les patrimoines > 100 M€ | 10 puis 15 % | 25 puis 35 % | 50 % | [L] (ISF, M13) | idem |

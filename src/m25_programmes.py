@@ -144,7 +144,8 @@ def traduire(curseurs: dict, env_hist, nom: str = "programme", statique: dict | 
         mm["conso"] = float(statique["ajustement_conso_M€"])
         mm.setdefault("variante_pmc", "central"); mm.setdefault("variante_distribution", "central")
     return {"ecarts": _ecarts(ref, var), "mesure_menages": mm, "curseurs": curseurs, "nom": nom,
-            "comportements": info.get("comportements"), "microsimulation_reprise": micro}
+            "comportements": info.get("comportements"), "microsimulation_reprise": micro,
+            "hors_apu": {k: info.get(k) for k in ("hors_apu_encours_Md€_2025", "hors_apu_additionnel_Md€_2025")}}
 
 
 def _ecarts(ref, var) -> dict:

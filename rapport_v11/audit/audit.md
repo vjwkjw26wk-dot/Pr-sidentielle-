@@ -274,6 +274,132 @@ Pour LFI, la lecture B 1.1 demande davantage d'effort qu'en 1.0 (7,2 points de P
 que la lecture A améliore moins le solde ; le PIB y est plus faible. Pour le RN et Horizons, la lecture B est
 pratiquement inchangée.
 
+
+# Audit B — le pôle public bancaire et les 100 Md€ d'investissement supplémentaires de LFI
+
+## Ce que dit le programme, et ce que le modèle en fait
+
+LFI propose de porter l'investissement annuel du pôle public financier (Caisse des dépôts, Bpifrance, La Banque
+postale) de 100 à 200 Md€, soit **100 Md€ de prêts supplémentaires par an**, financés par une réorientation non
+contraignante et rémunérée de l'épargne (livret B, plafond du Livret A relevé à 30 000 €, centralisation accrue). Ce
+ne sont pas des dépenses budgétaires : ce sont des **prêts**, donc des dettes pour les emprunteurs et des engagements
+pour le pôle. Aucun schéma juridique et financier détaillé n'est publié : l'audit ne lui substitue pas une
+architecture inventée ; il encadre les cas possibles par des scénarios.
+
+Dans la version 1.1, le modèle retient : investissement réellement supplémentaire $I^{add}_t = a \times c \times
+100 \times r_t$ Md€ (euros de 2025, volume constant), avec $a$ l'additionnalité nette (50 %), $c$ la part des
+100 Md€ effectivement collectée et prêtée (100 %), $r_t$ la montée en charge (3 ans, à partir de 2028) ; aucune
+dépense publique dans le scénario central ; effet d'offre nul au centre.
+
+## Vérifications dans le code et les sorties
+
+| Point vérifié | Constat | Statut |
+|---|---|---|
+| Conversion Md€ → volume | montant en euros de 2025 déflaté par le prix de la FBCF de 2025, puis constant en volume | correct |
+| Montée en charge et calendrier | 1/3, 2/3 puis 100 % de 2028 à 2030 ; effet d'offre (variante) à partir de l'année suivant l'investissement | correct |
+| Double compte de la demande | le volume entre une seule fois dans la demande d'investissement ; il ne crée aucune dépense des APU ; les recettes ne viennent que de l'activité induite | correct |
+| Double compte avec l'investissement public (L32) | canaux distincts ; L32 seule passe par la dépense publique | correct |
+| Reproduction | le scénario central reproduit exactement la lecture A 1.1 (PIB +1,01 % et dette −13,97 points à cinq ans) | correct |
+| **Requalification** | appliquée aux 100 Md€ **bruts**, y compris la part non additionnelle, qui est déjà dans la référence (financée autrement) | **incohérence : double compte, corrigée** |
+| Classement de l'organisme lui-même | non distingué du classement des opérations ; or la dette de Maastricht est **brute** : si le pôle était classé dans les APU, l'encours de ses prêts s'ajouterait à la dette sans affecter le déficit | **lacune, ajoutée en scénario** |
+| Coût de l'épargne, bonifications, pertes | non représentés ; à la charge de l'État s'il prête sous le coût de ses ressources ou couvre des pertes | **lacune, ajoutée en scénario** |
+| Contrainte de collecte | les 100 Md€ supposés intégralement collectés chaque année | **lacune, ajoutée en scénario** |
+| Éviction de l'investissement privé | non endogène : l'investissement des sociétés réagit positivement (accélérateur) ; l'éviction n'est représentée que par $a < 1$ | simplification, signalée |
+| Contenu en importations | celui de la FBCF des administrations (construction surtout) ; les investissements de transition (équipements énergétiques) en importent probablement davantage | simplification, signalée (effet sur le PIB plutôt surestimé) |
+
+## Mobilisation de l'épargne : stock et flux
+
+En 2025, le flux net des principaux placements financiers des ménages a été de **128,4 Md€** (129,3 Md€ en 2024,
+Banque de France, *Épargne des ménages* 2025T4), essentiellement vers l'assurance-vie et les droits à pension ;
+l'encours de l'assurance-vie dépasse 2 100 Md€. Trouver 100 Md€ **supplémentaires chaque année** revient à orienter
+vers le pôle l'équivalent de près de **80 % du flux annuel** de placements financiers des ménages, ou à drainer
+des encours existants. Le relèvement du plafond du Livret A est une mobilisation de **stock**, ponctuelle (30 à 40 Md€
+selon LFI pour le logement), pas un flux annuel.
+
+Conséquences : (1) une collecte durable de 100 Md€ par an n'est pas établie ; (2) l'épargne réorientée finance
+aujourd'hui autre chose (dont des titres publics via l'assurance-vie, et le crédit bancaire) : la réorientation
+évince d'autres financements, ce que l'additionnalité nette doit refléter, et peut réduire la demande de titres de
+l'État (effet de taux, non estimable ici : testé en illustration à +25 points de base) ; (3) seul le produit $a
+\times c$ (investissement réellement additionnel) compte pour l'activité : une additionnalité de 50 % avec une
+collecte complète équivaut, pour la demande, à une additionnalité totale de 50 Md€ collectés.
+
+## Comptabilisation publique et risque de reclassement
+
+Deux mécanismes distincts, à ne pas confondre :
+
+1. **Reclassement des opérations.** Les prêts consentis à des emprunteurs classés dans les administrations publiques
+   (collectivités, hôpitaux, universités, établissements publics) financent des dépenses d'investissement de ces
+   administrations : elles entrent dans le déficit et la dette, quel que soit le prêteur. Les prêts aux entreprises
+   privées et aux entreprises publiques marchandes n'y entrent pas ; les bailleurs sociaux sont en général classés
+   hors des administrations (producteurs marchands), sous réserve de leur statut. Seule la part **additionnelle**
+   de ces investissements est nouvelle par rapport à la référence.
+2. **Reclassement de l'organisme.** Si le pôle était classé dans les administrations publiques (organisme agissant
+   pour le compte de l'État, sans autonomie de décision ou sans risque de marché), ses emprunts (ressources
+   d'épargne) s'ajouteraient à la dette brute de Maastricht. Les prêts étant des actifs financiers, le déficit ne
+   serait pas affecté, sauf bonifications, pertes et dotations en capital.
+
+Ni l'un ni l'autre ne peut être présumé nul ou total : le scénario central les fixe à zéro, les scénarios « partiel »
+et « intégral » les bornent.
+
+## Scénarios : programme complet de LFI (lecture A)
+
+!!TAB_HORSAPU_PROGRAMME!!
+
+*Écarts à la référence. Dans le scénario intégral, la dette comprend l'encours des prêts du pôle (amortissement
+linéaire sur 20 ans [H]) : +9,0 points de PIB en 2031, +20,6 en 2036, +30,6 en 2046. « Substitution importante » :
+additionnalité 25 % et OAT +25 points de base à partir de 2028 (illustratif, non estimé).*
+
+## Contribution de l'investissement hors budget (scénario − programme sans cette mesure)
+
+!!FIG:audit_b_horsapu|L'investissement hors budget ajoute au plus 0,9 point de PIB à dix ans ; son effet sur la dette va de −33 à +53 points à vingt ans selon l'additionnalité et le classement comptable.|Contribution de la mesure L33 au programme de LFI : PIB à dix ans (%) et dette à dix et vingt ans (points de PIB). Source : modèle, phase8b.!!
+
+!!TAB_HORSAPU_CONTRIBUTION!!
+
+Lecture :
+
+- **Activité.** La contribution au PIB est proportionnelle à l'investissement réellement additionnel : +1,0 % à cinq
+  ans au centre, +0,5 % avec 25 Md€ additionnels, +2,0 % avec 100 Md€. Elle s'estompe ensuite (retour au potentiel),
+  faute d'effet d'offre au centre. L'investissement des sociétés augmente légèrement (accélérateur) : le modèle ne
+  produit pas d'éviction de l'investissement privé au-delà de celle supposée dans $a$.
+- **Finances publiques.** Sans reclassement, la mesure améliore le solde par les recettes induites (+0,6 point à cinq
+  ans au centre) et réduit la dette (−16,5 points à vingt ans, dont une part par l'inflation). Le coût des
+  bonifications et pertes (1 % de l'encours par an, illustratif) en retire environ 30 % à vingt ans. Un reclassement
+  de la moitié des opérations annule l'effet sur la dette ; un reclassement intégral (opérations et organisme)
+  transforme la mesure en une hausse de dette de 28 points à dix ans et 53 points à vingt ans, dont 31 points d'encours
+  de prêts de l'organisme.
+- **Mobilisation insuffisante** et **additionnalité faible** donnent les mêmes effets macroéconomiques (même
+  investissement additionnel, 25 Md€) mais pas le même encours : avec 50 Md€ collectés, l'exposition au risque de
+  reclassement de l'organisme est divisée par deux.
+
+## Correction effectuée et comparaison avant / après
+
+| | Version 1.1 | Version 1.1b (corrigée) |
+|---|---|---|
+| Requalification de 50 % | dépense publique = 50 % des **100 Md€ bruts** | 50 % de l'investissement **additionnel** des emprunteurs publics |
+| Dette à vingt ans, programme LFI, requalification 50 % | −6,6 points | −25,9 points |
+| Requalification intégrale | dépense publique = 100 Md€ par an | opérations : 50 Md€ additionnels en dépense publique ; organisme : encours des prêts en dette brute |
+| Dette à vingt ans, programme LFI, reclassement intégral | +32,0 points | +24,0 points (dont +30,6 d'encours de l'organisme) |
+| Scénario central | inchangé | inchangé (PIB +1,0 / −0,8 / −1,4 % ; dette −14 / −25 / −45 points) |
+
+La correction relève d'une incohérence (double compte de la part non additionnelle, déjà présente dans la référence)
+et non d'un choix de paramètre. Le scénario extrême reste très défavorable, mais pour une raison mieux identifiée :
+le classement du pôle lui-même dans les administrations, qui ajouterait son encours de prêts à la dette brute.
+
+## Décision
+
+- **Le module n'est pas refondu** : l'additionnalité de 50 % et la montée en charge sur trois ans sont correctement
+  implémentées. Elles restent des hypothèses [H] sans fondement empirique direct (aucune évaluation ex post d'un
+  dispositif comparable en France) ; elles sont conservées faute de raison démontrée de les changer, avec des
+  bornes de 25 % à 100 %.
+- **Une incohérence est corrigée** (requalification), et trois paramètres sont ajoutés pour les scénarios
+  (collecte, coût de l'encours, classement de l'organisme), neutres dans le scénario central.
+- **Incertitude majeure.** Faute de schéma juridique et financier publié, l'effet de la mesure sur la dette publique
+  va, à vingt ans, d'environ −33 points (100 % additionnel, rien de reclassé) à +53 points (reclassement intégral).
+  Le diagnostic budgétaire du programme de LFI en dépend davantage que de toute autre hypothèse du modèle.
+- **Point d'attention sur la collecte** : 100 Md€ par an représentent près de 80 % du flux annuel de placements
+  financiers des ménages ; une collecte inférieure réduirait l'investissement additionnel et l'effet sur l'activité,
+  mais aussi l'exposition au risque de reclassement.
+
 # Recommandations pour la suite
 
 1. Endogénéiser les taux souverains dans le scénario central (prime de risque estimée, crédibilité des règles), ou

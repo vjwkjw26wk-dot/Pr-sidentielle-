@@ -61,8 +61,10 @@ reclasser un organisme qui agit pour le compte de l'État.
 
 **Nouvelle architecture.** L'investissement additionnel est $I^{add}_t = a \times 100 \times m_t$ Md€ (en euros de
 2025, indexés), où $a$ est l'**additionnalité nette** (part des projets qui n'auraient pas été réalisés, nette de
-l'éviction des autres crédits financés par la même épargne) et $m_t$ la montée en charge. Une fraction $q$ peut être
-requalifiée en dépense publique (elle s'ajoute alors au déficit et à la dette). Un effet d'offre optionnel applique
+l'éviction des autres crédits financés par la même épargne) et $m_t$ la montée en charge. Une fraction $q$ de l'investissement
+additionnel peut être réalisée par des emprunteurs classés dans les administrations (elle s'ajoute alors au déficit et
+à la dette) ; le pôle lui-même peut être classé dans les administrations (son encours de prêts s'ajoute alors à la
+dette brute). L'audit B du volume *Audit scientifique* détaille ces cas. Un effet d'offre optionnel applique
 au capital additionnel l'élasticité du capital public.
 
 | Paramètre | Basse | Centrale | Haute | Statut et justification |
@@ -70,7 +72,9 @@ au capital additionnel l'élasticité du capital public.
 | Additionnalité nette $a$ | 25 % | 50 % | 100 % (v1.0) | [H] aucune donnée ne permet de la mesurer ex ante ; 100 % est une borne, pas une valeur centrale |
 | Montée en charge | 5 ans | 3 ans | immédiate (v1.0) | [H] aucun calendrier publié |
 | Effet d'offre (élasticité) | 0 | 0 | 0,08 | [L] investissements de transition largement substitutifs (Pisani-Ferry et Mahfouz, 2023) ; 0,08 = capital public (Bom et Ligthart, 2014) |
-| Requalification $q$ | 0 | 0 | 0 | variantes à 50 % et 100 % ; la question ne peut pas être tranchée sans le schéma juridique du pôle public |
+| Part de l'investissement additionnel réalisée par des emprunteurs des APU $q$ | 0 | 0 | 0 | variantes à 50 % et 100 % (audit B) ; non tranchable sans le schéma du pôle |
+| Collecte effective $c$ (part des 100 Md€) | — | 100 % | — | variante à 50 % (100 Md€ ≈ 80 % du flux annuel de placements des ménages) |
+| Classement du pôle dans les APU | — | non | — | variante : encours des prêts ajouté à la dette brute |
 
 La « basse » est défavorable à l'activité, la « haute » favorable. Le financement par l'épargne réglementée n'est pas
 représenté comme une baisse de la consommation (l'épargne existe déjà) ; son effet passe par l'additionnalité nette.

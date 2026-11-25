@@ -456,10 +456,13 @@ def construire(scenario: dict, mod, central=None, journal=None):
                 # (élasticité du capital public appliquée à la part additionnelle), part requalifiée en dépense des APU.
                 niv = AUDIT["niveau_hors_apu"]
                 a_, n_ = HORS_APU["additionnalite"][niv], HORS_APU["montee"][niv]
+                if AUDIT.get("hors_apu_additionnalite") is not None:
+                    a_ = float(AUDIT["hors_apu_additionnalite"])
                 e_k, rq = HORS_APU["elasticite_offre"][niv], AUDIT.get("requalification", 0.0)
+                mob = float(AUDIT.get("hors_apu_mobilisation", 1.0))      # part des 100 Md€ effectivement collectée et prêtée
                 prof = {a: (min(1.0, (a - debut + 1) / n_) if a >= debut else 0.0) for a in var.autres_investissements.index}
                 base_ai = float(var.autres_investissements[A0])
-                var.autres_investissements = pd.Series({a: v * (1 + a_ * md * prof[a] * 1e3 / float(m_.p_fbcf[A0]) / base_ai)
+                var.autres_investissements = pd.Series({a: v * (1 + a_ * mob * md * prof[a] * 1e3 / float(m_.p_fbcf[A0]) / base_ai)
                                                         for a, v in var.autres_investissements.items()})
                 if e_k:
                     kg, niv_prev, prod = 0.0, 0.0, {}
@@ -467,14 +470,26 @@ def construire(scenario: dict, mod, central=None, journal=None):
                         niv_a = e_k / PART_CAPITAL_PUBLIC * kg / (pib0 / 1e3) if a > debut else 0.0
                         prod[a] = niv_a - niv_prev
                         niv_prev = niv_a
-                        kg = kg * (1 - DEPRECIATION_PUBLIQUE) + a_ * md * prof.get(a, 0.0)
+                        kg = kg * (1 - DEPRECIATION_PUBLIQUE) + a_ * mob * md * prof.get(a, 0.0)
                     base_p = var.productivite if var.productivite is not None else pd.Series(dtype=float)
                     var.productivite = pd.Series({a: float(base_p.get(a, 0.0)) + prod.get(a, 0.0) for a in var.population_active.index})
-                if rq:
+                # encours des prêts du pôle (Md€ de 2025) : prêts bruts mob × md × montée, amortis linéairement sur T ans [H]
+                T_ = int(AUDIT.get("hors_apu_maturite", 20))
+                prets = {a: mob * md * prof.get(a, 0.0) for a in sorted(idx_nom)}
+                encours = {t: sum(l * max(0.0, 1 - (t - s_) / T_) for s_, l in prets.items() if s_ <= t) for t in prets}
+                cout = float(AUDIT.get("hors_apu_cout_encours", 0.0))
+                if rq or cout:
+                    # v1.1b (audit B) : la requalification ne porte que sur l'investissement ADDITIONNEL réalisé par des
+                    # emprunteurs classés dans les APU (la part non additionnelle est déjà dans la référence : la compter
+                    # était un double compte de la v1.1) ; coût des bonifications et pertes à la charge de l'État :
+                    # cout × encours par an, en dépense publique.
                     base_r = var.autres_depenses_pib
-                    var.autres_depenses_pib = pd.Series({a: float(base_r.get(a, ratio0)) + rq * md * prof.get(a, 0.0) * 1e3 / pib0
+                    var.autres_depenses_pib = pd.Series({a: float(base_r.get(a, ratio0))
+                                                         + (rq * a_ * mob * md * prof.get(a, 0.0) + cout * encours.get(a, 0.0)) * 1e3 / pib0
                                                          for a in var.population_active.index})
-                comport["hors_apu_v11"] = {"additionnalite": a_, "montee_ans": n_, "elasticite_offre": e_k, "requalification": rq}
+                info["hors_apu_encours_Md€_2025"] = {int(t): float(v) for t, v in encours.items()}
+                info["hors_apu_additionnel_Md€_2025"] = {int(t): float(a_ * mob * md * prof.get(t, 0.0)) for t in prets}
+                comport["hors_apu_v11"] = {"additionnalite": a_, "montee_ans": n_, "elasticite_offre": e_k, "requalification": rq, "mobilisation": mob, "cout_encours": cout}
                 continue
             f = 1 + md * 1e3 / float(m_.p_fbcf[A0]) / float(var.autres_investissements[A0])
             var.autres_investissements = pd.Series({a: v * (f if a >= debut else 1.0) for a, v in var.autres_investissements.items()})

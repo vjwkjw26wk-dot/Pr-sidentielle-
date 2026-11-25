@@ -453,7 +453,7 @@ def figure_mesures_lfi_horsapu():
         return
     sims = [("A_v10", "v1.0 (100 %, immédiat)"), ("A:hors_apu_haute", "100 %, immédiat (v1.1 haute)"), ("A", "50 %, 3 ans (central)"),
             ("A:hors_apu_basse", "25 %, 5 ans (basse)"), ("A:sans_hors_apu", "sans l'investissement hors budget"),
-            ("A:requalification_50", "central + 50 % requalifié en dépense publique"), ("A:requalification_100", "central + 100 % requalifié")]
+            ("A:requalification_50", "central, 50 % des emprunteurs dans les APU"), ("A:requalification_100", "central, 100 % des emprunteurs dans les APU")]
     fig, axs = plt.subplots(1, 2, figsize=(7.4, 3.0))
     gris = ["#0e3d7e", "#2370cd", "#257de0", "#84b9f3", "#999999", "#f47230", "#b85c00"]
     rows = {}
