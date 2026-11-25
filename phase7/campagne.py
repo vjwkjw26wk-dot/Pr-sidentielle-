@@ -65,7 +65,9 @@ def modifier(liste, facteur=1.0, retard=0):
     """Mise en œuvre partielle (facteur appliqué à l'écart à la législation actuelle) ou retardée."""
     out = []
     for cle, v, d, i in liste:
-        if isinstance(v, dict):
+        if isinstance(v, dict) and "md" in v:          # v1.1 : recette ciblée {"md", "assiette"}
+            v = {**v, "md": v["md"] * facteur}
+        elif isinstance(v, dict):
             v = dict(v)
             if facteur != 1.0:
                 v["age"] = 64 + (float(v["age"]) - 64) * facteur

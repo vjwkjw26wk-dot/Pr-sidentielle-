@@ -1,0 +1,18 @@
+---
+title: "Guide de lecture"
+subtitle: "Comprendre le modèle, les graphiques et les limites du rapport « Comparer les programmes présidentiels de 2027 »"
+author: "Projet « Présidentielle » — version 1.1"
+date: "25 novembre 2026"
+lang: fr-FR
+documentclass: article
+classoption: [11pt, a4paper]
+geometry: [margin=2.3cm]
+mainfont: "TeX Gyre Pagella"
+sansfont: "TeX Gyre Heros"
+fontsize: 11pt
+linestretch: 1.1
+numbersections: true
+colorlinks: true
+header-includes: |
+  \input{entete_article.tex}
+---

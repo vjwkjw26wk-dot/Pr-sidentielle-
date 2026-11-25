@@ -1,0 +1,23 @@
+---
+title: "Comparer les programmes présidentiels de 2027"
+subtitle: "Ce qu'un modèle macroéconométrique de la France permet de dire — et ce qu'il ne permet pas de dire"
+author: "Projet « Présidentielle » — modèle macroéconométrique ouvert de l'économie française, version 1.1"
+date: "25 novembre 2026 — corpus des programmes arrêté au 24 novembre 2026"
+lang: fr-FR
+documentclass: book
+classoption: [11pt, a4paper, openany]
+geometry: [margin=2.3cm, top=2.5cm, bottom=2.5cm]
+mainfont: "TeX Gyre Pagella"
+mathfont: "Latin Modern Math"
+sansfont: "TeX Gyre Heros"
+monofont: "DejaVu Sans Mono"
+fontsize: 11pt
+linestretch: 1.12
+toc: true
+numbersections: true
+colorlinks: true
+linkcolor: "bleu"
+urlcolor: "bleu"
+header-includes: |
+  \input{entete.tex}
+---

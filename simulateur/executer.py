@@ -91,6 +91,39 @@ PART_EXPORT_HORS_UE, ELAST_EXPORT_DOUANE = 0.40, 0.8
 COUT_LOGEMENT_SOCIAL, SUBVENTION_LOGEMENT = 170.0, 0.25    # k€ par logement ; part financée par la dépense publique
 ELAST_CAPITAL_PUBLIC, PART_CAPITAL_PUBLIC, DEPRECIATION_PUBLIQUE = 0.08, 0.55, 0.04
 DEBUT_DEFAUT = 2028      # premier budget voté après l'élection présidentielle de 2027
+
+# ---- v1.1 (audit scientifique de novembre 2026) : traductions corrigées, chacune avec une fourchette basse/centrale/haute.
+# AUDIT est modifiable par les scripts (campagne, fourchettes) avant la traduction ; les drapeaux à False reproduisent
+# exactement la version 1.0 (tests de non-régression, tests/test_audit_v11.py).
+AUDIT = {"hors_apu_v11": True, "recettes_v11": True, "niveau_hors_apu": "centrale", "requalification": 0.0,
+         "heures_remunerees": True, "niveau_heures": "centrale", "niveau_recettes": "centrale"}
+# Investissement hors APU (pôle public bancaire) : additionnalité nette [H] — v1.0 : 100 %, signalé comme borne haute ;
+# montée en charge [H] (aucun calendrier publié ; 3,3 points de PIB d'investissement supplémentaire) ; effet d'offre :
+# nul au centre (investissements de transition largement substitutifs, Pisani-Ferry et Mahfouz 2023), élasticité du
+# capital public (Bom et Ligthart 2014) en borne haute. « haute » = favorable à l'activité.
+HORS_APU = {"additionnalite": {"basse": 0.25, "centrale": 0.5, "haute": 1.0},
+            "montee": {"basse": 5, "centrale": 3, "haute": 1},
+            "elasticite_offre": {"basse": 0.0, "centrale": 0.0, "haute": ELAST_CAPITAL_PUBLIC}}
+# Hausse de la durée du travail rémunérée : élasticité de la production par tête à la durée [H] ; centrale = valeur de la
+# v1.0 (1 − COMPENSATION_PRODUCTIVITE_HORAIRE = 0,3) ; « haute » = favorable à l'activité.
+ELAST_PRODUCTION_HEURES = {"basse": 0.15, "centrale": 1 - COMPENSATION_PRODUCTIVITE_HORAIRE, "haute": 0.7}
+# Recettes « ciblées » (anciennes recettes neutres) : érosion de l'assiette (part du rendement annoncé non perçue) et
+# montée en charge. Patrimoine : calendrier de l'ISF de M13 (25 % puis 35 % au centre). « basse » = érosion faible
+# (rendement élevé). Sources : entreprises [H, ordre de grandeur des semi-élasticités de l'assiette de l'IS, Heckemeyer et
+# Overesch 2017] ; finance [L : baisse des volumes après la TTF française de 2012, Colliard et Hoffmann 2017 ;
+# Capelle-Blancard et Havrylchyk 2016] ; fraude [H : rendements annoncés rarement atteints, montée progressive].
+RECETTES_CIBLEES = {
+    "entreprises": {"erosion": {"basse": 0.05, "centrale": 0.15, "haute": 0.40}, "montee": 1},
+    "finance": {"erosion": {"basse": 0.10, "centrale": 0.30, "haute": 0.60}, "montee": 1},
+    "patrimoine": {"erosion": None, "montee": 1},
+    "fraude": {"erosion": {"basse": 0.0, "centrale": 0.25, "haute": 0.50}, "montee": 3},
+    "ue": {"erosion": {"basse": 0.0, "centrale": 0.0, "haute": 0.0}, "montee": 1},
+}
+
+
+def B13_erosion_patrimoine(annees, niveau):
+    import m13_comportements as B13
+    return B13.part_perdue_isf(annees, niveau=niveau)
 HORIZON_DEFAUT = 2032    # fin du mandat
 VARIABLES = {"ecart_production": "Écart de production (% du PIB potentiel, v0.7)", "pib_potentiel": "PIB potentiel (v0.7)",
              "emploi_structurel": "Emploi structurel (milliers, v0.7)", "pib": "PIB en volume (M€ 2015)", "c": "Consommation des ménages", "fbcf": "Investissement", "x": "Exportations",
@@ -169,7 +202,7 @@ def debut_socio_fiscal(mesures) -> int:
 def construire(scenario: dict, mod, central=None, journal=None):
     """Exogènes de référence et du scénario, et informations complémentaires (distribution, M9)."""
     H = scenario.get("hypotheses", {})
-    NIV_COMP = H.get("comportements", "centrale")   # réactions des hauts revenus (M13) : basse, centrale, haute
+    NIV_COMP = H.get("comportements", AUDIT.get("niveau_m13", "centrale"))   # réactions des hauts revenus (M13) : basse, centrale, haute
     NIV7 = H.get("comportements_v07", "centrale")    # v0.7 : intensité des comportements de la phase 3 (basse, centrale, haute)
     NIV7_LEV = NIV7 if NIV7 in ("basse", "centrale", "haute") else "centrale"   # niveau des paramètres propres aux mesures
     # v0.8 : niveaux par famille de paramètres (analyse de sensibilité un à un) : offre_travail, incidence, ac, rd, formation
@@ -374,6 +407,19 @@ def construire(scenario: dict, mod, central=None, journal=None):
             dh = float(p["heures"]) / 35.0 - 1.0
             n = int(p.get("montee", 2))
             perte = (1 - COMPENSATION_PRODUCTIVITE_HORAIRE) * dh          # productivité par tête (log approx.)
+            if dh > 0 and AUDIT["heures_remunerees"]:
+                # v1.1 (audit A-07) : hausse de la durée sous forme d'heures supplémentaires RÉMUNÉRÉES (programme
+                # Horizons : « ≈ 1 000 € par an pour un salarié au SMIC »). En v1.0, la productivité par tête augmentait
+                # (+ e_h × dh) sans hausse du salaire par tête : baisse artificielle du coût salarial unitaire et des prix.
+                # Correction minimale : les heures productives sont rémunérées à la productivité horaire (coût salarial
+                # unitaire inchangé à l'impact) ; exonération des cotisations sur la rémunération supplémentaire.
+                e_h = ELAST_PRODUCTION_HEURES[AUDIT["niveau_heures"]]
+                perte = e_h * dh
+                for k_ in range(n):                                   # même profil que la productivité (n ans)
+                    choc_w[debut + k_] = choc_w.get(debut + k_, 0.0) + float(np.log1p(perte)) / n
+                ajouter_recette_apu(debut, -perte * float(mod.men.d61[A0]))
+                comport["temps_travail_v11"] = {"elasticite_production_heures": e_h, "salaire_par_tete_%": 100 * perte,
+                                                "exoneration_cotisations_M€": perte * float(mod.men.d61[A0])}
             base_p = var.productivite if var.productivite is not None else pd.Series(dtype=float)
             var.productivite = pd.Series({a: float(base_p.get(a, 0.0)) + (perte / n if debut <= a < debut + n else 0.0)
                                           for a in var.population_active.index})
@@ -402,6 +448,34 @@ def construire(scenario: dict, mod, central=None, journal=None):
             # entreprises publiques marchandes) ; effet de demande seul, sans coût pour le solde ni la dette maastrichtienne
             # des APU ; part subventionnée optionnelle (part_publique) comptée en dépense publique.
             md = float(p["md"])
+            if AUDIT["hors_apu_v11"]:
+                # v1.1 (audit A-01) : en v1.0, 100 % additionnel, plein régime dès la première année, sans effet d'offre ni
+                # risque de requalification (borne haute documentée comme telle). Désormais : additionnalité nette a
+                # (part qui n'aurait pas été réalisée sans le pôle public, nette de l'éviction des autres crédits
+                # financés par la même épargne réglementée), montée en charge sur n ans, effet d'offre optionnel
+                # (élasticité du capital public appliquée à la part additionnelle), part requalifiée en dépense des APU.
+                niv = AUDIT["niveau_hors_apu"]
+                a_, n_ = HORS_APU["additionnalite"][niv], HORS_APU["montee"][niv]
+                e_k, rq = HORS_APU["elasticite_offre"][niv], AUDIT.get("requalification", 0.0)
+                prof = {a: (min(1.0, (a - debut + 1) / n_) if a >= debut else 0.0) for a in var.autres_investissements.index}
+                base_ai = float(var.autres_investissements[A0])
+                var.autres_investissements = pd.Series({a: v * (1 + a_ * md * prof[a] * 1e3 / float(m_.p_fbcf[A0]) / base_ai)
+                                                        for a, v in var.autres_investissements.items()})
+                if e_k:
+                    kg, niv_prev, prod = 0.0, 0.0, {}
+                    for a in sorted(idx_nom):
+                        niv_a = e_k / PART_CAPITAL_PUBLIC * kg / (pib0 / 1e3) if a > debut else 0.0
+                        prod[a] = niv_a - niv_prev
+                        niv_prev = niv_a
+                        kg = kg * (1 - DEPRECIATION_PUBLIQUE) + a_ * md * prof.get(a, 0.0)
+                    base_p = var.productivite if var.productivite is not None else pd.Series(dtype=float)
+                    var.productivite = pd.Series({a: float(base_p.get(a, 0.0)) + prod.get(a, 0.0) for a in var.population_active.index})
+                if rq:
+                    base_r = var.autres_depenses_pib
+                    var.autres_depenses_pib = pd.Series({a: float(base_r.get(a, ratio0)) + rq * md * prof.get(a, 0.0) * 1e3 / pib0
+                                                         for a in var.population_active.index})
+                comport["hors_apu_v11"] = {"additionnalite": a_, "montee_ans": n_, "elasticite_offre": e_k, "requalification": rq}
+                continue
             f = 1 + md * 1e3 / float(m_.p_fbcf[A0]) / float(var.autres_investissements[A0])
             var.autres_investissements = pd.Series({a: v * (f if a >= debut else 1.0) for a, v in var.autres_investissements.items()})
             pp = float(p.get("part_publique", 0.0))
@@ -421,6 +495,31 @@ def construire(scenario: dict, mod, central=None, journal=None):
             cal["prix"][debut] = cal["prix"].get(debut, 0.0) + float(np.log1p(REPERCUSSION_IMPOTS_PRODUCTION * md * 1e3 / va_m))
         elif t == "recettes_neutres":
             ajouter_recette_apu(debut, float(p["md"]) * 1e3)
+        elif t == "recette_ciblee":
+            # v1.1 (audit A-02) : recette annoncée dont l'assiette réagit (érosion : optimisation, évasion, baisse des
+            # volumes), avec montée en charge et incidence explicite. « entreprises » : le prélèvement réduit les profits
+            # (compte des sociétés M21 : autofinancement, dividendes) ; « patrimoine », « finance » : très hauts
+            # patrimoines, propension à consommer quasi nulle (pas d'effet de demande, hypothèse inchangée) ;
+            # « fraude » : rendement non certain, montée en charge ; « ue » : moindre transfert à l'étranger (neutre).
+            md, ass = float(p["md"]), p["assiette"]
+            if not AUDIT.get("recettes_v11", True):           # traduction de la version 1.0 (recette neutre)
+                ajouter_recette_apu(debut, md * 1e3)
+                continue
+            niv = AUDIT["niveau_recettes"]
+            n_ = int(p.get("montee", RECETTES_CIBLEES[ass]["montee"]))
+            cal = var.calage
+            nets = {}
+            for a in idx_nom:
+                if a < debut:
+                    continue
+                k = a - debut
+                er = (B13_erosion_patrimoine(k, niv) if ass == "patrimoine" else RECETTES_CIBLEES[ass]["erosion"][niv])
+                nets[a] = md * 1e3 * (1 - er) * min(1.0, (k + 1) / n_)
+                cal["recettes"][a] = cal["recettes"].get(a, 0.0) + nets[a] / pib0 * 100
+            if ass == "entreprises":
+                mm["profits"] = mm.get("profits", 0.0) - md * 1e3 * (1 - RECETTES_CIBLEES[ass]["erosion"][niv])
+            comport.setdefault("recettes_ciblees", []).append({"assiette": ass, "annonce_M€": md * 1e3,
+                                                               "net_M€": {int(a): v for a, v in nets.items()}})
         elif t == "taxe_carbone":
             rec = float(p["euros_tonne"]) * RENDEMENT_EURO_TONNE
             ajouter_niveau("impots_produits", debut, rec / float(apu.d2rec[A0]))

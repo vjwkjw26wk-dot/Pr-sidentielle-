@@ -71,6 +71,8 @@ def _module_microsimulation_fige():
 # Mesures du catalogue sans curseur d'interface, utilisables par la traduction des programmes (corpus, phase 6)
 MESURES_HORS_CURSEURS = {
     "investissement_hors_apu": lambda v: {"type": "investissement_hors_apu", "parametres": {"md": v}},
+    # v1.1 : recette avec érosion d'assiette, montée en charge et incidence (simulateur/executer.py, RECETTES_CIBLEES)
+    "recette_ciblee": lambda v: {"type": "recette_ciblee", "parametres": dict(v)},
     # réforme des retraites complète : v = {"age", "mode", "duree", "duree_mode", "groupe", "groupe_part"}
     "retraites": lambda v: {"type": "age_legal", "parametres": dict(v)},
 }

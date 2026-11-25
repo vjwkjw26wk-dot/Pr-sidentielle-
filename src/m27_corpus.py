@@ -100,8 +100,8 @@ M += [
            "patrimoines nets taxables", "", B, (("isf", _isf(10.0)),),
            "Taux moyen = (montant + rendement de l'IFI remplacé) / assiette ISF 930 Md€.", "oui", "isf"),
     Mesure("L03", L, "patrimoine", "Taxe Zucman (patrimoines supérieurs à 100 M€)", 15.0, 2027, "candidat", "2027",
-           "très grands patrimoines", "", B, (("recettes_neutres", 15.0),),
-           "[H] Assiette (> 100 M€) distincte de celle de l'ISF du modèle : recette sans effet de demande (propension "
+           "très grands patrimoines", "", B, (("recette_ciblee", {"md": 15.0, "assiette": "patrimoine"}),),
+           "[H v1.1 : érosion de l'ISF de M13, 25 % puis 35 %] Assiette (> 100 M€) distincte de celle de l'ISF du modèle : recette sans effet de demande (propension "
            "à consommer quasi nulle) ; l'érosion d'assiette n'est pas représentée (le montant annoncé est une borne "
            "haute). Variante : canal isf (érosion M13).", "partiel", None),
     Mesure("L04", L, "patrimoine", "Réforme des droits de succession", 20.0, 2027, "candidat", "la première année",
@@ -116,14 +116,14 @@ M += [
            B, (("taux_is", ("is_md", 3.0)),), "Paramètres non publiés : taux_is calé sur 3 Md€ par le rendement de référence "
            "de l'IS du modèle (fonction conversion_is).", "oui", "taux_is"),
     Mesure("L08", L, "entreprises", "Taxe universelle sur les multinationales", 5.0, 2027, "candidat", "la première année",
-           "groupes multinationaux", "", B, (("recettes_neutres", 5.0),),
-           "[H] Recette sans effet de demande intérieure (bénéfices en grande partie distribués aux non-résidents).",
+           "groupes multinationaux", "", B, (("recette_ciblee", {"md": 5.0, "assiette": "entreprises"}),),
+           "[H v1.1 : incidence sur les profits, érosion 15 %] Recette sans effet de demande intérieure (bénéfices en grande partie distribués aux non-résidents).",
            "partiel", "taxe_multinationales"),
     Mesure("L09", L, "entreprises", "Renforcement de la taxe sur les services numériques (GAFAM)", 3.9, 2027, "candidat",
-           "2027", "grandes entreprises du numérique", "", B, (("recettes_neutres", 3.9),), "[H] idem L08.", "partiel",
+           "2027", "grandes entreprises du numérique", "", B, (("recette_ciblee", {"md": 3.9, "assiette": "entreprises"}),), "[H] idem L08.", "partiel",
            "recettes_neutres"),
     Mesure("L10", L, "entreprises", "Taxe sur les superprofits", 5.0, 2027, "candidat", "2027", "entreprises", "", B,
-           (("recettes_neutres", 5.0),), "[H] Prélèvement exceptionnel sur profits.", "partiel", "recettes_neutres"),
+           (("recette_ciblee", {"md": 5.0, "assiette": "entreprises"}),), "[H] Prélèvement sur profits, traité comme récurrent (rendement cyclique).", "partiel", "recettes_neutres"),
     Mesure("L11", L, "niches", "Rabot et suppression des niches fiscales et sociales « les plus injustes »", 22.0, 2027,
            "candidat", "2027", "non précisé", "", B, (("transferts_menages", ("md", -11.0)), ("cotisations_employeurs", 11.0)),
            "[H] Composition non publiée : moitié ménages (baisse de revenu disponible), moitié entreprises (hausse du "
@@ -131,13 +131,13 @@ M += [
     Mesure("L12", L, "entreprises", "Fin des exonérations de cotisations au-dessus de 2 SMIC", None, None, "aucun", "",
            "employeurs", "", B, (), "Canal cotisations_employeurs ; montant non publié.", "partiel", "cotisations_employeurs"),
     Mesure("L13", L, "finance", "Taxes sur les transactions financières", 5.0, 2027, "candidat", "2027", "", "", B,
-           (("recettes_neutres", 5.0),), "", "partiel", "taxe_transactions_financieres"),
+           (("recette_ciblee", {"md": 5.0, "assiette": "finance"}),), "[H v1.1] érosion des volumes 30 %.", "partiel", "taxe_transactions_financieres"),
     Mesure("L14", L, "finance", "Taxe sur les rachats d'actions", 2.5, 2027, "candidat", "2027", "", "", B,
-           (("recettes_neutres", 2.5),), "", "partiel", "recettes_neutres"),
+           (("recette_ciblee", {"md": 2.5, "assiette": "entreprises"}),), "[H v1.1] incidence sur les profits.", "partiel", "recettes_neutres"),
     Mesure("L15", L, "finance", "Taxe sur les crypto-actifs", 1.0, 2027, "candidat", "2027", "", "", B,
-           (("recettes_neutres", 1.0),), "", "partiel", "recettes_neutres"),
+           (("recette_ciblee", {"md": 1.0, "assiette": "finance"}),), "", "partiel", "recettes_neutres"),
     Mesure("L16", L, "fraude", "Lutte contre la fraude fiscale", 2.0, 2027, "candidat", "la première année", "", "", B,
-           (("recettes_neutres", 2.0),), "", "partiel", "recettes_neutres"),
+           (("recette_ciblee", {"md": 2.0, "assiette": "fraude"}),), "[H v1.1] non-réalisation 25 %, montée sur 3 ans.", "partiel", "recettes_neutres"),
     # dépenses (montants négatifs : dégradation du solde)
     Mesure("L20", L, "fonction publique", "Dégel et hausse de 10 % du point d'indice", -17.0, 2027, "candidat", "2027",
            "agents publics", "relance par les revenus", B, (("point_indice", 10.0),), "Point d'indice +10 %.", "oui",
@@ -214,7 +214,7 @@ M += [
            "incompatible pour les ressortissants de l'Union (M26, niveau 4) ; cette part n'est pas connue.", "partiel",
            "preference_nationale", part_ue=None),
     Mesure("P04", R, "Union européenne", "Baisse de la contribution au budget de l'Union", 9.0, 2027, "candidat", "2027", "",
-           "", ("RN_PS_BUDGET",), (("recettes_neutres", 9.0),), "Recette nette sans effet de demande.", "oui",
+           "", ("RN_PS_BUDGET",), (("recette_ciblee", {"md": 9.0, "assiette": "ue"}),), "Moindre transfert au reste du monde : sans effet de demande intérieure.", "oui",
            "contribution_ue_reduite"),
     Mesure("P05", R, "État", "Réorganisation de l'État (centralisation de la TVA, transferts aux collectivités et à la "
            "Sécurité sociale votés par le Parlement)", 20.7, 2027, "candidat", "dès 2027", "", "", ("RN_PS_BUDGET",),
@@ -360,6 +360,8 @@ def curseurs(candidat: str, reference, annee: int = 2027, inclure_variantes=Fals
                 out[cle] = v; continue
             if cle in ("age_legal", "age_legal_immediat", "temps_travail"):
                 out[cle] = v
+            elif isinstance(v, dict):                   # v1.1 : recette ciblée, cumulée en Md€
+                out.setdefault(cle, []).append(v)
             else:
                 out[cle] = out.get(cle, 0.0) + v
     return out, hors
@@ -404,7 +406,10 @@ def mesures(candidat: str, reference, scenario=None, annee: int = 2027, inclure_
                 hors.append((m.id, f"{cle} : montant à préciser")); continue
             x = _valeur(m, v, reference, annee)
             if facteur != 1.0:
-                x = NEUTRES[cle] + (x - NEUTRES[cle]) * facteur if cle in ABSOLUS else x * facteur
+                if isinstance(x, dict) and "md" in x:
+                    x = {**x, "md": x["md"] * facteur}
+                else:
+                    x = NEUTRES[cle] + (x - NEUTRES[cle]) * facteur if cle in ABSOLUS else x * facteur
                 if facteur == 0.0:
                     hors.append((m.id, "retirée (incompatibilité européenne)")); continue
             out.append((cle, x, m.debut + report, m.id))
