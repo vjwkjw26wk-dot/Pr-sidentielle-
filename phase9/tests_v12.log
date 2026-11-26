@@ -1,0 +1,55 @@
+F..FF.F....                                                              [100%]
+=================================== FAILURES ===================================
+___________________________ test_smic_sens_et_ordre ____________________________
+
+envs = (<m23_regimes.Environnement object at 0x7fe56ecf3e00>, <m23_regimes.Environnement object at 0x7fe56eb416d0>, {'traject...026: {'effort': 0.0, 'effort_objectif': 0.0, 'effort_conso_publique': 0.0, 'effort_prestations': 0.0, ...}, ...}, ...})
+
+    def test_smic_sens_et_ordre(envs):
+        a, b, _ = _eff(envs, SMIC)
+>       assert _d(a, b, "salaire", 2031, True) > 1.5
+E       AssertionError: assert np.float64(0.04779620798969648) > 1.5
+E        +  where np.float64(0.04779620798969648) = _d(                rnb  ...  mon_ecart_credit_entreprises\nannee                ...                              \n2023   2...5e+06  ...                           0.0\n2047   4.913457e+06  ...                           0.0\n\n[25 rows x 84 columns],                 rnb  ...  mon_ecart_credit_entreprises\nannee                ...                              \n2023   2...8e+06  ...                           0.0\n2047   4.912100e+06  ...                           0.0\n\n[25 rows x 84 columns], 'salaire', 2031, True)
+
+tests/test_v12.py:50: AssertionError
+___________________________ test_smic_v11_plus_doux ____________________________
+
+envs = (<m23_regimes.Environnement object at 0x7fe56ecf3e00>, <m23_regimes.Environnement object at 0x7fe56eb416d0>, {'traject...026: {'effort': 0.0, 'effort_objectif': 0.0, 'effort_conso_publique': 0.0, 'effort_prestations': 0.0, ...}, ...}, ...})
+
+    def test_smic_v11_plus_doux(envs):
+        v11 = _eff(envs, SMIC, {"smic_v12": False}); v12 = _eff(envs, SMIC)
+>       assert _d(*v11[:2], "chomage", 2036) < _d(*v12[:2], "chomage", 2036)
+E       AssertionError: assert np.float64(0.13067821157446424) < np.float64(0.008713620916156017)
+E        +  where np.float64(0.13067821157446424) = _d(*(                rnb  ...  mon_ecart_credit_entreprises\nannee                ...                              \n2023   ...e+06  ...                           0.0\n2047   4.912100e+06  ...                           0.0\n\n[25 rows x 84 columns]), 'chomage', 2036)
+E        +  and   np.float64(0.008713620916156017) = _d(*(                rnb  ...  mon_ecart_credit_entreprises\nannee                ...                              \n2023   ...e+06  ...                           0.0\n2047   4.912100e+06  ...                           0.0\n\n[25 rows x 84 columns]), 'chomage', 2036)
+
+tests/test_v12.py:67: AssertionError
+______________________________ test_rsa_effectifs ______________________________
+
+envs = (<m23_regimes.Environnement object at 0x7fe56ecf3e00>, <m23_regimes.Environnement object at 0x7fe56eb416d0>, {'traject...026: {'effort': 0.0, 'effort_objectif': 0.0, 'effort_conso_publique': 0.0, 'effort_prestations': 0.0, ...}, ...}, ...})
+
+    def test_rsa_effectifs(envs):
+        a, b, _ = _eff(envs, [("rsa_effectifs", 30, 2027)])
+>       assert _d(a, b, "chomage", 2031) < 0
+E       AssertionError: assert np.float64(0.1177764818643734) < 0
+E        +  where np.float64(0.1177764818643734) = _d(                rnb  ...  mon_ecart_credit_entreprises\nannee                ...                              \n2023   2...8e+06  ...                           0.0\n2047   4.896540e+06  ...                           0.0\n\n[25 rows x 84 columns],                 rnb  ...  mon_ecart_credit_entreprises\nannee                ...                              \n2023   2...8e+06  ...                           0.0\n2047   4.912100e+06  ...                           0.0\n\n[25 rows x 84 columns], 'chomage', 2031)
+
+tests/test_v12.py:72: AssertionError
+____________ test_scenarios_100md_coutent[scenario_fonctionnement] _____________
+
+envs = (<m23_regimes.Environnement object at 0x7fe56ecf3e00>, <m23_regimes.Environnement object at 0x7fe56eb416d0>, {'traject...026: {'effort': 0.0, 'effort_objectif': 0.0, 'effort_conso_publique': 0.0, 'effort_prestations': 0.0, ...}, ...}, ...})
+cle = 'scenario_fonctionnement'
+
+    @pytest.mark.parametrize("cle", ["scenario_fonctionnement", "scenario_transferts", "scenario_investissement_public"])
+    def test_scenarios_100md_coutent(envs, cle):
+        a, b, _ = _eff(envs, [(cle, 100 / 3, 2028), (cle, 100 / 3, 2029), (cle, 100 / 3, 2030)])
+>       assert _d(a, b, "dette_pib", 2036) > 5
+E       AssertionError: assert np.float64(-6.623577581181905) > 5
+E        +  where np.float64(-6.623577581181905) = _d(                rnb  ...  mon_ecart_credit_entreprises\nannee                ...                              \n2023   2...9e+06  ...                           0.0\n2047   5.330962e+06  ...                           0.0\n\n[25 rows x 84 columns],                 rnb  ...  mon_ecart_credit_entreprises\nannee                ...                              \n2023   2...8e+06  ...                           0.0\n2047   4.912100e+06  ...                           0.0\n\n[25 rows x 84 columns], 'dette_pib', 2036)
+
+tests/test_v12.py:91: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v12.py::test_smic_sens_et_ordre - AssertionError: assert np...
+FAILED tests/test_v12.py::test_smic_v11_plus_doux - AssertionError: assert np...
+FAILED tests/test_v12.py::test_rsa_effectifs - AssertionError: assert np.floa...
+FAILED tests/test_v12.py::test_scenarios_100md_coutent[scenario_fonctionnement]
+4 failed, 7 passed in 149.81s (0:02:29)

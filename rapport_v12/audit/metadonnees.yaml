@@ -1,0 +1,19 @@
+---
+title: "Audit scientifique du modèle"
+subtitle: "Inventaire hiérarchisé des anomalies, corrections, comparaison avant/après — modèle macroéconométrique « Présidentielle », versions 1.0 → 1.1 → 1.2"
+author: "Projet « Présidentielle » — version 1.2"
+date: "26 novembre 2026"
+lang: fr-FR
+documentclass: article
+classoption: [11pt, a4paper]
+geometry: [margin=2.3cm]
+mainfont: "TeX Gyre Pagella"
+sansfont: "TeX Gyre Heros"
+fontsize: 11pt
+linestretch: 1.1
+numbersections: true
+toc: true
+colorlinks: true
+header-includes: |
+  \input{entete_article.tex}
+---

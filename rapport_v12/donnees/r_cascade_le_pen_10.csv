@@ -1,0 +1,10 @@
+,mesure,libellé,effet,cumul
+0,P10,"P10 — TVA ramenée de 20 % à 5,5 % sur l'électricit…",-0.3700748375887972,-0.3700748375887972
+1,P08,P08 — Âge légal ramené à 62 ans (60 ans pour les c…,-0.2515588106990272,-0.6216336482878244
+2,P13,P13 — Part fiscale pleine dès le deuxième enfant,-0.11689681241975336,-0.7385304607075778
+3,P11,P11 — Exonération d'impôt sur le revenu des moins…,-0.08210064464698164,-0.8206311053545594
+4,P12,"P12 — Permis de conduire gratuit (18 ans, casier v…",-0.06586056809004326,-0.8864916734446027
+5,P05,P05 — Réorganisation de l'État (centralisation de…,0.1839129074532595,-0.7025787659913432
+6,P03,P03 — Économies sur le « coût de l'immigration »,0.3126358551122328,-0.38994291087911037
+7,P04,P04 — Baisse de la contribution au budget de l'Union,0.44350468367127505,0.053561772792164675
+8,interactions,Interactions entre mesures,-0.02450041062380315,0.029061362168361526

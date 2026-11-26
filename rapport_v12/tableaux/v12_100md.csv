@@ -1,0 +1,15 @@
+"Scénario (100 Md€/an, montée 2028-2030, seul)",Taux,PIB 5 a (%),PIB 10 a (%),PIB pot. 10 a (%),Prix 10 a (%),Import. 5 a (%),Solde 5 a (pt),Dette 10 a (pt),Dette 20 a (pt)
+"C1 pôle public bancaire (hors APU, 50 %)",taux exogènes,"+1,0","+0,4","+0,0","+0,6","+2,2","+0,5",−6,−13
+"C1 pôle public bancaire (hors APU, 50 %)",BCE et prime,"+0,9","+0,4","+0,0","+0,6","+2,2","+0,5",−5,−12
+C2a dépense de fonctionnement,taux exogènes,"+3,6","+1,5","+0,2","+4,2","+1,1","−0,3",−7,−2
+C2a dépense de fonctionnement,BCE et prime,"+3,5","+1,4","+0,1","+4,2","+1,1","−0,4",−5,+6
+C2b transferts aux ménages,taux exogènes,"+2,0","+1,2","+0,6","+1,0","+2,5","−2,0",+12,+37
+C2b transferts aux ménages,BCE et prime,"+2,0","+1,2","+0,6","+1,0","+2,4","−2,1",+14,+47
+C2c subventions (baisse d'impôts de production),taux exogènes,"+0,3","+0,1","−0,0","−1,0","+0,4","−3,8",+32,+80
+C2c subventions (baisse d'impôts de production),BCE et prime,"+0,3","+0,1","−0,0","−1,0","+0,4","−3,8",+33,+92
+"C3 investissement public (ε = 0,08)",taux exogènes,"+2,8","+3,4","+3,7","−1,3","+6,3","−2,7",+22,+67
+"C3 investissement public (ε = 0,08)",BCE et prime,"+2,7","+3,3","+3,7","−1,3","+6,3","−2,8",+24,+88
+"C3 investissement de transition (ε = 0,04)",taux exogènes,"+2,6","+2,2","+1,9","+0,1","+6,0","−2,6",+18,+55
+"C3 investissement de transition (ε = 0,04)",BCE et prime,"+2,6","+2,2","+1,9","+0,1","+6,0","−2,7",+20,+71
+C3 investissement sans effet d'offre,taux exogènes,"+2,4","+1,1","+0,1","+1,5","+5,7","−2,4",+15,+44
+C3 investissement sans effet d'offre,BCE et prime,"+2,4","+1,0","+0,1","+1,5","+5,7","−2,5",+17,+55

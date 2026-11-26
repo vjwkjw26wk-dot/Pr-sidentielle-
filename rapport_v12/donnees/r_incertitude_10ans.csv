@@ -1,0 +1,91 @@
+,indicateur,candidat,variante,valeur
+0,PIB (%),melenchon,A,-1.5972129091627014
+1,PIB (%),melenchon,A:oat_382,-1.6095478052849999
+2,PIB (%),melenchon,A:oat_conv400,-1.6021754343809553
+3,PIB (%),melenchon,A:traduction_defavorable,-2.2721313916702885
+4,PIB (%),melenchon,A:traduction_favorable,1.9328581306456971
+5,PIB (%),melenchon,"A:regime:R2, fermeture lente",-0.38602187318272924
+6,PIB (%),melenchon,"A:regime:R2, fermeture rapide",-2.3653049692879606
+7,PIB (%),melenchon,"A:regime:R2, ancrage faible",-1.6993018341713433
+8,PIB (%),melenchon,"A:regime:R2, ancrage fort",-1.5241714997239815
+9,PIB (%),melenchon,A:regime:R2 + BCE et prime,-1.6352740308678924
+10,PIB (%),le_pen,A,-2.8900257024947127
+11,PIB (%),le_pen,A:oat_382,-2.8922909396337655
+12,PIB (%),le_pen,A:oat_conv400,-2.890850513956671
+13,PIB (%),le_pen,A:traduction_defavorable,-2.8900257024947127
+14,PIB (%),le_pen,A:traduction_favorable,-2.8900257024947127
+15,PIB (%),le_pen,"A:regime:R2, fermeture lente",-2.660073424920846
+16,PIB (%),le_pen,"A:regime:R2, fermeture rapide",-3.066095167163414
+17,PIB (%),le_pen,"A:regime:R2, ancrage faible",-2.91104480216228
+18,PIB (%),le_pen,"A:regime:R2, ancrage fort",-2.8739311777290744
+19,PIB (%),le_pen,A:regime:R2 + BCE et prime,-2.838062527442791
+20,PIB (%),philippe,A,2.7104001111334943
+21,PIB (%),philippe,A:oat_382,2.7046774745995124
+22,PIB (%),philippe,A:oat_conv400,2.7071377762902507
+23,PIB (%),philippe,A:traduction_defavorable,1.5439703921042742
+24,PIB (%),philippe,A:traduction_favorable,5.441009079413496
+25,PIB (%),philippe,"A:regime:R2, fermeture lente",1.9081052204350697
+26,PIB (%),philippe,"A:regime:R2, fermeture rapide",3.249064400341803
+27,PIB (%),philippe,"A:regime:R2, ancrage faible",2.7731560407933924
+28,PIB (%),philippe,"A:regime:R2, ancrage fort",2.67234525891283
+29,PIB (%),philippe,A:regime:R2 + BCE et prime,2.6849834057432407
+30,chômage (pt),melenchon,A,-1.5032834418081684
+31,chômage (pt),melenchon,A:oat_382,-1.4959351353402202
+32,chômage (pt),melenchon,A:oat_conv400,-1.499529006319622
+33,chômage (pt),melenchon,A:traduction_defavorable,-0.7105525356984952
+34,chômage (pt),melenchon,A:traduction_favorable,-0.8625835343854753
+35,chômage (pt),melenchon,"A:regime:R2, fermeture lente",-2.324559688348004
+36,chômage (pt),melenchon,"A:regime:R2, fermeture rapide",-0.935600888939403
+37,chômage (pt),melenchon,"A:regime:R2, ancrage faible",-1.0073126262896803
+38,chômage (pt),melenchon,"A:regime:R2, ancrage fort",-1.7598745224077996
+39,chômage (pt),melenchon,A:regime:R2 + BCE et prime,-1.472283985497536
+40,chômage (pt),le_pen,A,-1.6450586783186782
+41,chômage (pt),le_pen,A:oat_382,-1.6463323769271838
+42,chômage (pt),le_pen,A:oat_conv400,-1.6447507132868022
+43,chômage (pt),le_pen,A:traduction_defavorable,-1.6450586783186782
+44,chômage (pt),le_pen,A:traduction_favorable,-1.6450586783186782
+45,chômage (pt),le_pen,"A:regime:R2, fermeture lente",-1.7799485617927981
+46,chômage (pt),le_pen,"A:regime:R2, fermeture rapide",-1.5347688163945055
+47,chômage (pt),le_pen,"A:regime:R2, ancrage faible",-1.526338565140339
+48,chômage (pt),le_pen,"A:regime:R2, ancrage fort",-1.7045283332755004
+49,chômage (pt),le_pen,A:regime:R2 + BCE et prime,-1.6755755684030103
+50,chômage (pt),philippe,A,2.5190998826292823
+51,chômage (pt),philippe,A:oat_382,2.528835458419076
+52,chômage (pt),philippe,A:oat_conv400,2.524047692574305
+53,chômage (pt),philippe,A:traduction_defavorable,2.281886771596719
+54,chômage (pt),philippe,A:traduction_favorable,3.2349835632629276
+55,chômage (pt),philippe,"A:regime:R2, fermeture lente",3.0275022711779513
+56,chômage (pt),philippe,"A:regime:R2, fermeture rapide",2.159269063875046
+57,chômage (pt),philippe,"A:regime:R2, ancrage faible",2.392410979958436
+58,chômage (pt),philippe,"A:regime:R2, ancrage fort",2.580450675580993
+59,chômage (pt),philippe,A:regime:R2 + BCE et prime,2.530924810158986
+60,dette (pt PIB),melenchon,A,-30.975197510084385
+61,dette (pt PIB),melenchon,A:oat_382,-29.75986999151158
+62,dette (pt PIB),melenchon,A:oat_conv400,-30.46955628648257
+63,dette (pt PIB),melenchon,A:traduction_defavorable,-23.107580861939226
+64,dette (pt PIB),melenchon,A:traduction_favorable,-31.854898285381864
+65,dette (pt PIB),melenchon,"A:regime:R2, fermeture lente",-37.39240278835344
+66,dette (pt PIB),melenchon,"A:regime:R2, fermeture rapide",-26.044006104361145
+67,dette (pt PIB),melenchon,"A:regime:R2, ancrage faible",-49.18892655469604
+68,dette (pt PIB),melenchon,"A:regime:R2, ancrage fort",-20.946303035675186
+69,dette (pt PIB),melenchon,A:regime:R2 + BCE et prime,-30.346402053952744
+70,dette (pt PIB),le_pen,A,-1.60289919013033
+71,dette (pt PIB),le_pen,A:oat_382,-1.5702877421385608
+72,dette (pt PIB),le_pen,A:oat_conv400,-1.6206528173363495
+73,dette (pt PIB),le_pen,A:traduction_defavorable,-1.60289919013033
+74,dette (pt PIB),le_pen,A:traduction_favorable,-1.60289919013033
+75,dette (pt PIB),le_pen,"A:regime:R2, fermeture lente",-2.153888662623814
+76,dette (pt PIB),le_pen,"A:regime:R2, fermeture rapide",-1.2263641388500162
+77,dette (pt PIB),le_pen,"A:regime:R2, ancrage faible",-6.213392711100994
+78,dette (pt PIB),le_pen,"A:regime:R2, ancrage fort",0.7386224463784572
+79,dette (pt PIB),le_pen,A:regime:R2 + BCE et prime,-2.7857002924233427
+80,dette (pt PIB),philippe,A,8.979772982384986
+81,dette (pt PIB),philippe,A:oat_382,8.643451101073822
+82,dette (pt PIB),philippe,A:oat_conv400,8.835357840971199
+83,dette (pt PIB),philippe,A:traduction_defavorable,6.511934835940792
+84,dette (pt PIB),philippe,A:traduction_favorable,15.794042478884478
+85,dette (pt PIB),philippe,"A:regime:R2, fermeture lente",12.778472102918954
+86,dette (pt PIB),philippe,"A:regime:R2, fermeture rapide",6.1207256212801155
+87,dette (pt PIB),philippe,"A:regime:R2, ancrage faible",18.826486694134843
+88,dette (pt PIB),philippe,"A:regime:R2, ancrage fort",4.121905195096531
+89,dette (pt PIB),philippe,A:regime:R2 + BCE et prime,9.549719877649096

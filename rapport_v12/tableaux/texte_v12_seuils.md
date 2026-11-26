@@ -1,0 +1,1 @@
+La renégociation devient rentable, coûts compris, en dessous d'un taux de 3,19 % en 2027, 3,13 % en 2031, 3,00 % en 2036 (mensualité actuelle 1 387 €).

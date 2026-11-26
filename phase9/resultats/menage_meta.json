@@ -1,0 +1,36 @@
+{
+ "ratios_net_imposable": {
+  "cadre": [
+   0.7913230613425926,
+   0.8198156105324074
+  ],
+  "journaliste": [
+   0.7915990815033784,
+   0.8200915857263513
+  ]
+ },
+ "mensualite": 1386.7741299346665,
+ "seuils_renegociation": {
+  "2027": 3.186097614845766,
+  "2031": 3.1272880679568513,
+  "2036": 2.9988925195815668
+ },
+ "config": {
+  "brut_cadre": 54000.0,
+  "brut_journaliste": 37000.0,
+  "annee_naissance": 1996,
+  "categorie_journaliste": "prive_non_cadre",
+  "allocation_journaliste": 7650.0,
+  "enfants": 0,
+  "depenses_courantes_part_rd_2026": 0.55,
+  "credit_capital": 280000.0,
+  "credit_taux": 0.034,
+  "credit_duree_ans": 25,
+  "credit_debut": 2025,
+  "valeur_logement_2025": 330000.0,
+  "marge_bancaire": 0.8,
+  "decote_profil": 0.2,
+  "frais_dossier": 1000.0,
+  "garantie_pct": 0.01
+ }
+}

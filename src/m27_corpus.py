@@ -107,9 +107,12 @@ M += [
     Mesure("L04", L, "patrimoine", "Réforme des droits de succession", 20.0, 2027, "candidat", "la première année",
            "héritiers", "", B, (("successions", _succ(20.0)),),
            "Variation du rendement = montant / 18 Md€ (au-delà de la borne de l'interface).", "oui", "successions"),
-    Mesure("L05", L, "impôt sur le revenu", "Impôt sur le revenu à 14 tranches", None, None, "aucun", "au cours du mandat",
-           "contribuables", "", B, (), "Barème non publié : canal ir_t1..ir_t4 identifié, paramètres manquants.",
-           "partiel", "ir_t4"),
+    Mesure("L05", L, "impôt sur le revenu", "Impôt sur le revenu à 14 tranches", None, 2028, "aucun", "au cours du mandat",
+           "contribuables", "", B, (("bareme_ir_complet", {"bareme": None, "variante": "central"}),),
+           "[H v1.2] Barème non publié : trois barèmes hypothétiques à 14 tranches (BAREMES_IR_14 : modéré, central, "
+           "fort ; taux supérieur 55 %, 65 %, 90 %), baisse pour les revenus modestes et moyens, hausse au-delà d'environ "
+           "60 000 € par part ; le central est simulé, les deux autres en variantes. Ce ne sont pas des engagements du "
+           "candidat.", "partiel", None),
     Mesure("L06", L, "entreprises", "Rétablissement de la CVAE sur les plus grandes entreprises", 3.0, 2027, "candidat",
            "2027", "grandes entreprises", "", B, (("impots_production", 3.0),), "Md€ directs.", "oui", "impots_production"),
     Mesure("L07", L, "entreprises", "Réforme de l'impôt sur les sociétés", 3.0, 2027, "candidat", "2027", "sociétés", "",
@@ -294,9 +297,10 @@ M += [
            "Le curseur agit sur les montants, pas sur la durée : montant à chiffrer.", "partiel", None),
     Mesure("H08", P, "minima sociaux", "Baisse de 30 % du nombre d'allocataires du RSA (accompagnement, métiers en tension)",
            None, None, "aucun", "", "allocataires du RSA", "le travail paie plus que l'inactivité", E,
-           (("rsa", -30),), "[H] Le curseur réduit le montant forfaitaire (−30 %) : approximation budgétaire d'une "
-           "baisse des effectifs ; la réponse de participation passe par M15 (gain à l'emploi accru), pas par "
-           "l'accompagnement annoncé ; effet distributif différent d'une baisse d'effectifs.", "partiel", None),
+           (("rsa_effectifs", 30),), "[H v1.2] Baisse des EFFECTIFS (30 % des 1,85 million de foyers, montée sur 3 ans) : "
+           "un tiers des sortants reprend un emploi (prime d'activité), deux tiers sortent sans emploi (perte du RSA). "
+           "v1.1 : baisse de 30 % du montant forfaitaire (microsimulation) et réponse d'offre de travail M15.",
+           "partiel", None),
     Mesure("H09", P, "santé", "Trois jours de carence pour tous (public et privé)", None, None, "aucun", "", "salariés", "",
            E, (), "Pas de canal des indemnités journalières.", "non", None),
     Mesure("H10", P, "familles", "Allocation de 350 € par mois dès le premier enfant, dégressive ; exonération d'impôt "
@@ -368,6 +372,8 @@ def curseurs(candidat: str, reference, annee: int = 2027, inclure_variantes=Fals
 
 
 def _valeur(m: "Mesure", v, reference, annee):
+    if isinstance(v, dict) and "variante" in v and v.get("bareme") is None:   # v1.2 : barème IR hypothétique retenu
+        return {"bareme": [list(x) for x in BAREMES_IR_14[BAREME_IR_RETENU]], "variante": BAREME_IR_RETENU}
     if isinstance(v, tuple) and v[0] == "md":
         return v[1] / (float(reference["pib_nominal"].get(annee)) / 1e3) * 100
     if isinstance(v, tuple) and v[0] == "is_md":
@@ -377,6 +383,18 @@ def _valeur(m: "Mesure", v, reference, annee):
 
 ABSOLUS = ("age_legal", "age_legal_immediat", "temps_travail", "taux_is")  # "retraites" : jamais modulé par M26
 NEUTRES = {"age_legal": 64, "age_legal_immediat": 64, "temps_travail": 35, "taux_is": TAUX_IS_ACTUEL}
+
+
+# v1.2 : barèmes hypothétiques de l'impôt sur le revenu à 14 tranches (seuils par part, revenus 2024, en euros)
+_S = [0, 11_294, 16_000, 21_000, 28_797, 36_000, 45_000, 60_000, 82_341, 110_000, 177_106, 250_000, 400_000, 1_000_000]
+BAREMES_IR_14 = {   # [H] — calés pour encadrer les ordres de grandeur publiés : rendement statique ≈ 5 Md€ (amendement LFI,
+    # simulateur LexImpact ; NUPES 2022 : +4,7 Md€ selon l'Institut Montaigne, taux supérieur 65 %) ; « modéré » proche de la
+    # neutralité ; « fort » : taux de 90 % au-delà de 400 000 € (amendements LFI 2017-2020)
+    "modere": list(zip(_S, [0, .07, .11, .15, .22, .28, .32, .36, .41, .45, .48, .50, .53, .55])),
+    "central": list(zip(_S, [0, .07, .11, .15, .24, .30, .34, .38, .43, .48, .53, .58, .62, .65])),
+    "fort": list(zip(_S, [0, .07, .12, .16, .25, .31, .36, .41, .46, .52, .60, .70, .80, .90])),
+}
+BAREME_IR_RETENU = "central"
 
 
 def mesures(candidat: str, reference, scenario=None, annee: int = 2027, inclure_variantes=False) -> tuple[list, list]:
