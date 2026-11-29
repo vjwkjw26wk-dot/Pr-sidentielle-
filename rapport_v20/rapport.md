@@ -1,8 +1,8 @@
 ---
 title: "Le laboratoire du modèle et l'étude des migrations"
-subtitle: "Rapport d'étape — version 2.0"
+subtitle: "Rapport d'étape — version 2.1"
 author: "Projet « Présidentielle » — modèle macroéconométrique ouvert de l'économie française"
-date: "29 novembre 2026 — remplace pour les sujets traités le rapport 1.2 du 26 novembre 2026"
+date: "29 novembre 2026 — version 2.1 : référence v1.2 (remplace la version 2.0 du même jour, conservée)"
 lang: fr-FR
 documentclass: report
 classoption: [11pt, a4paper]
@@ -31,6 +31,10 @@ référence. Ensuite le premier grand chantier économique, **les migrations** :
 façon indépendante de tout programme, calé sur le recensement, puis soumis à une contre-expertise interne. Enfin la
 **reprise de la mesure du RN** sur le « coût de l'immigration » avec ce nouvel outil. Les retraites, deuxième
 chantier, ne sont pas encore traitées : le chapitre 5 en donne le plan.
+
+**Version de référence.** Ce rapport s'appuie sur la **v1.2** du modèle. Tous les résultats ont été vérifiés
+compatibles avec la v1.2 comme avec la v1.0 : le moteur est le même et les deux campagnes sont reproduites à
+l'identique (§2.1).
 
 **Comment lire les résultats.** Chaque information porte l'une de quatre étiquettes : [F] fait observé,
 [E] estimation publiée, [H] hypothèse du modèle, [O] opinion. Un résultat du modèle est une estimation
@@ -117,22 +121,34 @@ concret.
 
 # Version de référence et confrontation
 
-## Constat d'audit : la version 1.2 n'est pas reproductible depuis le dépôt
+## Référence v1.2, compatibilité avec la v1.0
 
-Les versions 1.1 et 1.2 (audits des 25 et 26 novembre) ont été produites dans des sessions qui ne pouvaient pas
-écrire dans le dépôt. Leur code n'existe que dans des fichiers remis à part. **La seule version reconstructible à
-l'identique est la v1.0** (gel du 25 novembre). Elle sert donc de référence provisoire au laboratoire :
+**Ce qui a changé entre la version 2.0 et la version 2.1 de ce rapport.** La version 2.0 prenait la v1.0 pour
+référence : le code des versions 1.1 et 1.2 n'était pas encore sur le dépôt. Il y a été poussé depuis. Les branches
+`audit-v1.1` et `audit-v1.2` ont été fusionnées dans le laboratoire, **sans conflit**, car la v1.2 ne modifie que la
+**traduction des programmes** (simulateur, corpus, cas types). Le moteur, l'environnement calibré et le module de
+retraites sont identiques. **La référence du laboratoire est désormais la v1.2.**
 
-- les données re-téléchargées (121 fichiers) ont des **empreintes identiques** à celles du gel ;
-- les deux environnements calibrés ont été reconstruits (≈ 50 minutes chacun) ;
-- le banc d'essai réévalue les chocs standard et les programmes des trois candidats, et mesure l'écart à la
-  campagne enregistrée (annexe B).
+**Contrôles de compatibilité**, tous satisfaits :
 
-Les corrections des versions 1.1 et 1.2 (SMIC segmenté, RSA par les effectifs, barème de l'IR à 14 tranches,
-additionnalité de l'investissement hors administrations, recettes ciblées, 37 heures) sont inscrites au registre
-(V12-01). Elles seront réintégrées depuis les fichiers d'origine s'ils sont fournis, et sinon réimplémentées puis
-revalidées. **Les conclusions publiées dans le rapport 1.2 sur les programmes restent valables** : ce rapport ne
-les modifie pas, sauf pour la mesure P03 (chapitre 4).
+| Contrôle | Résultat |
+|---|---|
+| Environnement calibré (empreinte) | identique en v1.0 et en v1.2 |
+| Trajectoire de référence et multiplicateurs des chocs standard | identiques (écart nul) |
+| Campagne v1.2 des trois programmes (lecture A), réévaluée par le banc | reproduite **exactement** |
+| Campagne v1.0, réévaluée dans le code v1.2 avec les corrections désactivées | reproduite **exactement** ; banc d'essai : 0 alerte contre le gel v1.0 |
+| Tests des versions 1.1 et 1.2 et du module des migrations | 27 sur 27 |
+| Scénarios migratoires (chapitre 3) en v1.0 et en v1.2 | identiques (écart maximal de l’ordre de 1e-13, arrondi numérique) |
+
+Le passage de la v1.0 à la v1.2 ne modifie que les programmes de LFI et d'Horizons. Il s'agit des corrections déjà
+publiées dans le rapport 1.2 : SMIC segmenté, RSA traité par les effectifs, barème de l'IR à 14 tranches,
+additionnalité de l'investissement hors administrations, recettes ciblées, 37 heures. Le programme du RN est
+inchangé. Les constats du laboratoire sur le moteur (MAC-03, MAC-04) et les résultats migratoires valent donc à
+l'identique pour les deux versions. **Les conclusions publiées dans le rapport 1.2 restent la référence pour les
+programmes**, sauf pour la mesure P03 (chapitre 4).
+
+Données : les 121 fichiers re-téléchargés ont des **empreintes identiques** à celles du gel ; les deux
+environnements calibrés ont été reconstruits (≈ 50 minutes chacun).
 
 ## L'état des lieux en une page
 
@@ -189,8 +205,8 @@ Mésange signale lui-même que son effet de long terme disparaît si les salaire
 qu'une courbe salaire-chômage. La correction devra donc trancher une question de spécification, et non seulement
 caler un paramètre.
 
-La **reproductibilité** est vérifiée : la campagne v1.0 des trois programmes est reproduite à l'identique (écart
-nul).
+La **reproductibilité** est vérifiée : les campagnes v1.0 et v1.2 des trois programmes sont reproduites à l'identique
+(écart nul).
 
 # Les migrations : étude et modèle
 
@@ -418,8 +434,7 @@ génération. Ses limites ont été inscrites au registre.
 
 # Prochaines étapes et blocages
 
-1. **Bloquant pour la comparaison avec la v1.2** : fournir les fichiers *bundle* des versions 1.1 et 1.2, faute de
-   quoi ces versions seront réimplémentées (V12-01).
+1. *(Réglé)* Versions 1.1 et 1.2 intégrées au laboratoire ; référence = v1.2 (V12-01).
 2. **MAC-03**, absorption des chocs d'offre de travail : priorité 1 du laboratoire.
 3. **Migrations, version 0.3** : effets sur les salaires et l'emploi des natifs par qualification ; ventilation des
    prestations par nationalité à partir de la microsimulation (le recensement contient la nationalité) ; réactions
@@ -434,18 +449,19 @@ génération. Ses limites ont été inscrites au registre.
 
 \input{tab_registre.tex}
 
-# Annexe B — Banc d'essai de la référence v1.0 {-}
+# Annexe B — Banc d'essai de la référence v1.2 {-}
 
 \input{banc_reference.tex}
 
 # Annexe C — Reproduction {-}
 
-Code : branche `labo` du dépôt (le laboratoire), branche `phase43` (gel v1.0). Les commandes :
+Code : branche `labo` du dépôt (laboratoire, v1.2 intégrée) ; versions antérieures : `audit-v1.2`, `phase43` (gel v1.0). Les commandes :
 
 ```
 python3 phase5/construire_environnement.py p4 part_constante   # ≈ 50 min
 python3 phase5/construire_environnement.py p4 historique       # ≈ 50 min
-python3 labo/banc/banc.py --etiquette reference-v1.0 --sortie labo/reference/indicateurs.json
+python3 labo/banc/banc.py --etiquette reference-v1.2 --version v12 --sortie labo/reference/indicateurs_v12.json
+python3 labo/banc/banc.py --etiquette v1.0 --version v10    # reproduit la v1.0 dans le même code
 python3 labo/fiches/IMM/rp2022_immigres.py && python3 labo/fiches/IMM/valider_rp2022.py
 python3 labo/fiches/IMM/scenarios.py && python3 labo/fiches/IMM/borne_absorption.py
 python3 labo/fiches/IMM/test_absorption.py && python3 labo/fiches/IMM/robustesse_fermeture.py

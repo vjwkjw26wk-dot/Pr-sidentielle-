@@ -18,6 +18,16 @@
   scénarios sont publiés dans le rapport v2.0 comme résultats d'étude, pas comme recalcul des programmes.
 - Rapport PDF v2.0 (`rapport_v20/livrables/`).
 
+## 2026-11-29 (13 h) — passage de la référence à la v1.2
+
+- Jean a poussé `audit-v1.1` et `audit-v1.2`. Fusion sans conflit dans `labo` : la v1.2 ne touche que la traduction des
+  programmes (`executer.py`, `m25`, `m27`, nouveau `m28`) ; moteur M8, environnements et M9 inchangés.
+- Vérifications : environnement identique (`f6b5511669ee`) ; campagne v1.2 reproduite exactement ; v1.0 reproduite
+  exactement dans le code v1.2 (`banc.py --version v10`, 0 alerte contre le banc du gel) ; tests v1.1, v1.2 et M29 :
+  27/27 ; scénarios migratoires identiques sous v1.0 et v1.2 (écart max 6e-14).
+- **Décision** : référence = v1.2 ; V12-01 intégrée. MAC-03 et MAC-04 inchangées (moteur identique).
+- Rapport v2.1 (remplace la v2.0, conservée).
+
 ## Cycles autonomes
 
 *(rempli par la tâche planifiée hebdomadaire)*

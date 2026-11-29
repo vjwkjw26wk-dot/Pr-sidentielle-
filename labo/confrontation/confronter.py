@@ -47,7 +47,7 @@ def lignes_absorption():
 
 
 def main():
-    f = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else R / "labo" / "reference" / "indicateurs.json"
+    f = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else R / "labo" / "reference" / "indicateurs.json"
     banc = json.loads(f.read_text())
     rows = lignes_mesange(banc) + lignes_absorption()
     d = pd.DataFrame(rows)

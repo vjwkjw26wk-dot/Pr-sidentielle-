@@ -3,7 +3,13 @@
 Audit d'entrée réalisé sur le code effectivement exécuté (branche `phase43`, commit `8a0baf4`, gel v1.0), les
 documents 00 à 30 et les résultats enregistrés. Statut des informations : voir `REGLES.md` §1.
 
-## 0. Constat préalable : la référence reproductible est la v1.0, pas la v1.2
+## 0. Référence : v1.2 (mise à jour du 29/11/2026, 13 h)
+
+Les branches `audit-v1.1` et `audit-v1.2` ont été poussées sur le dépôt et fusionnées dans `labo`. La campagne v1.2
+et, avec les drapeaux AUDIT désactivés, la campagne v1.0 sont reproduites à l'identique. La référence du laboratoire
+est désormais la **v1.2** (`labo/reference/REFERENCE.md`). Le constat initial est conservé ci-dessous.
+
+### Constat initial (29/11/2026, matin)
 
 Les audits des 25 et 26 novembre (docs 29 et 30, versions 1.1 et 1.2) ont été réalisés dans des sessions qui ne
 pouvaient pas pousser sur GitHub ; leur code (dossiers `phase8/`, `phase9/`, `rapport_v11/`, `rapport_v12/`,

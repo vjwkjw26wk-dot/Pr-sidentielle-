@@ -68,11 +68,12 @@ def comparer(a: dict, b: dict) -> tuple[str, int, float]:
                     if al or k in ("pib_pct", "dette_pt", "multiplicateur"):
                         L.append(_ligne(nom, t, k, f"{v:+.3f}", f"{w:+.3f}", f"{e:+.3f}", "**oui**" if al else ""))
     if "programmes" in b:
-        L.append("\n## Reproductibilité de la campagne v1.0\n")
+        L.append("\n## Reproductibilité des campagnes enregistrées\n")
         for c, d in b["programmes"].items():
-            if "ecart_campagne_v10" in d:
-                L.append(f"- {c} : écart maximal à la campagne enregistrée (PIB + dette, 5/10/20 ans) = "
-                         f"{d['ecart_campagne_v10']:.2e}")
+            k = "ecart_campagne_enregistree" if "ecart_campagne_enregistree" in d else "ecart_campagne_v10"
+            if k in d:
+                L.append(f"- {c} : écart maximal à la campagne enregistrée {d.get('campagne_enregistree', 'phase7 (v1.0)')} "
+                         f"(PIB + dette, 5/10/20 ans) = {d[k]:.2e}")
     L.append(f"\n**Alertes : {alertes}** ; écart absolu maximal : {ecart_max:.3e}.")
     return "\n".join(L) + "\n", alertes, ecart_max
 

@@ -1,45 +1,14 @@
-Empreintes : code \texttt{99f788bd7474}, données \texttt{164985166342},
-environnement \texttt{f6b5511669ee}, commit \texttt{45e4b81} (branche
-labo). Durée : 1653 s.
+Code : branche \texttt{labo} après fusion de \texttt{audit-v1.2} ;
+empreinte du code \texttt{8e85cf00e86a}, données \texttt{164985166342},
+environnement \texttt{f6b5511669ee} (identique à celui de la v1.0).
+Traductions des programmes : v1.2 (AUDIT central).
 
-\hypertarget{trajectoire-de-ruxe9fuxe9rence-r2-figuxe9-taux-exoguxe8nes}{%
-\subsubsection*{Trajectoire de référence (R2 figé, taux
-exogènes)}\label{trajectoire-de-ruxe9fuxe9rence-r2-figuxe9-taux-exoguxe8nes}}
+\hypertarget{trajectoire-de-ruxe9fuxe9rence-et-chocs-standard}{%
+\subsubsection*{Trajectoire de référence et chocs
+standard}\label{trajectoire-de-ruxe9fuxe9rence-et-chocs-standard}}
 
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Année
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-PIB (vol.)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Chômage (\%)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Solde (\% PIB)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Dette (\% PIB)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Inflation (\%)
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-2026 & 2,493 & 8.14 & -5.40 & 117.4 & 2.37 \\
-2031 & 2,585 & 8.47 & -6.98 & 132.8 & 1.64 \\
-2036 & 2,676 & 9.20 & -8.14 & 155.8 & 1.77 \\
-2046 & 2,837 & 9.49 & -11.98 & 224.6 & 1.69 \\
-\end{longtable}
-
-\hypertarget{multiplicateurs-des-chocs-standard-05-pt-de-pib-duxe8s-2028}{%
-\subsubsection*{Multiplicateurs des chocs standard (≈ 0,5 pt de PIB, dès
-2028)}\label{multiplicateurs-des-chocs-standard-05-pt-de-pib-duxe8s-2028}}
+Identiques à la v1.0 (écart nul) : la v1.2 ne modifie que la traduction
+des programmes, pas le moteur ni l'environnement.
 
 \begin{longtable}[]{@{}lllll@{}}
 \toprule\noalign{}
@@ -55,9 +24,9 @@ cotisations\_employeurs & 0.69 & 0.56 & 0.30 & 0.10 \\
 impots\_production & 0.09 & 0.03 & -0.04 & -0.02 \\
 \end{longtable}
 
-\hypertarget{programmes-lecture-a-et-reproductibilituxe9-de-la-campagne-v1.0}{%
-\subsubsection*{Programmes (lecture A) et reproductibilité de la campagne
-v1.0}\label{programmes-lecture-a-et-reproductibilituxe9-de-la-campagne-v1.0}}
+\hypertarget{programmes-lecture-a-v1.2-et-reproductibilituxe9}{%
+\subsubsection*{Programmes (lecture A, v1.2) et
+reproductibilité}\label{programmes-lecture-a-v1.2-et-reproductibilituxe9}}
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
@@ -72,19 +41,22 @@ PIB 5/10/20 ans (\%)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Dette 5/10/20 ans (pt PIB)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Écart max. à la campagne enregistrée
+Écart à la campagne v1.2 enregistrée (phase9)
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-melenchon & +1.84 / -0.54 / -1.07 & -20.1 / -38.1 / -73.6 & 0.0e+00 \\
+melenchon & +0.37 / -1.60 / -2.16 & -17.6 / -31.0 / -57.1 & 0.0e+00 \\
 le\_pen & -1.95 / -2.89 / -3.64 & -0.3 / -1.6 / -3.3 & 0.0e+00 \\
-philippe & +0.96 / +2.45 / +4.08 & +5.3 / +8.4 / +13.2 & 0.0e+00 \\
+philippe & +1.20 / +2.71 / +4.38 & +4.6 / +9.0 / +16.8 & 0.0e+00 \\
 \end{longtable}
 
-La campagne v1.0 est reproduite \textbf{exactement} (écart nul) pour les
-trois candidats.
+La campagne v1.2 est reproduite \textbf{exactement} pour les trois
+candidats. Avec les traductions v1.0 (drapeaux AUDIT désactivés), le
+même code reproduit \textbf{exactement} la campagne v1.0 (phase7) :
+écart maximal 0.0e+00 ; banc v1.0 dans le code v1.2 contre banc v1.0 sur
+le gel : 0 alerte, écart nul.
 
 \hypertarget{confrontation-uxe0-muxe9sange}{%
 \subsubsection*{Confrontation à

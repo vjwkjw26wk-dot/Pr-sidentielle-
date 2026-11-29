@@ -9,14 +9,14 @@
   type: infrastructure
   gravite: majeure
   priorite: 1
-  statut: bloque
+  statut: integre
   description: >
     Code des phases 8-9 seulement dans des bundles git remis à Jean. Corrections concernées : A-01 additionnalité de
     l'investissement hors APU, A-02 canal recette_ciblee, A-07 heures rémunérées (37 h), C-01 SMIC segmenté en
     5 groupes, C-03 IR à 14 tranches, C-05 RSA par les effectifs, scénarios C (100 Md€), cas types (m28).
   test_falsification: la campagne v1.2 reconstruite doit reproduire le tableau avant/après du doc 30 à l'identique.
   depend_de: [fourniture des bundles par Jean, sinon réimplémentation depuis docs 29-30]
-  historique: ["2026-11-29 ouverture (constat d'audit)"]
+  historique: ["2026-11-29 ouverture (constat d'audit)", "2026-11-29 branches audit-v1.1 et audit-v1.2 poussées par Jean ; fusion dans labo ; campagnes v1.2 et v1.0 reproduites exactement ; référence = v1.2"]
 
 - id: IMM-01
   titre: Population active endogène à la démographie simulée (canal migratoire)

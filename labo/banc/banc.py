@@ -86,12 +86,41 @@ def ecarts(a: pd.DataFrame, b: pd.DataFrame, annees) -> dict:
             for t in annees}
 
 
+def espace_campagne_v12(cand):
+    """Exécute le préambule de phase9/campagne_v12.py (jusqu'aux traductions) pour un candidat et renvoie son espace de
+    noms (fonction `traduire`, constantes AUDIT_V10 / AUDIT_CENTRAL, liste des mesures). None si le code est antérieur
+    à la v1.1 (pas de dictionnaire AUDIT)."""
+    f = R / "phase9" / "campagne_v12.py"
+    if not f.exists():
+        return None
+    src = f.read_text()
+    src = src[:src.index("# --- traductions")].replace("cand = sys.argv[1]", f"cand = {cand!r}")
+    ns = {"__file__": str(f), "__name__": "campagne_v12_banc"}
+    exec(compile(src, str(f), "exec"), ns)
+    return ns
+
+
+def traduction_v10_historique(c, env, env_h):
+    import m27_corpus as C
+    cache = R / "labo" / "banc" / "cache" / f"traduction_A_{c}_{env_h.empreinte()}.pkl"
+    if cache.exists():
+        trad = pickle.load(open(cache, "rb"))
+    else:
+        liste, _ = C.mesures(c, env.reference, "conforme")
+        trad = P.traduire([x[:3] for x in liste], env_h, f"{c}_A", microsimulation="calcul")
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        pickle.dump(trad, open(cache, "wb"))
+    return trad, pickle.load(open(R / "phase7" / "resultats" / f"{c}.pkl", "rb"))["resultats"]["A"]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--etiquette", required=True)
     ap.add_argument("--sortie", default=None)
     ap.add_argument("--option", default=None)
     ap.add_argument("--sans-programmes", action="store_true")
+    ap.add_argument("--version", default="v12", choices=["v10", "v12"],
+                    help="traductions des programmes : v1.0 (AUDIT désactivé) ou v1.2 (AUDIT central)")
     a = ap.parse_args()
     t0 = time.time()
     env = G.Environnement.charger("p4", "part_constante")
@@ -103,7 +132,7 @@ def main():
         if hasattr(opt, "preparer"):
             opt.preparer(env, env_h)
     reg = G.regime("R2")
-    res = {"etiquette": a.etiquette, "empreintes": empreintes(), "environnement": env.empreinte(),
+    res = {"etiquette": a.etiquette, "version_traductions": a.version, "empreintes": empreintes(), "environnement": env.empreinte(),
            "option": a.option, "regime": reg.description()}
     ref = G.simuler(env, reg)
     b = ref["trajectoire"]
@@ -125,27 +154,22 @@ def main():
     if not a.sans_programmes:
         res["programmes"] = {}
         for c in CANDIDATS:
-            f = R / "phase7" / "resultats" / f"{c}.pkl"
-            if not f.exists():
-                continue
-            d = pickle.load(open(f, "rb"))
-            cache = R / "labo" / "banc" / "cache" / f"traduction_A_{c}_{env_h.empreinte()}.pkl"
-            if cache.exists():
-                trad = pickle.load(open(cache, "rb"))
-            else:      # traduction de la lecture A comme dans phase7/campagne.py (microsimulation OpenFisca calculée)
-                import m27_corpus as C
-                liste, _ = C.mesures(c, env.reference, "conforme")
-                trad = P.traduire([x[:3] for x in liste], env_h, f"{c}_A", microsimulation="calcul")
-                cache.parent.mkdir(parents=True, exist_ok=True)
-                pickle.dump(trad, open(cache, "wb"))
+            ns = espace_campagne_v12(c)
+            if ns is None:                      # code antérieur à la v1.1 (gel v1.0) : traduction de phase7/campagne.py
+                trad, enr = traduction_v10_historique(c, env, env_h)
+            else:
+                aud = ns["AUDIT_V10"] if a.version == "v10" else ns["AUDIT_CENTRAL"]
+                trad = ns["traduire"](ns["liste"], f"{c}_banc_{a.version}", aud)
+                f = R / ("phase7" if a.version == "v10" else "phase9") / "resultats" / f"{c}.pkl"
+                enr = pickle.load(open(f, "rb"))["resultats"]["A"] if f.exists() else None
             e = G.evaluer(env, reg, P.programme(trad), ref=ref)
             annees = [DEBUT_PROG + h for h in HORIZONS_PROG]
             rc = {"effets": ecarts(e["variante"]["trajectoire"], b, annees)}
-            enr = d["resultats"]["A"]
             if isinstance(enr, pd.DataFrame) and "PIB (%)" in enr:
-                rc["ecart_campagne_v10"] = float(max(abs(e["ecart"]["PIB (%)"][t] - enr["PIB (%)"][t]) +
-                                                     abs(e["ecart"]["dette (pt PIB)"][t] - enr["dette (pt PIB)"][t])
-                                                     for t in annees))
+                rc["ecart_campagne_enregistree"] = float(max(abs(e["ecart"]["PIB (%)"][t] - enr["PIB (%)"][t]) +
+                                                            abs(e["ecart"]["dette (pt PIB)"][t] - enr["dette (pt PIB)"][t])
+                                                            for t in annees))
+                rc["campagne_enregistree"] = "phase7 (v1.0)" if a.version == "v10" else "phase9 (v1.2)"
             res["programmes"][c] = rc
             print(f"programme {c} {time.time() - t0:.0f} s", flush=True)
 

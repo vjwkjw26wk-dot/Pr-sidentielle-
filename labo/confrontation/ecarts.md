@@ -1,6 +1,6 @@
 # Écarts du modèle aux cibles externes
 
-Résultats : labo/reference/indicateurs.json
+Résultats : labo/reference/indicateurs_v12.json
 
 | cible                                                  |   horizon |   modele |   reference |   ecart |
 |:-------------------------------------------------------|----------:|---------:|------------:|--------:|

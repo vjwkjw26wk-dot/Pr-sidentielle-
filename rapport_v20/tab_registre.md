@@ -9,7 +9,7 @@
 | IMM-RT-14 | Asile et levier « humanitaire » — coût lié aux protégés et non aux demandeurs ; mécanisme de la politique ignoré    | majeure   |          1 | teste    |
 | MAC-03    | Absorption lente et incomplète des chocs d'offre de travail dans M8 (PIB trop rapide, chômage trop durable)         | majeure   |          1 | ouverte  |
 | MAC-04    | Baisses du coût du travail sans effet durable sur l'activité (écart majeur à Mésange)                               | majeure   |          1 | ouverte  |
-| V12-01    | Réintégrer les versions 1.1 et 1.2 (audits des 25-26/11) absentes du dépôt                                          | majeure   |          1 | bloque   |
+| V12-01    | Réintégrer les versions 1.1 et 1.2 (audits des 25-26/11) absentes du dépôt                                          | majeure   |          1 | integre  |
 | IMM-03    | Dépenses publiques par usager liées à la structure par âge de la population                                         | moderee   |          2 | ouverte  |
 | IMM-RT-01 | Variante solde_total — unités incohérentes entre docstring, projeter() et programme_demographique()                 | moderee   |          2 | teste    |
 | IMM-RT-02 | economies_prestations — délai non borné et champ « étrangers » incluant les ressortissants de l'UE                  | moderee   |          2 | teste    |

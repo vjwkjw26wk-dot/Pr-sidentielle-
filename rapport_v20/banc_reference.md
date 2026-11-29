@@ -1,16 +1,9 @@
 
-Empreintes : code `99f788bd7474`, données `164985166342`, environnement `f6b5511669ee`, commit `45e4b81` (branche labo). Durée : 1653 s.
+Code : branche `labo` après fusion de `audit-v1.2` ; empreinte du code `8e85cf00e86a`, données `164985166342`, environnement `f6b5511669ee` (identique à celui de la v1.0). Traductions des programmes : v1.2 (AUDIT central).
 
-## Trajectoire de référence (R2 figé, taux exogènes)
+## Trajectoire de référence et chocs standard
 
-| Année | PIB (vol.) | Chômage (%) | Solde (% PIB) | Dette (% PIB) | Inflation (%) |
-|---|---|---|---|---|---|
-| 2026 | 2,493 | 8.14 | -5.40 | 117.4 | 2.37 |
-| 2031 | 2,585 | 8.47 | -6.98 | 132.8 | 1.64 |
-| 2036 | 2,676 | 9.20 | -8.14 | 155.8 | 1.77 |
-| 2046 | 2,837 | 9.49 | -11.98 | 224.6 | 1.69 |
-
-## Multiplicateurs des chocs standard (≈ 0,5 pt de PIB, dès 2028)
+Identiques à la v1.0 (écart nul) : la v1.2 ne modifie que la traduction des programmes, pas le moteur ni l'environnement.
 
 | Choc | 1 an | 5 ans | 10 ans | 19 ans |
 |---|---|---|---|---|
@@ -20,15 +13,15 @@ Empreintes : code `99f788bd7474`, données `164985166342`, environnement `f6b551
 | cotisations_employeurs | 0.69 | 0.56 | 0.30 | 0.10 |
 | impots_production | 0.09 | 0.03 | -0.04 | -0.02 |
 
-## Programmes (lecture A) et reproductibilité de la campagne v1.0
+## Programmes (lecture A, v1.2) et reproductibilité
 
-| Candidat | PIB 5/10/20 ans (%) | Dette 5/10/20 ans (pt PIB) | Écart max. à la campagne enregistrée |
+| Candidat | PIB 5/10/20 ans (%) | Dette 5/10/20 ans (pt PIB) | Écart à la campagne v1.2 enregistrée (phase9) |
 |---|---|---|---|
-| melenchon | +1.84 / -0.54 / -1.07 | -20.1 / -38.1 / -73.6 | 0.0e+00 |
+| melenchon | +0.37 / -1.60 / -2.16 | -17.6 / -31.0 / -57.1 | 0.0e+00 |
 | le_pen | -1.95 / -2.89 / -3.64 | -0.3 / -1.6 / -3.3 | 0.0e+00 |
-| philippe | +0.96 / +2.45 / +4.08 | +5.3 / +8.4 / +13.2 | 0.0e+00 |
+| philippe | +1.20 / +2.71 / +4.38 | +4.6 / +9.0 / +16.8 | 0.0e+00 |
 
-La campagne v1.0 est reproduite **exactement** (écart nul) pour les trois candidats.
+La campagne v1.2 est reproduite **exactement** pour les trois candidats. Avec les traductions v1.0 (drapeaux AUDIT désactivés), le même code reproduit **exactement** la campagne v1.0 (phase7) : écart maximal 0.0e+00 ; banc v1.0 dans le code v1.2 contre banc v1.0 sur le gel : 0 alerte, écart nul.
 
 
 ## Confrontation à Mésange
