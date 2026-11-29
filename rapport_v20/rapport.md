@@ -425,8 +425,10 @@ génération. Ses limites ont été inscrites au registre.
    prestations par nationalité à partir de la microsimulation (le recensement contient la nationalité) ; réactions
    des flux aux conditions d'accueil ; horizon étendu au-delà de 2047 pour les pensions.
 4. **Retraites** (chapitre 5).
-5. **Fonctionnement régulier** : une tâche planifiée hebdomadaire traite la lacune prioritaire du registre et produit
-   une branche expérimentale avec son rapport du banc d'essai. Rien n'est intégré sans décision.
+5. **Fonctionnement régulier** : le cycle hebdomadaire autonome est écrit (`labo/PLANIFICATION.md`) mais **pas encore
+   activé** : la création de la tâche planifiée demande l'accord explicite de Jean. Une fois activé, il traitera chaque
+   semaine la lacune prioritaire et produira une branche expérimentale avec son rapport du banc d'essai. Rien ne sera
+   intégré sans décision.
 
 # Annexe A — Registre des lacunes (extrait au 29 novembre 2026) {-}
 

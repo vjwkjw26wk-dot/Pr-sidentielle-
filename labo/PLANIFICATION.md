@@ -2,7 +2,7 @@
 
 ## Cycle hebdomadaire (tâche planifiée)
 
-Une tâche planifiée lance chaque semaine une session autonome sur le dépôt (branche `labo`). La session :
+**Statut au 29/11/2026 : non activée** (création refusée par les autorisations de la session ; à créer avec l'accord de Jean). Une fois activée, une tâche planifiée lancera chaque semaine une session autonome sur le dépôt (branche `labo`). La session :
 
 1. lit `labo/README.md`, `labo/REGLES.md`, `labo/registre_lacunes.yaml`, `labo/journal.md` ;
 2. choisit **une** lacune : priorité la plus haute, statut `ouverte` ou `en_etude`, dépendances levées ;
