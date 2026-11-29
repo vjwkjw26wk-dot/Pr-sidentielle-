@@ -162,3 +162,13 @@ def test_v202_maintien_seniors():
         a = G.evaluer(env, reg, P.programme(tr), ref=ref)["variante"]["trajectoire"]
         du[conf] = float(a.chomage[2046] - ref["trajectoire"].chomage[2046])
     assert abs(du["p5"]) < 0.3 and du["p5abs"] > 0.5, du
+
+
+def test_pas_de_fuite_de_configuration():
+    """Charger p4 après p5 dans le même processus ne doit pas hériter de l'interrupteur « ws » (défaut corrigé le 29/11)."""
+    import m8_modele as M8
+    G.Environnement.charger("p5", "part_constante")
+    p4 = G.Environnement.charger("p4", "historique")
+    assert p4.spec.get("marche_travail", "v12") == "v12"
+    p4.activer()
+    assert M8.SPEC["marche_travail"] == "v12"

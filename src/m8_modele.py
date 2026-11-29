@@ -124,6 +124,7 @@ def configurer_v08():
                  "non_marchand": "v08", "salaire_public": "v08", "dette": "v08", "cout_travail": "v08",
                  "prix_va": "v09", "salaires": "v09", "indexation_salaires": None, "indexation_retard": 0.0, "capacites": "v09", "tension_prix": "v09",
                  "societes": "v09"})
+    SPEC.update(SPEC_DEFAUTS_V2)          # refonte v2 : les interrupteurs v2 reviennent à leur défaut (v1.2)
     E.SIGMA_TRAVAIL = _SIGMA_V08
 
 

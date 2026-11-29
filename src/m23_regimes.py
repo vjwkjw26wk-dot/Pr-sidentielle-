@@ -260,7 +260,7 @@ class Environnement:
 
     def activer(self):
         """Rétablit la configuration du modèle de l'environnement (SPEC, σ) avant toute simulation."""
-        M8.SPEC.update(self.spec)
+        M8.SPEC.update({**M8.SPEC_DEFAUTS_V2, **self.spec})   # refonte v2 : interrupteurs v2 remis à leur défaut
         E.SIGMA_TRAVAIL = self.sigma
         E.PHILLIPS = self.phillips
 
