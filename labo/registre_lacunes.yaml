@@ -1,0 +1,115 @@
+# Registre des lacunes du modèle — backlog du laboratoire.
+# Champs : id, titre, type (erreur | simplification | omission | hypothese | interpretation | infrastructure),
+# gravite (majeure | moderee | mineure), priorite (1 = la plus haute), statut (ouverte | en_etude | teste |
+# integre | variante | rejete | bloque), test_falsification, cible_externe, depend_de, historique.
+# Les agents ajoutent des entrées ; seul l'intégrateur passe une lacune à « integre », « variante » ou « rejete ».
+
+- id: V12-01
+  titre: Réintégrer les versions 1.1 et 1.2 (audits des 25-26/11) absentes du dépôt
+  type: infrastructure
+  gravite: majeure
+  priorite: 1
+  statut: bloque
+  description: >
+    Code des phases 8-9 seulement dans des bundles git remis à Jean. Corrections concernées : A-01 additionnalité de
+    l'investissement hors APU, A-02 canal recette_ciblee, A-07 heures rémunérées (37 h), C-01 SMIC segmenté en
+    5 groupes, C-03 IR à 14 tranches, C-05 RSA par les effectifs, scénarios C (100 Md€), cas types (m28).
+  test_falsification: la campagne v1.2 reconstruite doit reproduire le tableau avant/après du doc 30 à l'identique.
+  depend_de: [fourniture des bundles par Jean, sinon réimplémentation depuis docs 29-30]
+  historique: ["2026-11-29 ouverture (constat d'audit)"]
+
+- id: IMM-01
+  titre: Population active endogène à la démographie simulée (canal migratoire)
+  type: simplification
+  gravite: majeure
+  priorite: 1
+  statut: en_etude
+  description: >
+    m8_reference.exogenes calcule la population active à partir de la population Insee centrale (M9.population()).
+    Un scénario démographique (solde migratoire, fécondité, mortalité) ne modifie donc ni la population active, ni
+    l'emploi potentiel, ni les pensions. Prérequis de tout le chantier immigration et de l'interaction retraites ×
+    démographie.
+  test_falsification: >
+    Avec les variantes Insee « solde migratoire haut/bas » (+/- 80 000 par an), la population active 2040 doit
+    différer d'environ 1,0 à 1,3 million (ordre de grandeur Insee/COR) ; aujourd'hui l'écart est nul par construction.
+  cible_externe: COR, rapport annuel 2026, sensibilité du solde et des dépenses en % du PIB au solde migratoire
+  historique: ["2026-11-29 ouverture"]
+
+- id: IMM-02
+  titre: Module de migrations (flux par motif, stock, départs, composition, intégration, finances publiques)
+  type: omission
+  gravite: majeure
+  priorite: 1
+  statut: en_etude
+  depend_de: [IMM-01]
+  description: >
+    Aucun canal économique des migrations. P03 (RN) traduit en baisse de transferts non ciblée ; P16 (priorité
+    nationale) non représentée. Voir labo/fiches/IMM.md.
+  test_falsification: >
+    Contribution budgétaire nette des immigrés reconstituée par le module dans les bornes des estimations publiées
+    (OCDE 2021 : −0,85 % du PIB en moyenne 2006-2018 avec biens publics au coût moyen ; CEPII 2018 : −0,5 à +0,05 %).
+  historique: ["2026-11-29 ouverture"]
+
+- id: IMM-03
+  titre: Dépenses publiques par usager liées à la structure par âge de la population
+  type: simplification
+  gravite: moderee
+  priorite: 2
+  statut: ouverte
+  description: >
+    Sous la convention « part constante du PIB potentiel », éducation, santé et prestations suivent le PIB potentiel,
+    donc la population active, et non le nombre d'usagers. Biais pour tout choc démographique (migrations, natalité).
+  test_falsification: une hausse de 100 000 enfants scolarisés doit accroître la dépense d'éducation d'environ 0,9 Md€ (coût moyen DEPP).
+  historique: ["2026-11-29 ouverture"]
+
+- id: RET-01
+  titre: Hétérogénéité des carrières dans M9 (pension moyenne par génération)
+  type: simplification
+  gravite: majeure
+  priorite: 2
+  statut: ouverte
+  description: >
+    Une pension moyenne par génération ; réforme d'âge corrigée par un coefficient de pension marginale de 0,55 calé
+    sur deux chiffrages. Pas de distinction des carrières (longues, incomplètes, cadres/non-cadres, femmes), ni des
+    régimes en points, ni du minimum contributif. Bloque l'analyse des inégalités demandée (priorité 4).
+  test_falsification: >
+    Le coût de l'abrogation de la réforme de 2023 sans le coefficient 0,55 doit retomber dans la fourchette
+    8-14 Md€ (Institut Montaigne, étude d'impact) si la composition des départs est représentée.
+  historique: ["2026-11-29 ouverture"]
+
+- id: RET-02
+  titre: Interaction retraites × démographie × immigration
+  type: omission
+  gravite: moderee
+  priorite: 2
+  statut: ouverte
+  depend_de: [IMM-01, RET-01]
+  description: Les pensions futures des immigrés (droits partiels selon la durée en France) et l'effet du solde migratoire sur le ratio cotisants/retraités ne sont pas représentés.
+  historique: ["2026-11-29 ouverture"]
+
+- id: MAC-01
+  titre: Dette en points de PIB favorable aux programmes inflationnistes sous taux exogènes (A-05)
+  type: hypothese
+  gravite: moderee
+  priorite: 3
+  statut: ouverte
+  description: Prime souveraine réagissant à la dette en points de PIB, elle-même réduite par l'inflation. Recommandation doc 30 : publier les écarts de dette aussi en euros courants ; faire réagir la prime à l'inflation anticipée.
+  historique: ["2026-11-29 ouverture (reprise du doc 30)"]
+
+- id: MAC-02
+  titre: Référence à politique inchangée explosive à 20 ans
+  type: interpretation
+  gravite: moderee
+  priorite: 3
+  statut: ouverte
+  description: Dette > 200 % du PIB en 2046 dans R0 ; les niveaux à 20 ans sont conditionnels à une trajectoire non soutenable.
+  historique: ["2026-11-29 ouverture"]
+
+- id: LAB-01
+  titre: Cibles externes chiffrées (Mésange, COR, OCDE) pour la confrontation systématique
+  type: infrastructure
+  gravite: moderee
+  priorite: 2
+  statut: en_etude
+  description: Aucune comparaison systématique et versionnée des multiplicateurs et des sensibilités du modèle aux modèles de référence.
+  historique: ["2026-11-29 ouverture"]

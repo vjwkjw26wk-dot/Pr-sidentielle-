@@ -1,0 +1,166 @@
+# Bibliographie et données du laboratoire. fiabilite : A-D (REGLES.md §2) ; etiquette : F (fait), E (estimation),
+# H (hypothèse fondée sur la source), O (opinion). calibre : ce que la source permet de fixer dans le modèle.
+
+insee_entrees_2024:
+  titre: "L'essentiel sur les immigrés et les étrangers ; Origine géographique des immigrés arrivés en France (données 2024)"
+  producteur: Insee
+  url: [https://insee.fr/fr/statistiques/3633212, https://www.insee.fr/fr/statistiques/2861345]
+  fiabilite: A
+  etiquette: F
+  valeurs: "8,0 M d'immigrés (11,6 %) en 2025 ; 6,3 M d'étrangers ; 313 200 entrées en 2024 (347 000 en 2023) ; Europe 83 300 ; âge médian des entrants 26 ans, un quart < 19 ans ; 53 % de femmes"
+  calibre: [m29.ENTREES_2024, m29.profils d'âge (contrôle), m29.PART_FEMMES (contrôle)]
+  limites: "rupture de série en 2024 (protocole du recensement) ; part UE non publiée (somme partielle des pays UE : 42 100)"
+
+insee_flux:
+  titre: "Insee Première n° 2107 (juin 2026) et séries des flux migratoires des immigrés depuis 2006"
+  producteur: Insee
+  url: [https://www.insee.fr/fr/statistiques/8998082]
+  fiabilite: A
+  etiquette: F
+  valeurs: "solde migratoire 2022 : +271 000 (+348 000 immigrés, −78 000 non-immigrés) ; entrées et sorties d'immigrés depuis 2006"
+  calibre: [m29.HASARD_DEPART (ordre de grandeur des sorties)]
+  limites: "sorties estimées par solde ; 2022 marqué par l'Ukraine"
+
+insee_proj_2026:
+  titre: "Projections de population 2026 (France) — central et variantes"
+  producteur: Insee
+  url: [data/raw/insee_proj2026_*.xlsx|zip]
+  fiabilite: A
+  etiquette: E
+  valeurs: "solde migratoire central +150 000/an à partir de 2030 ; haut +230 000 ; bas +70 000 ; variante nulle ; population 2070 : 65,9 M (central), 70,8 M (haut), 60,9 M (bas)"
+  calibre: [référence démographique, profil par âge marginal des migrations]
+
+dgef_titres_2024:
+  titre: "Les titres de séjour en 2024 / en 2025 (DSED, ministère de l'Intérieur)"
+  producteur: DGEF-DSED
+  url: [https://www.immigration.interieur.gouv.fr/documentation/etudes-et-statistiques/titres-de-sejour-en-2025-protections-subsidiaires-ont-plus-que-double.html]
+  fiabilite: A
+  etiquette: F
+  valeurs: "343 024 premiers titres en 2024 (étudiants ≈ 109 300, familial ≈ 90 600, humanitaire ≈ 55 000, économique ≈ 55 600) ; 2025 : 384 230 (étudiants 31 %, familial 24,1 %, humanitaire 23,3 %, économique 13,5 %, divers 8,2 %)"
+  calibre: [m29.PARTS_MOTIF]
+  limites: "titres de majeurs de pays tiers ; incluent changements de statut et régularisations de personnes déjà présentes"
+
+elipa2:
+  titre: "ELIPA 2 — enquête longitudinale sur l'intégration des primo-arrivants (titres 2018, vagues 2019-2022)"
+  producteur: DGEF-DSED ; Insee Références 2023
+  url: [https://www.immigration.interieur.gouv.fr/documentation/etudes-et-statistiques/enquete-longitudinale-sur-lintegration-des-primo-arrivants-2-elipa-2.html, https://www.insee.fr/fr/statistiques/6793312]
+  fiabilite: A
+  etiquette: F
+  valeurs: "un an après le titre : 73 % des hommes, 37 % des femmes en emploi ; taux d'emploi 54 % (2019) → 68 % (2022) ; chômage 14 % en 2022 ; motifs (hors étudiants) : familial 56 %, humanitaire 20 %, économique 18 %"
+  calibre: [m29.EMPLOI (E0, pente), m29.CHOMAGE_ARRIVEE]
+  limites: "une seule cohorte (2018), quatre ans de suivi ; hors étudiants"
+
+insee_emploi_2024:
+  titre: "Emploi — France, portrait social ; enquête Emploi 2024"
+  producteur: Insee
+  url: [https://www.insee.fr/fr/statistiques/8612530]
+  fiabilite: A
+  etiquette: F
+  valeurs: "taux d'emploi des 15-64 ans : immigrés 62,4 %, descendants d'immigrés 58,1 %, sans ascendance migratoire 71,4 % (2024)"
+  calibre: [m29.EMPLOI (E∞, contrôle sur le stock)]
+
+dsed_activite_2025:
+  titre: "Activité, emploi et chômage des immigrés de 2015 à 2025"
+  producteur: DGEF-DSED (enquête Emploi)
+  url: [https://www.immigration.interieur.gouv.fr/documentation/etudes-et-statistiques/activite-emploi-et-chomage-des-immigres-de-2015-a-2025.html]
+  fiabilite: A
+  etiquette: F
+  valeurs: "71 % des immigrés de 15-64 ans actifs (76 % des non-immigrés) ; 62 % en emploi (70 %) ; chômage hors UE 13,5 %, UE 8,1 % (2025) ; immigrés = 12 % de la population active"
+  calibre: [m29.CHOMAGE_LT]
+
+rp2022_fichier_detail:
+  titre: "Recensement de la population 2022 — fichier détail Individus localisés à la région"
+  producteur: Insee
+  url: [https://www.insee.fr/fr/statistiques/fichier/8590183/RP2022_indreg.parquet]
+  fiabilite: A
+  etiquette: F
+  calibre: [stock d'immigrés par âge, sexe, diplôme, année d'arrivée (ANARR), activité (TACT), logement (HLML, STOCD), région ; contrôle des courbes d'intégration]
+  limites: "coupe transversale : effets de durée et de cohorte confondus ; pas de motif d'admission"
+
+ocde_2021_budget:
+  titre: "Perspectives des migrations internationales 2021, chapitre 4 : impact budgétaire de l'immigration (2006-2018)"
+  producteur: OCDE (Damas de Matos)
+  url: [https://www.oecd.org/fr/publications/2021/10/international-migration-outlook-2021_ea4f9277/full-report/component-8.html]
+  fiabilite: B
+  etiquette: E
+  valeurs: "contribution nette totale des immigrés comprise entre −1 et +1 % du PIB dans la plupart des pays ; France : +1,02 % hors biens publics, −0,85 % avec biens publics au coût moyen"
+  calibre: [cible externe de m29 (confrontation), variante COUT_COLLECTIF]
+  limites: "approche comptable statique, stock d'immigrés (pas l'effet marginal d'un flux) ; traitement des biens publics décisif"
+
+cepii_2018_budget:
+  titre: "Chojnicki, Ragot, Sokhna — L'impact budgétaire de 30 ans d'immigration en France (I) une approche comptable, CEPII WP 2018-04 ; Lettre du CEPII n° 394"
+  producteur: CEPII
+  url: [http://www.cepii.fr/PDF_PUB/wp/2018/wp2018-04.pdf]
+  fiabilite: B
+  etiquette: E
+  valeurs: "contribution nette de l'immigration entre −0,5 % et +0,05 % du PIB (1979-2011) ; structure par âge favorable compensant une contribution individuelle plus faible"
+  calibre: [cible externe de m29]
+
+cae_2021_focus:
+  titre: "Ragot — Immigration et finances publiques, Focus du CAE n° 072, novembre 2021"
+  producteur: CAE
+  url: [https://cae-eco.fr/static/pdf/cae-focus072.pdf]
+  fiabilite: B
+  etiquette: E
+  valeurs: "contribution nette généralement comprise entre ± 0,5 % du PIB ; très dépendante de la structure par qualification ; profils par âge et qualification (Chojnicki et al., 2021)"
+  calibre: [contrôle des profils par âge des dépenses et des contributions]
+
+chojnicki_ragot_2016:
+  titre: "Chojnicki et Ragot — Impacts of Immigration on an Ageing Welfare State: an Applied General Equilibrium Model for France, Fiscal Studies 37(2), 2016"
+  fiabilite: A
+  etiquette: E
+  calibre: [cible de long terme (effet d'une immigration plus nombreuse ou plus qualifiée sur le financement de la protection sociale)]
+  limites: "MEGC à générations imbriquées ; effets favorables d'une politique sélective qui s'atténuent à long terme"
+
+edo_2015:
+  titre: "Edo — The Impact of Immigration on Native Wages and Employment, B.E. Journal of Economic Analysis & Policy, 2015"
+  fiabilite: A
+  etiquette: E
+  valeurs: "pas d'effet sur les salaires des natifs en concurrence, effets défavorables sur leur emploi (salaires rigides en France)"
+  calibre: [canal distributif (emploi des peu qualifiés) — non agrégé en v0.1]
+
+borjas_edo_2021:
+  titre: "Borjas et Edo — Gender, Selection into Employment, and the Wage Impact of Immigration, NBER WP 28682, 2021"
+  fiabilite: B
+  etiquette: E
+  valeurs: "élasticité salariale corrigée de la sélection : −0,7 à −1,0 pour les natifs du même groupe de qualification"
+  calibre: [fourchette du canal distributif]
+
+ortega_verdugo:
+  titre: "Ortega et Verdugo — immigration et salaires des natifs (panel DADS 1976-2007) : BdF WP 335 (2011), IZA DP 10303 (2016), OFCE WP 2021-20"
+  fiabilite: B
+  etiquette: E
+  valeurs: "immigration peu qualifiée : baisse des salaires des ouvriers natifs, hétérogène selon les secteurs ; pas d'effet négatif sur l'emploi ; réallocation des natifs entre zones"
+  calibre: [canal distributif ; ampleur des effets locaux]
+
+lochmann2019:
+  titre: "Lochmann, Rapoport, Speciale — The effect of language training on immigrants' economic integration: Empirical evidence from France, European Economic Review 113, 2019"
+  fiabilite: A
+  etiquette: E
+  calibre: [m29.gains_integration (ordre de grandeur de l'effet de la formation linguistique sur la participation)]
+
+cor_2026:
+  titre: "COR — Rapport annuel juin 2026 ; Lettre n° 17 (février 2026) : sensibilité aux hypothèses démographiques"
+  producteur: COR
+  url: [https://www.cor-retraites.fr/sites/default/files/2026-06/RA_2026_def.pdf, https://www.cor-retraites.fr/sites/default/files/2026-02/La%20lettre%20du%20COR%20n%C2%B017.pdf]
+  fiabilite: B
+  etiquette: E
+  valeurs: "dépenses de retraite 422 Md€ (14,1 % du PIB) en 2025 ; solde −0,2 % du PIB en 2025, −1,2 % en 2050, −2,4 % en 2070 ; un solde migratoire plus élevé améliore immédiatement les ressources"
+  calibre: [cible externe : sensibilité du solde et des dépenses (% PIB) au solde migratoire ; référence pour RET]
+
+cnaf_etrangers:
+  titre: "Caf — « Non, les étrangers ne représentent pas 42 % des allocataires » (19/12/2025)"
+  producteur: Cnaf
+  url: [https://caf.fr/allocataires/actualites/actualites-nationales/non-les-etrangers-ne-representent-pas-42-des-allocataires-de-la-caisse-d-allocations-familiales]
+  fiabilite: A
+  etiquette: F
+  valeurs: "≈ 11 % des foyers allocataires de nationalité étrangère ; ≈ 16 % des personnes couvertes nées à l'étranger"
+  calibre: [m29.PART_HORS_UE (ordre de grandeur)]
+  limites: "pas de part des montants, pas de distinction UE / hors UE, date des données non précisée"
+
+cnaf_chiffres:
+  titre: "Cnaf — chiffres clés (rapport d'activité) ; rapport d'information AN n° 2994 (2025)"
+  fiabilite: A
+  etiquette: F
+  valeurs: "≈ 96 Md€ de prestations versées en 2025 ; 13,6 M d'enfants couverts"
+  calibre: [m29.FAMILLE_PAR_ENFANT, MASSES_CAF_MD]
