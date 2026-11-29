@@ -518,7 +518,7 @@
   type: simplification
   gravite: majeure
   priorite: 1
-  statut: ouverte
+  statut: teste
   description: "En p5, Z (fermeture sur l'écart de chômage) porte l'essentiel du rééquilibrage de la demande (≈ 0,7 pt de
     PIB à 19 ans pour −1 % d'actifs). Sans Z, le modèle n'a pas de contrainte d'offre : hausse des salaires réels et
     soutien de la consommation compensent la perte de compétitivité (élasticités-prix du commerce faibles : importations
@@ -526,27 +526,75 @@
     conditions financières) restent à expliciter."
   test_falsification: "Avec élasticités-prix du commerce de Mésange et règle de la BCE, la part de Z dans l'écart de PIB
     à 10 ans doit passer sous 30 %."
-  historique: ["2026-11-29 ouverture (A1)"]
+  historique: ["2026-11-29 ouverture (A1)", "2026-11-29 diagnostic (labo/fiches/V2/V2-01_fermeture.md) : Z compense des élasticités-prix du commerce faibles et l'absence d'effet des capacités ; fermeture explicite p5x (sans Z) reproduit l'ordre de grandeur de Mésange avec élasticités relevées non estimées ; p5 reste central, p5x robustesse obligatoire ; reste : ré-estimer le commerce extérieur"]
 
 - id: V2-02
   titre: Réformes de l'âge légal — effet quasi nul ou négatif sur le solde public
   type: hypothese
   gravite: majeure
   priorite: 1
-  statut: ouverte
+  statut: integre
   description: "Âge 65 (banc) : dette +1,2 pt en 2046 en v1.2 comme en p5, solde quasi nul, malgré −8,4 Md€ de pensions :
     baisse des prix (écart de production négatif tant que les nouveaux actifs ne sont pas employés) et recettes en
     valeur en baisse. Le COR et les études d'impact trouvent une amélioration nette. À examiner : écart de production
     induit par la hausse de l'emploi structurel, indexation des dépenses, part (1 − k) en chômage permanent [H]."
   test_falsification: "Écart de solde à 10 ans dans la fourchette des chiffrages publiés (étude d'impact 2023, COR)."
-  historique: ["2026-11-29 ouverture (banc étendu)"]
+  historique: ["2026-11-29 ouverture (banc étendu)", "2026-11-29 cause : maintien dans l'emploi des seniors (k = 0,89, M9) annulé par Modele._extra dès qu'une fermeture est active ; corrigé en p5 (retention_seniors), variante p5abs ; âge 65 : dette −8,0 pt (p5) contre +1,8 (p5abs) en 2046 ; fiche V2-02_retraite_65.md"]
 
 - id: V2-03
   titre: Progressivité des recettes et pensions sur salaires simulés
   type: simplification
   gravite: moderee
   priorite: 2
-  statut: ouverte
+  statut: teste
   description: "Recettes à élasticité unitaire (taux apparents) ; pensions M9 calculées sur la trajectoire centrale (la
     réponse aux prix du scénario passe par l'indexation t − 1, pas l'effet des salaires sur les liquidations)."
+  historique: ["2026-11-29 ouverture", "2026-11-29 progressivité de l'IR en écart à la référence (élasticité 1,8 [L], part 0,35 [D]) intégrée en p5 ; pensions sur salaires simulés : écart < 0,02 pt de PIB à 10 ans, non développé (critère d'arrêt)"]
+
+- id: V2-04
+  titre: Maintien dans l'emploi des seniors — valeur ajoutée omise et application symétrique aux baisses d'âge
+  type: hypothese
+  gravite: majeure
+  priorite: 1
+  statut: ouverte
+  description: "En p5, les seniors maintenus (k × Δactifs) sont comptés en emploi et en masse salariale sans valeur ajoutée
+    (PIB sous-estimé lors d'un relèvement, surestimé lors d'un abaissement ; revenus sans production correspondante). k est
+    estimé sur un relèvement (2010) et appliqué aussi aux abaissements (programmes Mélenchon, Le Pen) [H]. Effet décisif :
+    dette 2046 Le Pen +22 pt (p5) contre −8 pt (p5abs) ; Mélenchon −16 contre −44."
+  test_falsification: "Estimation de k sur un abaissement (carrières longues 2012) ; ajout de la valeur ajoutée des
+    seniors maintenus avec contrepartie en emplois (équilibre ressources-emplois)."
+  historique: ["2026-11-29 ouverture (banc p5 / p5abs)"]
+
+- id: V2-05
+  titre: Couplage macro-micro non intégré aux campagnes ; aucun indicateur par génération
+  type: omission
+  gravite: majeure
+  priorite: 2
+  statut: ouverte
+  description: "M16 (distribution dynamique, déciles et âge de la personne de référence, contrôle de cohérence) existe mais
+    les campagnes v1.2 et le banc v2 reprennent une distribution statique (caches v0.8) ; la microsimulation OpenFisca n'a
+    pas été relancée dans la refonte ; population de microsimulation figée (pas de repondération démographique) ; pas de
+    suivi par cohorte de naissance."
   historique: ["2026-11-29 ouverture"]
+
+- id: V2-06
+  titre: Effet de richesse dans la consommation non identifiable sur données annuelles
+  type: limite_donnees
+  gravite: mineure
+  priorite: 3
+  statut: teste
+  description: "Patrimoine financier net des ménages (Eurostat nasa_10_f_bs) ajouté à l'équation de consommation de M7
+    (1996-2019, 24 obs.) : coefficient nul (t = −0,04). Non intégré ; le patrimoine immobilier (comptes de patrimoine
+    Insee) et des données trimestrielles seraient nécessaires (labo/fiches/V2/patrimoine_consommation.py)."
+  historique: ["2026-11-29 test négatif"]
+
+- id: V2-07
+  titre: Absorption partielle des chocs démographiques progressifs (migrations)
+  type: simplification
+  gravite: majeure
+  priorite: 1
+  statut: ouverte
+  description: "Solde migratoire −80 000/an (D1) : 43 % (p5) à 38 % (p5x) des actifs en moins se traduisent par moins
+    d'emplois en 2046 ; le reste est une baisse du chômage (−1,3 à −1,4 pt). Les gains de PIB par habitant et de solde
+    des scénarios restrictifs reposent en partie sur cette absorption incomplète."
+  historique: ["2026-11-29 ouverture (scénarios M29 en p5 et p5x)"]
