@@ -169,9 +169,14 @@ def regime(code: str, monetaire: dict | str | None = None, structurels: dict | N
 
 
 REGIME_PRINCIPAL = "R2"
-# refonte v2 : vitesse de la fermeture sur l'écart de chômage au chômage structurel endogène (part de l'écart résorbée
-# par an) [C : profils de Mésange 2017, labo/fiches/MAC/calibrage_rho.md]
-RHO_V2 = 0.15
+# refonte v2 : vitesse de la fermeture des variantes sur l'écart de chômage au chômage structurel endogène (part de l'écart
+# résorbée par an). Valeur estimée de la v0.8 (ρ = 0,2, durée des écarts de production AMECO/FMI) [E] ; confrontée aux
+# profils de Mésange 2017 (labo/fiches/MAC/calibrage_rho.md) : 0,2 reproduit le long terme de la variante population
+# active (0,89 contre 0,88) et la variante cotisations à 10 ans (1,30 contre 1,29) ; critère quasi plat entre 0,1 et 0,2.
+RHO_V2 = M8.RHO_DEFAUT
+# refonte v2 : effet d'un point d'écart de chômage sur la croissance du salaire, recalibré pour que la semi-élasticité de
+# long terme implicite β = γ/λ (λ ré-estimé avec γ) égale celle de Mésange 2017 (0,018) [C/L] ; v1.2 : −0,004 (β = 0,044)
+PHILLIPS_V2 = -0.0019
 
 
 # ------------------------------------------------------------------------------------------------------- programmes
@@ -189,7 +194,10 @@ PROGRAMME_NUL = Programme()
 CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M8.configurer_v08,
                   # lot 5.3 : environnements de sensibilité structurelle (calibrés une fois chacun)
                   "p4_sigma03": lambda: M8.configurer_phase4(sigma=0.3), "p4_sigma06": lambda: M8.configurer_phase4(sigma=0.6),
-                  "p4_prix_v09": lambda: M8.configurer_phase4(prix_va="v09", tension_prix="v09")}
+                  "p4_prix_v09": lambda: M8.configurer_phase4(prix_va="v09", tension_prix="v09"),
+                  # refonte v2 : marché du travail endogène ; β = γ/λ = 0,018 (Mésange 2017) au central, 0,044 (v1.2) en variante
+                  "p5": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2)),
+                  "p5_beta044": lambda: M8.configurer_phase4(marche_travail="ws")}
 
 
 class Environnement:
@@ -202,23 +210,22 @@ class Environnement:
         self.reference = R["trajectoire"]               # trajectoire R0 (sans règle)
         self.spec = dict(M8.SPEC)
         self.sigma = E.SIGMA_TRAVAIL
+        self.phillips = E.PHILLIPS                        # refonte v2 : pente de la courbe de salaire de l'environnement
 
     @classmethod
     def charger(cls, conf="p4", convention="part_constante", base=2022, fin=2047):
-        if conf == "p5":
-            # refonte v2 : calibration de la référence p4 (inchangée : la trajectoire de référence est identique, vérifiée
-            # par le banc), marché du travail « ws » (chômage structurel endogène) et fermeture sur l'écart de chômage
-            env = cls.charger("p4", convention, base, fin)
-            env.conf, env.R = "p5", copy.deepcopy(env.R)
-            env.spec["marche_travail"] = "ws"
-            ex = env.R["exogenes"]
-            ex.fermeture_mode, ex.fermeture_offre = "chomage", RHO_V2
-            return env
         M8.configurer_v08()
+        E.PHILLIPS = E.PHILLIPS_V12
         CONFIGURATIONS[conf]()
         mod = M8.Modele(base)
         R = RF.compte_reference(mod, range(base + 1, fin + 1), journal=lambda *a: None, convention=convention)
-        return cls(conf, convention, mod, R, fin)
+        env = cls(conf, convention, mod, R, fin)
+        if conf in ("p5", "p5_beta044"):
+            # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
+            # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
+            env.R = copy.deepcopy(env.R)
+            env.R["exogenes"].fermeture_ecart = RHO_V2
+        return env
 
     def reference_monetaire(self, taux_court_reference="observe") -> pd.DataFrame:
         """Trajectoire R0 à taux exogènes (même trajectoire exogène du taux directeur) : base des écarts auxquels réagissent
@@ -233,9 +240,12 @@ class Environnement:
         """Rétablit la configuration du modèle de l'environnement (SPEC, σ) avant toute simulation."""
         M8.SPEC.update(self.spec)
         E.SIGMA_TRAVAIL = self.sigma
+        E.PHILLIPS = self.phillips
 
     def empreinte(self) -> str:
         spec = {k: v for k, v in self.spec.items() if not (k in M8.SPEC_DEFAUTS_V2 and v == M8.SPEC_DEFAUTS_V2[k])}   # refonte v2
+        if self.phillips != E.PHILLIPS_V12:
+            spec = {**spec, "phillips": self.phillips}
         return hashlib.sha1(json.dumps([self.conf, self.convention, spec, self.sigma, self.R["empreinte"]], sort_keys=True,
                                        default=str).encode()).hexdigest()[:12]
 
@@ -359,8 +369,13 @@ def _appliquer_parametres(jeu: str, ex):
     if "kappa_prix" in p:
         ex.kappa_prix = M8.KAPPA_PRIX * p["kappa_prix"]
     if "fermeture_rho" in p:
-        ex.fermeture_offre = p["fermeture_rho"]
-    if "fermeture_mode" in p:
+        if getattr(ex, "fermeture_ecart", None) is not None:
+            # refonte v2 : les jeux « fermeture lente / rapide » portent sur la fermeture des variantes (rapport au 0,2 central
+            # de la v1.2), la référence calibrée n'est pas modifiée
+            ex.fermeture_ecart = ex.fermeture_ecart * p["fermeture_rho"] / M8.RHO_DEFAUT
+        else:
+            ex.fermeture_offre = p["fermeture_rho"]
+    if "fermeture_mode" in p and getattr(ex, "fermeture_ecart", None) is None:
         ex.fermeture_mode = p["fermeture_mode"]
     return sauv
 
@@ -412,7 +427,7 @@ def variante_oat(cible=3.82, debut=2027, fin_convergence=2029, avec=None):
 
 
 def simuler(env: Environnement, reg: Regime, prog: Programme = PROGRAMME_NUL, effort_impose: dict | None = None,
-            variante_env=None, objectif: "ObjectifBudgetaire | None" = None) -> dict:
+            variante_env=None, objectif: "ObjectifBudgetaire | None" = None, ref_traj: pd.DataFrame | None = None) -> dict:
     """Une simulation (E, R, P). Ne recalibre jamais l'environnement. Renvoie la trajectoire (avec colonnes « imposé »
     et « produit »), l'effort budgétaire et la durée. `variante_env` : hypothèse exogène alternative (fonction)."""
     t0 = time.time()
@@ -427,6 +442,14 @@ def simuler(env: Environnement, reg: Regime, prog: Programme = PROGRAMME_NUL, ef
     if prog.appliquer is not None:
         prog.appliquer(env.mod, ex)
     sauv = _appliquer_parametres(reg.parametres, ex)
+    if getattr(ex, "fermeture_ecart", None) is not None and ref_traj is not None:
+        # refonte v2 : trajectoire de référence du même régime (fermeture en écart)
+        cs0 = env.R["exogenes"].chomage_structurel
+        ex.z_reference = ref_traj.supplement_demande_fermeture.to_dict()
+        ex.u_reference = ref_traj.chomage.to_dict()
+        ex.ustar_reference = {int(t): float(cs0.get(t, cs0.iloc[-1])) for t in ref_traj.index}
+        ex.u_reference[env.mod.B] = float(env.mod.macro.chomage[env.mod.B])
+        ex.ustar_reference[env.mod.B] = float(cs0.get(env.mod.B, cs0.iloc[0]))
     comp = {k: v for k, v in reg.structurels.items() if STRUCTURELS[k][0] == "comportements"}
     if comp:
         ex.comportements = {**(ex.comportements or {}), **comp}
@@ -460,7 +483,7 @@ def simuler(env: Environnement, reg: Regime, prog: Programme = PROGRAMME_NUL, ef
 
 
 def simuler_objectif(env: Environnement, reg: Regime, prog: Programme, objectif: "ObjectifBudgetaire", passes: int = 3,
-                     effort_impose: dict | None = None, variante_env=None) -> dict:
+                     effort_impose: dict | None = None, variante_env=None, ref_traj=None) -> dict:
     """Lecture B : programme + effort supplémentaire pour suivre la trajectoire cible. Les cibles internes sont
     corrigées à chaque passe de l'écart réalisé (anticipation parfaite de la dérive par le gouvernement [H]).
     Renvoie la dernière simulation, avec les cibles annoncées et l'écart final par année."""
@@ -469,7 +492,7 @@ def simuler_objectif(env: Environnement, reg: Regime, prog: Programme, objectif:
     annonce = {t: objectif.cible(t) for t in range(objectif.debut, fin + 1)}
     obj.cibles = dict(annonce)
     for _ in range(passes):
-        out = simuler(env, reg, prog, effort_impose=effort_impose, variante_env=variante_env, objectif=obj)
+        out = simuler(env, reg, prog, effort_impose=effort_impose, variante_env=variante_env, objectif=obj, ref_traj=ref_traj)
         tr = out["trajectoire"]
         obj.cibles = {t: obj.cibles[t] + (annonce[t] - float(tr.solde_pib[t])) for t in annonce}
     out["cibles_annoncees"] = annonce
@@ -484,9 +507,9 @@ def evaluer(env: Environnement, reg: Regime, prog: Programme, ref: dict | None =
     ref = ref or simuler(env, reg, variante_env=variante_env)
     impose = ref["effort"] if reg.budgetaire.mode == "figee" else None
     if objectif is None:
-        var = simuler(env, reg, prog, effort_impose=impose, variante_env=variante_env)
+        var = simuler(env, reg, prog, effort_impose=impose, variante_env=variante_env, ref_traj=ref["trajectoire"])
     else:
-        var = simuler_objectif(env, reg, prog, objectif, effort_impose=impose, variante_env=variante_env)
+        var = simuler_objectif(env, reg, prog, objectif, effort_impose=impose, variante_env=variante_env, ref_traj=ref["trajectoire"])
     a, b = var["trajectoire"], ref["trajectoire"]
     ecart = pd.DataFrame({
         "PIB (%)": 100 * np.log(a.pib / b.pib), "emploi (milliers)": a.emploi - b.emploi, "chômage (pt)": a.chomage - b.chomage,

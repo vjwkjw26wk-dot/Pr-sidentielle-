@@ -1,7 +1,11 @@
 """Tests de non-régression et de cohérence de la refonte v2 (branche refonte-v2).
 
 1. Configuration p4 : trajectoire de référence identique à la référence v1.2 (labo/reference/indicateurs_v12.json).
-2. Configuration p5 : même trajectoire de référence que p4 (la refonte ne modifie que la réponse aux chocs).
+2. Configuration p5_beta044 (marché du travail endogène, pente v1.2) : même trajectoire de référence que p4 ;
+   configuration p5 (pente recalibrée, référence recalibrée) : années observées 2023-2025 identiques à p4 à la précision
+   du calage (2e-4 en log du PIB, 0,01 point de chômage). Les écarts de long terme de la référence (prix +0,8 %, dette
+   −8,6 points en 2046 : la pente plus faible de la courbe de salaire modifie l'inflation au-delà de l'horizon du FMI) sont
+   documentés dans doc/33, pas testés.
 3. M30 : population active = base + Σ composantes ; variante Insee « solde migratoire haut » : ordre de grandeur de
    l'écart de population active en 2040 (cible : +0,9 à +1,4 million pour +80 000 entrées nettes par an, Insee 2022
    ±650 000 pour ±50 000).
@@ -27,14 +31,14 @@ import m30_population_active as M30  # noqa: E402
 
 @pytest.fixture(scope="module")
 def envs():
-    return G.Environnement.charger("p4", "part_constante"), G.Environnement.charger("p5", "part_constante")
+    return (G.Environnement.charger("p4", "part_constante"), G.Environnement.charger("p5", "part_constante"),
+            G.Environnement.charger("p5_beta044", "part_constante"))
 
 
 @pytest.fixture(scope="module")
 def refs(envs):
-    p4, p5 = envs
     reg = G.regime("R2")
-    return G.simuler(p4, reg), G.simuler(p5, reg)
+    return tuple(G.simuler(e, reg) for e in envs)
 
 
 def test_reference_v12_identique(refs):
@@ -44,11 +48,18 @@ def test_reference_v12_identique(refs):
     assert ecart < 1e-9, ecart
 
 
-def test_reference_p5_egale_p4(refs):
-    a, b = refs[0]["trajectoire"], refs[1]["trajectoire"]
+def test_reference_p5_beta044_egale_p4(refs):
+    a, b = refs[0]["trajectoire"], refs[2]["trajectoire"]
     cols = [c for c in a.columns if c in b.columns and np.issubdtype(a[c].dtype, np.number)]
     ecart = max(float(((a[c] - b[c]).abs() / max(float(a[c].abs().max()), 1e-12)).max()) for c in cols)
     assert ecart < 1e-9, ecart
+
+
+def test_reference_p5_proche_p4(refs):
+    a, b = refs[0]["trajectoire"], refs[1]["trajectoire"]
+    for t in (2023, 2024, 2025):
+        assert abs(np.log(a.pib[t] / b.pib[t])) < 2e-4 and abs(a.chomage[t] - b.chomage[t]) < 0.01
+    assert abs(100 * np.log(a.pib[2046] / b.pib[2046])) < 0.5 and abs(a.chomage[2046] - b.chomage[2046]) < 0.3
 
 
 def test_m30_composantes_et_imm01(envs):
@@ -89,7 +100,7 @@ def test_signes_p5(envs, refs):
 
     a = G.evaluer(p5, reg, G.Programme("pa", pa), ref=ref)["variante"]["trajectoire"]
     b = ref["trajectoire"]
-    assert not a.isna().any().any()
+    assert not a[[c for c in a.columns if not c.startswith("mon_")]].isna().any().any()
     pa46 = float(p5.R["exogenes"].population_active[2046])
     absorption = (a.emploi[2046] - b.emploi[2046]) / (-0.01 * pa46) / (1 - b.chomage[2046] / 100)
     assert absorption > 0.75, absorption

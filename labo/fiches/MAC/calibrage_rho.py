@@ -10,8 +10,12 @@ import numpy as np, pandas as pd
 import m23_regimes as G, m25_programmes as P, m30_population_active as M30
 
 PA_SEUL = "--pa" in sys.argv
-env = G.Environnement.charger("p5", "part_constante")
-env_h = None if PA_SEUL else G.Environnement.charger("p5", "historique")
+CONF = sys.argv[sys.argv.index("--conf") + 1] if "--conf" in sys.argv else "p5"
+# les traductions (écarts d'exogènes) ne dépendent pas de la pente de la courbe de salaire : p5_beta044 (même calibration
+# que p4) peut servir d'environnement de traduction pour p5
+TRAD = sys.argv[sys.argv.index("--trad") + 1] if "--trad" in sys.argv else CONF
+env = G.Environnement.charger(CONF, "part_constante")
+env_h = None if PA_SEUL else G.Environnement.charger(TRAD, "historique")
 RHOS = [float(x) for x in (sys.argv[sys.argv.index("--rhos") + 1].split(",") if "--rhos" in sys.argv else ["0.10", "0.15", "0.20", "0.25"])]
 
 def prog_pa(mod, ex):
@@ -51,5 +55,5 @@ for rho, g in d.groupby("rho"):
         e += sum(POIDS[h] * ((float(gg.pib_normalise[h]) - v) / v) ** 2 for h, v in cib.items())
     crit[rho] = e
 out = pathlib.Path(__file__).parent / "resultats"; out.mkdir(exist_ok=True)
-d.to_csv(out / ("calibrage_rho_pa.csv" if PA_SEUL else "calibrage_rho.csv"), index=False)
+d.to_csv(out / (f"calibrage_rho_{CONF}" + ("_pa" if PA_SEUL else "") + ".csv"), index=False)
 print(d.round(3).to_string(index=False)); print("critère", crit)

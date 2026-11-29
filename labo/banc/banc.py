@@ -150,7 +150,10 @@ def main():
     res["chocs"] = {}
     chocs = {**CHOCS, **(CHOCS_ETENDUS if a.etendu else {})}
     for nom, (cur, cout) in chocs.items():
-        tr = P.traduire(cur, env_h, nom, microsimulation="reprise", statique=None, debuts={k: 2028 for k in cur})
+        # chocs étendus avec mesures des ménages (TVA) : effet statique sur l'IR et les prestations nul, pas d'ajustement
+        # de consommation par décile (M14) — le banc mesure la réponse macroéconomique
+        stat = {"impot_revenu_M€": 0.0, "prestations_versees_M€": 0.0, "ajustement_conso_M€": 0.0} if nom in CHOCS_ETENDUS else None
+        tr = P.traduire(cur, env_h, nom, microsimulation="reprise", statique=stat, debuts={k: 2028 for k in cur})
         e = G.evaluer(env, reg, P.programme(tr), ref=ref)
         av = e["variante"]["trajectoire"]
         part = 0.005 if cout is None else cout * 1e3 / float(b.pib_nominal[2025])

@@ -229,12 +229,14 @@ def _agreger_marchand_inutilise(p) -> pd.DataFrame:
 
 
 PHILLIPS = -0.004   # effet d'un point d'écart du chômage à sa tendance sur la croissance du salaire (calibré, voir doc)
+PHILLIPS_V12 = PHILLIPS   # refonte v2 : valeur de la v1.2 (configuration p4) ; p5 : m23_regimes.PHILLIPS_V2
 
 
-def salaires(p, m, debut=DEBUT, fin=FIN, phillips=PHILLIPS) -> Equation:
+def salaires(p, m, debut=DEBUT, fin=FIN, phillips=None) -> Equation:
     """Salaire moyen par salarié (et non horaire : la réduction du temps de travail de 1998-2002 fausse le salaire
     horaire). Δln w = a + β Δln pc + λ (ln w − ln pva − ln prod)_{t−1} + γ (u − u*) ; γ calibré."""
     from statsmodels.tsa.filters.hp_filter import hpfilter
+    phillips = PHILLIPS if phillips is None else phillips   # refonte v2 : valeur courante (configuration), lue à l'appel
     g = p.groupby("annee")[["wb", "ns", "n", "va_cp", "q"]].sum(min_count=1)
     lw, lpva, lprod = np.log(g.wb / g.ns), np.log(g.va_cp / g.q), np.log(g.q / g.n)
     lpc = np.log(m.p_c.reindex(g.index))

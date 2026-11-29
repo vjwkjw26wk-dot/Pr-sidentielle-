@@ -841,7 +841,7 @@ def construire(scenario: dict, mod, central=None, journal=None):
     return ref, var, ans, info
 
 
-VERSION_MODELE = "0.8"
+VERSION_MODELE = "2.0-dev"   # refonte v2 ; configuration p4 = v1.2 à l identique, p5 = marché du travail endogène
 
 
 def empreintes() -> dict:

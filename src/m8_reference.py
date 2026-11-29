@@ -362,7 +362,9 @@ def compte_reference(mod, annees, journal=print, convention="historique"):
     # « marche_travail » n'agit qu'à travers des mesures (coin, SMIC) : la référence est identique quelle que soit sa valeur
     # (vérifié par tests/test_refonte_v2.py) ; il n'entre donc jamais dans la clé.
     spec_cle = {k: v for k, v in getattr(M8, "SPEC", {}).items() if k not in M8.SPEC_DEFAUTS_V2}
-    spec_txt = _json.dumps(spec_cle, sort_keys=True) + f"|sigma={_E.SIGMA_TRAVAIL}"   # v0.9 : la spécification fait partie de la clé
+    spec_txt = _json.dumps(spec_cle, sort_keys=True) + f"|sigma={_E.SIGMA_TRAVAIL}"
+    if _E.PHILLIPS != _E.PHILLIPS_V12:                   # refonte v2 (p5) : pente de la courbe de salaire recalibrée
+        spec_txt += f"|phillips={_E.PHILLIPS}"   # v0.9 : la spécification fait partie de la clé
     if convention != "historique":                       # phase 5 : la convention fait partie de la clé
         spec_txt += f"|depense={convention}"
     cle = (mod.B, max(annees), spec_txt)

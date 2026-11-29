@@ -235,6 +235,13 @@ class Exogenes:
     lpgf: pd.Series = None                 # v0.7 : log de la productivité globale des facteurs de la référence (bloc d'offre) ;
     #                                        None = fermeture sur l'écart de chômage (v0.6, utilisée pour caler la référence)
     fermeture_mode: str = "production"     # "production" (v0.7) ou "chomage" (v0.6)
+    fermeture_ecart: float = None          # refonte v2 (p5) : vitesse ρ de la fermeture EN ÉCART À LA RÉFÉRENCE. La trajectoire
+    #                                        de référence garde sa fermeture calibrée (supplément Z de référence, exogène dans la
+    #                                        variante) ; la variante ajoute ρ × Σ [(u − u*) − (u − u*)_réf] (u* endogène).
+    #                                        Requiert z_reference, u_reference, ustar_reference (posés par m23.evaluer).
+    z_reference: dict = None
+    u_reference: dict = None
+    ustar_reference: dict = None
     lpot_ref: pd.Series = None             # v0.7 : log du PIB potentiel de la référence (anticipation des chocs d'offre)
     lk_ref: pd.Series = None               # v0.7 : log du capital marchand de la référence (emploi de long terme)
     ly_ref: pd.Series = None               # v0.7 : log du PIB de la référence
@@ -858,6 +865,12 @@ class Modele:
             if alt.get("impulsion_Z"):   # diagnostic (réponse indicielle de la fermeture), sans effet par défaut
                 niv["Z"] = niv.get("Z", 0.0) + float(alt["impulsion_Z"].get(t, 0.0))
             Z_dem = (niv.get("Z", 0.0) + z_ff) * (sum(self.va0) + sum(self.tx0))
+            if ex.fermeture_ecart is not None and ex.z_reference is not None and t in ex.z_reference:
+                # refonte v2 : fermeture en écart à la référence sur l'écart de chômage au chômage structurel endogène ; pas
+                # d'anticipation du potentiel (θ) ; la référence n'est pas modifiée (sa trajectoire Z est reprise telle quelle)
+                g1 = (hist_vol[t - 1]["u"] - u_star(t - 1)) - (float(ex.u_reference[t - 1]) - float(ex.ustar_reference[t - 1]))
+                niv["Zdev"] = niv.get("Zdev", 0.0) + ex.fermeture_ecart * g1 * OKUN / 100
+                Z_dem = float(ex.z_reference[t]) + niv["Zdev"] * (sum(self.va0) + sum(self.tx0))
             gel = getattr(ex, "gel", None) or {}
             if "Z" in gel:                                    # v0.9 (phase 4.1) : boucle de fermeture gelée
                 Z_dem = gel["Z"][t]
