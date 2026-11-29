@@ -34,18 +34,21 @@ Constats :
 
 ## 3. Calibrage de ρ (`calibrage_rho.py --conf p5 --trad p5_beta044`, `resultats/calibrage_rho_p5.csv`)
 
-PIB normalisé : pour 1 % d'actifs en moins (PA) et pour 1 pt de PIB de baisse de cotisations (COT).
+PIB normalisé : pour 1 % d'actifs en moins (PA) et pour 1 pt de PIB de baisse de cotisations (COT). ρ effectif (la
+colonne `rho_jeu` du fichier est le libellé du jeu de paramètres, deux fois plus grand).
 
 | ρ | PA 5 ans | PA 10 ans | PA 19 ans | COT 1 an | COT 5 ans | COT 10 ans | COT 19 ans |
 |---|---|---|---|---|---|---|---|
-| 0,10 | 0,29 | 0,49 | 0,62 | 0,71 | 1,01 | 1,07 | 0,99 |
-| 0,15 | 0,38 | 0,62 | 0,78 | 0,71 | 1,12 | 1,19 | 1,12 |
-| **0,20** | **0,46** | **0,74** | **0,89** | 0,71 | **1,22** | **1,30** | **1,21** |
-| 0,25 | 0,54 | 0,84 | 0,97 | 0,71 | 1,31 | 1,39 | 1,27 |
+| 0,05 | 0,29 | 0,49 | 0,62 | 0,71 | 1,01 | 1,07 | 0,99 |
+| 0,075 | 0,38 | 0,62 | 0,78 | 0,71 | 1,12 | 1,19 | 1,12 |
+| **0,10** | **0,46** | **0,74** | **0,89** | 0,71 | **1,22** | **1,30** | **1,21** |
+| 0,125 | 0,54 | 0,84 | 0,97 | 0,71 | 1,31 | 1,39 | 1,27 |
+| 0,20 (banc) | 0,77 | 1,08 | 1,09 | 0,71 | 1,59 | 1,58 | 1,34 |
 | Mésange 2017 | 0,23 | — | 0,88 (LT) | 0,20 | 0,97 | 1,29 | 1,73 (LT) |
 
-**Valeur retenue : ρ = 0,2**, soit la valeur estimée de la v0.8. Elle reproduit le long terme de la variante population
-active et la variante cotisations à 10 ans.
+**Valeur retenue : ρ = 0,10** [C]. Elle reproduit le long terme de la variante population active et la variante
+cotisations à 10 ans. Ce n'est pas le ρ = 0,2 estimé en v0.8, qui portait sur une autre fermeture (écart de PIB, avec
+anticipation θ). À 0,2, l'économie dépasse le long terme de Mésange (1,09 pour 1 % d'actifs).
 
 **Écarts restants, expliqués :**
 - **Cotisations à 1 an (0,71 contre 0,20).** La baisse du coût est répercutée tout de suite sur le coût salarial
@@ -56,6 +59,6 @@ active et la variante cotisations à 10 ans.
   dans Mésange). β est le paramètre décisif : avec β = 0,044 (pente v1.2), l'effet de long terme est divisé par environ 2,4.
 
 **Critère de MAC-03 non atteint (« absorption > 95 % à 15 ans »).** L'absorption est de 70 % à 15 ans et de 77 % à 19 ans
-pour ρ = 0,2. Le critère est en tension avec le profil de Mésange lui-même : à 5 ans, Mésange n'atteint que 26 % de son
+pour ρ = 0,10. Le critère est en tension avec le profil de Mésange lui-même : à 5 ans, Mésange n'atteint que 26 % de son
 effet de long terme. Le profil de Mésange est donc retenu comme critère principal, et le critère d'absorption est
 documenté comme non atteint.

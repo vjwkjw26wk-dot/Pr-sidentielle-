@@ -170,10 +170,10 @@ def regime(code: str, monetaire: dict | str | None = None, structurels: dict | N
 
 REGIME_PRINCIPAL = "R2"
 # refonte v2 : vitesse de la fermeture des variantes sur l'écart de chômage au chômage structurel endogène (part de l'écart
-# résorbée par an). Valeur estimée de la v0.8 (ρ = 0,2, durée des écarts de production AMECO/FMI) [E] ; confrontée aux
-# profils de Mésange 2017 (labo/fiches/MAC/calibrage_rho.md) : 0,2 reproduit le long terme de la variante population
-# active (0,89 contre 0,88) et la variante cotisations à 10 ans (1,30 contre 1,29) ; critère quasi plat entre 0,1 et 0,2.
-RHO_V2 = M8.RHO_DEFAUT
+# résorbée par an) [C] : calibrée sur les profils de Mésange 2017 (labo/fiches/MAC/calibrage_rho.md) — 0,10 reproduit le
+# long terme de la variante population active (0,89 contre 0,88) et la variante cotisations à 10 ans (1,30 contre 1,29).
+# La v0.8 estimait ρ = 0,2 pour la fermeture sur l'écart de PIB avec anticipation (θ) : concept différent.
+RHO_V2 = 0.10
 # refonte v2 : effet d'un point d'écart de chômage sur la croissance du salaire, recalibré pour que la semi-élasticité de
 # long terme implicite β = γ/λ (λ ré-estimé avec γ) égale celle de Mésange 2017 (0,018) [C/L] ; v1.2 : −0,004 (β = 0,044)
 PHILLIPS_V2 = -0.0019

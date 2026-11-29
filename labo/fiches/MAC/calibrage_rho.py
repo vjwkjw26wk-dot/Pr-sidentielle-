@@ -28,7 +28,10 @@ if not PA_SEUL:
     progs["cot_-16Md"] = P.programme(tr)
 rows = []
 for rho in RHOS:
-    G.JEUX_PARAMETRES[f"rho{rho}"] = {"fermeture_rho": rho}
+    # en p5, le jeu « fermeture_rho » est un rapport au 0,2 de la v1.2 appliqué à RHO_V2 : on le convertit pour que ρ soit
+    # la vitesse effective de la fermeture des variantes (une première série de calculs l'avait omis : colonne rho_jeu)
+    import m8_modele as M8
+    G.JEUX_PARAMETRES[f"rho{rho}"] = {"fermeture_rho": rho * M8.RHO_DEFAUT / G.RHO_V2}
     reg = G.regime("R2", parametres=f"rho{rho}")
     ref = G.simuler(env, reg)
     b = ref["trajectoire"]
