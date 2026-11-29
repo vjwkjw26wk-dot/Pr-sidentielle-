@@ -286,6 +286,13 @@ def reforme_openfisca(mesures: list) -> tuple[dict | None, tuple]:
             if p.get("plafond_qf_facteur"):
                 par["impot_revenu.calcul_impot_revenu.plaf_qf.plafond_avantages_procures_par_demi_part.general"] = {"facteur": float(p["plafond_qf_facteur"])}
             calc.add("ir")
+        elif t == "bareme_ir_complet":
+            # v1.2 : barème complet (jusqu'à 14 tranches, structure déjà prévue par OpenFisca-France) ; seuils par part
+            br = list(p["bareme"]) + [[1e15, p["bareme"][-1][1]]] * (14 - len(p["bareme"]))
+            for i, (seuil, taux) in enumerate(br[:14]):
+                par[f"impot_revenu.bareme_ir_depuis_1945.bareme.brackets[{i}].threshold"] = {"valeur": float(seuil)}
+                par[f"impot_revenu.bareme_ir_depuis_1945.bareme.brackets[{i}].rate"] = {"valeur": float(taux)}
+            calc.add("ir")
         elif t == "rsa":
             par["prestations_sociales.solidarite_insertion.minima_sociaux.rsa.rsa_m.montant_de_base_du_rsa"] = {"facteur": float(p["facteur"]), "debut": "2024-10-01"}
             calc.add("prest")

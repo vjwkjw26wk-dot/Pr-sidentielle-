@@ -1,0 +1,45 @@
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds,calc}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{float}
+\floatplacement{figure}{H}
+\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=bleu},justification=raggedright,singlelinecheck=false}
+\usepackage{xcolor}
+\definecolor{bleu}{HTML}{1F4E79}
+\definecolor{bleuclair}{HTML}{EAF1F8}
+\definecolor{orange}{HTML}{B85C00}
+\definecolor{orangeclair}{HTML}{FDF1E4}
+\definecolor{vert}{HTML}{2E6B3A}
+\definecolor{vertclair}{HTML}{EDF5EE}
+\definecolor{gris}{HTML}{555555}
+\definecolor{grisclair}{HTML}{F3F3F3}
+\usepackage[most]{tcolorbox}
+\tcbset{enhanced, breakable, boxrule=0pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\sffamily\bfseries\small, before skip=10pt, after skip=10pt}
+\newtcolorbox{notion}[1]{colback=bleuclair, colframe=bleu, borderline west={3pt}{0pt}{bleu}, title={Notion — #1}, coltitle=bleu, colbacktitle=bleuclair, attach title to upper={\par\smallskip}}
+\newtcolorbox{attention}[1]{colback=orangeclair, colframe=orange, borderline west={3pt}{0pt}{orange}, title={À ne pas sur-interpréter — #1}, coltitle=orange, colbacktitle=orangeclair, attach title to upper={\par\smallskip}}
+\newtcolorbox{audit}[1]{colback=grisclair, colframe=gris, borderline west={3pt}{0pt}{gris}, title={Audit — #1}, coltitle=gris, colbacktitle=grisclair, attach title to upper={\par\smallskip}}
+\newtcolorbox{lecture}[1]{colback=vertclair, colframe=vert, borderline west={3pt}{0pt}{vert}, title={Comment lire — #1}, coltitle=vert, colbacktitle=vertclair, attach title to upper={\par\smallskip}}
+\newtcolorbox{retenir}[1]{colback=bleu!6, colframe=bleu, boxrule=0.6pt, title={#1}, coltitle=white, colbacktitle=bleu}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small\sffamily\thepage}
+\fancyhead[RE]{\small\sffamily\color{gris}\nouppercase{\leftmark}}
+\fancyhead[LO]{\small\sffamily\color{gris}\nouppercase{\rightmark}}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\emergencystretch}{3em}
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\small}
+\renewcommand{\arraystretch}{1.2}
+\usepackage{microtype}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]{\sffamily\bfseries\color{bleu}}{\large\MakeUppercase{Chapitre} \thechapter}{4pt}{\Huge}
+\titleformat{\section}{\sffamily\bfseries\Large\color{bleu}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{bleu!80!black}}{\thesubsection}{0.8em}{}
+\setlength{\parskip}{4pt}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}

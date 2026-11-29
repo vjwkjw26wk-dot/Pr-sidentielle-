@@ -71,6 +71,16 @@ def _module_microsimulation_fige():
 # Mesures du catalogue sans curseur d'interface, utilisables par la traduction des programmes (corpus, phase 6)
 MESURES_HORS_CURSEURS = {
     "investissement_hors_apu": lambda v: {"type": "investissement_hors_apu", "parametres": {"md": v}},
+    # v1.1 : recette avec érosion d'assiette, montée en charge et incidence (simulateur/executer.py, RECETTES_CIBLEES)
+    "recette_ciblee": lambda v: {"type": "recette_ciblee", "parametres": dict(v)},
+    # v1.2 : barème IR complet (L05), baisse des effectifs du RSA (H08)
+    "bareme_ir_complet": lambda v: {"type": "bareme_ir_complet", "parametres": dict(v)},
+    "rsa_effectifs": lambda v: {"type": "rsa_effectifs", "parametres": {"baisse": float(v)}},
+    # v1.2 : scénarios de l'investissement LFI (C) — montants en Md€ de 2025 par an
+    "scenario_fonctionnement": lambda v: {"type": "depense_fonction", "parametres": {"fonction": "autres", "md": float(v)}},
+    "scenario_transferts": lambda v: {"type": "transfert_md", "parametres": {"md": float(v)}},
+    "scenario_subventions": lambda v: {"type": "impots_production", "parametres": {"md": -float(v)}},
+    "scenario_investissement_public": lambda v: {"type": "investissement_public", "parametres": {"md": float(v)}},
     # réforme des retraites complète : v = {"age", "mode", "duree", "duree_mode", "groupe", "groupe_part"}
     "retraites": lambda v: {"type": "age_legal", "parametres": dict(v)},
 }
@@ -130,7 +140,7 @@ def traduire(curseurs: dict, env_hist, nom: str = "programme", statique: dict | 
             sys.modules.pop("m10_couplage", None)
         H14.ajustement_conso = sauv_aj
     mm = copy.deepcopy(var.mesure_menages) if var.mesure_menages else None
-    micro = any(m["type"] in ("bareme_ir", "csg", "rsa", "prime_activite", "allocations_familiales", "aides_logement",
+    micro = any(m["type"] in ("bareme_ir", "bareme_ir_complet", "csg", "rsa", "prime_activite", "allocations_familiales", "aides_logement",
                               "minimum_vieillesse", "tva", "tva_reduite", "taxe_carbone", "pfu", "isf", "indexation_pensions")
                 for m in mesures)
     if micro:
@@ -142,7 +152,8 @@ def traduire(curseurs: dict, env_hist, nom: str = "programme", statique: dict | 
         mm["conso"] = float(statique["ajustement_conso_M€"])
         mm.setdefault("variante_pmc", "central"); mm.setdefault("variante_distribution", "central")
     return {"ecarts": _ecarts(ref, var), "mesure_menages": mm, "curseurs": curseurs, "nom": nom,
-            "comportements": info.get("comportements"), "microsimulation_reprise": micro}
+            "comportements": info.get("comportements"), "microsimulation_reprise": micro,
+            "hors_apu": {k: info.get(k) for k in ("hors_apu_encours_Md€_2025", "hors_apu_additionnel_Md€_2025")}}
 
 
 def _ecarts(ref, var) -> dict:

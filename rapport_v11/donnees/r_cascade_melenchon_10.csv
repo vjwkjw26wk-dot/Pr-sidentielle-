@@ -1,0 +1,25 @@
+,mesure,libellé,effet,cumul
+0,L20,L20 — Dégel et hausse de 10 % du point d'indice,-0.8030286428420954,-0.8030286428420954
+1,L32,L32 — Adaptation au dérèglement climatique,-0.4270031461299926,-1.230031788972088
+2,L34,L34 — Abrogation de la réforme de 2023 (retour à 6…,-0.3275613630875487,-1.5575931520596367
+3,L23,L23 — Garantie d'autonomie pour les jeunes,-0.2560268822382348,-1.8136200342978714
+4,L24,L24 — SMIC à 1 700 € net,-0.232584266989873,-2.0462043012877444
+5,L21,"L21 — Revalorisation de 10 % des pensions, allocat…",-0.22125255505126518,-2.2674568563390096
+6,L35,L35 — Abrogation des réformes de l'assurance chômage,-0.08377366354502236,-2.351230519884032
+7,L31,L31 — Indexation des budgets 2027 des services sup…,-0.06159551652486783,-2.4128260364089
+8,L30,L30 — Violences sexistes et sexuelles ; violences…,-0.040510045223639324,-2.453336081632539
+9,L14,L14 — Taxe sur les rachats d'actions,0.060756097192379954,-2.392579984440159
+10,L16,L16 — Lutte contre la fraude fiscale,0.07117219129012398,-2.321407793150035
+11,L09,L09 — Renforcement de la taxe sur les services num…,0.11477057727805651,-2.2066372158719787
+12,L06,L06 — Rétablissement de la CVAE sur les plus grand…,0.11817007358839327,-2.0884671422835854
+13,L01,L01 — Suppression du prélèvement forfaitaire uniqu…,0.12897907641524853,-1.959488065868337
+14,L10,L10 — Taxe sur les superprofits,0.15721082377917828,-1.8022772420891586
+15,L08,L08 — Taxe universelle sur les multinationales,0.15721082377917828,-1.6450664183099803
+16,L13,L13 — Taxes sur les transactions financières,0.17247404364994967,-1.4725923746600307
+17,L02,L02 — Rétablissement d'un impôt sur la fortune ren…,0.18419932264457994,-1.2883930520154507
+18,L03,L03 — Taxe Zucman (patrimoines supérieurs à 100 M€),0.48852945778416856,-0.7998635942312822
+19,L11,L11 — Rabot et suppression des niches fiscales et…,0.547288429039642,-0.25257516519164014
+20,L33,L33 — Investissements de planification écologique…,0.6998048968282973,0.44722973163665714
+21,L04,L04 — Réforme des droits de succession,0.887009367342551,1.3342390989792081
+22,autres,Autres mesures (petits effets),-0.05966767226452596,1.2745714267146822
+23,interactions,Interactions entre mesures,0.9014558721900015,2.1760272989046836

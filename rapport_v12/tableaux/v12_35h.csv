@@ -1,0 +1,5 @@
+Fin des 35 h (H06) seule,PIB 5 a (%),PIB 10 a (%),Emploi 10 a (milliers),Chômage 10 a (pt),Salaire réel 5 a (%),Prix 5 a (%),Solde 5 a (pt),Dette 10 a (pt)
+v1.0 : heures non rémunérées (gain de productivité),"+1,6","+2,0",−128,"+0,38","+0,7","−2,2","−0,28","+3,7"
+v1.2 basse : production +15 % des heures,"+0,8","+1,0",−86,"+0,25","+0,9","−0,7","−0,21","+2,1"
+v1.2 centrale : production +30 % des heures,"+1,6","+2,0",−174,"+0,51","+1,8","−1,4","−0,43","+4,4"
+v1.2 haute : production +70 % des heures,"+3,7","+4,6",−421,"+1,24","+4,1","−3,3","−1,04","+10,7"

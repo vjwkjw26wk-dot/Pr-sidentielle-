@@ -100,30 +100,33 @@ M += [
            "patrimoines nets taxables", "", B, (("isf", _isf(10.0)),),
            "Taux moyen = (montant + rendement de l'IFI remplacé) / assiette ISF 930 Md€.", "oui", "isf"),
     Mesure("L03", L, "patrimoine", "Taxe Zucman (patrimoines supérieurs à 100 M€)", 15.0, 2027, "candidat", "2027",
-           "très grands patrimoines", "", B, (("recettes_neutres", 15.0),),
-           "[H] Assiette (> 100 M€) distincte de celle de l'ISF du modèle : recette sans effet de demande (propension "
+           "très grands patrimoines", "", B, (("recette_ciblee", {"md": 15.0, "assiette": "patrimoine"}),),
+           "[H v1.1 : érosion de l'ISF de M13, 25 % puis 35 %] Assiette (> 100 M€) distincte de celle de l'ISF du modèle : recette sans effet de demande (propension "
            "à consommer quasi nulle) ; l'érosion d'assiette n'est pas représentée (le montant annoncé est une borne "
            "haute). Variante : canal isf (érosion M13).", "partiel", None),
     Mesure("L04", L, "patrimoine", "Réforme des droits de succession", 20.0, 2027, "candidat", "la première année",
            "héritiers", "", B, (("successions", _succ(20.0)),),
            "Variation du rendement = montant / 18 Md€ (au-delà de la borne de l'interface).", "oui", "successions"),
-    Mesure("L05", L, "impôt sur le revenu", "Impôt sur le revenu à 14 tranches", None, None, "aucun", "au cours du mandat",
-           "contribuables", "", B, (), "Barème non publié : canal ir_t1..ir_t4 identifié, paramètres manquants.",
-           "partiel", "ir_t4"),
+    Mesure("L05", L, "impôt sur le revenu", "Impôt sur le revenu à 14 tranches", None, 2028, "aucun", "au cours du mandat",
+           "contribuables", "", B, (("bareme_ir_complet", {"bareme": None, "variante": "central"}),),
+           "[H v1.2] Barème non publié : trois barèmes hypothétiques à 14 tranches (BAREMES_IR_14 : modéré, central, "
+           "fort ; taux supérieur 55 %, 65 %, 90 %), baisse pour les revenus modestes et moyens, hausse au-delà d'environ "
+           "60 000 € par part ; le central est simulé, les deux autres en variantes. Ce ne sont pas des engagements du "
+           "candidat.", "partiel", None),
     Mesure("L06", L, "entreprises", "Rétablissement de la CVAE sur les plus grandes entreprises", 3.0, 2027, "candidat",
            "2027", "grandes entreprises", "", B, (("impots_production", 3.0),), "Md€ directs.", "oui", "impots_production"),
     Mesure("L07", L, "entreprises", "Réforme de l'impôt sur les sociétés", 3.0, 2027, "candidat", "2027", "sociétés", "",
            B, (("taux_is", ("is_md", 3.0)),), "Paramètres non publiés : taux_is calé sur 3 Md€ par le rendement de référence "
            "de l'IS du modèle (fonction conversion_is).", "oui", "taux_is"),
     Mesure("L08", L, "entreprises", "Taxe universelle sur les multinationales", 5.0, 2027, "candidat", "la première année",
-           "groupes multinationaux", "", B, (("recettes_neutres", 5.0),),
-           "[H] Recette sans effet de demande intérieure (bénéfices en grande partie distribués aux non-résidents).",
+           "groupes multinationaux", "", B, (("recette_ciblee", {"md": 5.0, "assiette": "entreprises"}),),
+           "[H v1.1 : incidence sur les profits, érosion 15 %] Recette sans effet de demande intérieure (bénéfices en grande partie distribués aux non-résidents).",
            "partiel", "taxe_multinationales"),
     Mesure("L09", L, "entreprises", "Renforcement de la taxe sur les services numériques (GAFAM)", 3.9, 2027, "candidat",
-           "2027", "grandes entreprises du numérique", "", B, (("recettes_neutres", 3.9),), "[H] idem L08.", "partiel",
+           "2027", "grandes entreprises du numérique", "", B, (("recette_ciblee", {"md": 3.9, "assiette": "entreprises"}),), "[H] idem L08.", "partiel",
            "recettes_neutres"),
     Mesure("L10", L, "entreprises", "Taxe sur les superprofits", 5.0, 2027, "candidat", "2027", "entreprises", "", B,
-           (("recettes_neutres", 5.0),), "[H] Prélèvement exceptionnel sur profits.", "partiel", "recettes_neutres"),
+           (("recette_ciblee", {"md": 5.0, "assiette": "entreprises"}),), "[H] Prélèvement sur profits, traité comme récurrent (rendement cyclique).", "partiel", "recettes_neutres"),
     Mesure("L11", L, "niches", "Rabot et suppression des niches fiscales et sociales « les plus injustes »", 22.0, 2027,
            "candidat", "2027", "non précisé", "", B, (("transferts_menages", ("md", -11.0)), ("cotisations_employeurs", 11.0)),
            "[H] Composition non publiée : moitié ménages (baisse de revenu disponible), moitié entreprises (hausse du "
@@ -131,13 +134,13 @@ M += [
     Mesure("L12", L, "entreprises", "Fin des exonérations de cotisations au-dessus de 2 SMIC", None, None, "aucun", "",
            "employeurs", "", B, (), "Canal cotisations_employeurs ; montant non publié.", "partiel", "cotisations_employeurs"),
     Mesure("L13", L, "finance", "Taxes sur les transactions financières", 5.0, 2027, "candidat", "2027", "", "", B,
-           (("recettes_neutres", 5.0),), "", "partiel", "taxe_transactions_financieres"),
+           (("recette_ciblee", {"md": 5.0, "assiette": "finance"}),), "[H v1.1] érosion des volumes 30 %.", "partiel", "taxe_transactions_financieres"),
     Mesure("L14", L, "finance", "Taxe sur les rachats d'actions", 2.5, 2027, "candidat", "2027", "", "", B,
-           (("recettes_neutres", 2.5),), "", "partiel", "recettes_neutres"),
+           (("recette_ciblee", {"md": 2.5, "assiette": "entreprises"}),), "[H v1.1] incidence sur les profits.", "partiel", "recettes_neutres"),
     Mesure("L15", L, "finance", "Taxe sur les crypto-actifs", 1.0, 2027, "candidat", "2027", "", "", B,
-           (("recettes_neutres", 1.0),), "", "partiel", "recettes_neutres"),
+           (("recette_ciblee", {"md": 1.0, "assiette": "finance"}),), "", "partiel", "recettes_neutres"),
     Mesure("L16", L, "fraude", "Lutte contre la fraude fiscale", 2.0, 2027, "candidat", "la première année", "", "", B,
-           (("recettes_neutres", 2.0),), "", "partiel", "recettes_neutres"),
+           (("recette_ciblee", {"md": 2.0, "assiette": "fraude"}),), "[H v1.1] non-réalisation 25 %, montée sur 3 ans.", "partiel", "recettes_neutres"),
     # dépenses (montants négatifs : dégradation du solde)
     Mesure("L20", L, "fonction publique", "Dégel et hausse de 10 % du point d'indice", -17.0, 2027, "candidat", "2027",
            "agents publics", "relance par les revenus", B, (("point_indice", 10.0),), "Point d'indice +10 %.", "oui",
@@ -214,7 +217,7 @@ M += [
            "incompatible pour les ressortissants de l'Union (M26, niveau 4) ; cette part n'est pas connue.", "partiel",
            "preference_nationale", part_ue=None),
     Mesure("P04", R, "Union européenne", "Baisse de la contribution au budget de l'Union", 9.0, 2027, "candidat", "2027", "",
-           "", ("RN_PS_BUDGET",), (("recettes_neutres", 9.0),), "Recette nette sans effet de demande.", "oui",
+           "", ("RN_PS_BUDGET",), (("recette_ciblee", {"md": 9.0, "assiette": "ue"}),), "Moindre transfert au reste du monde : sans effet de demande intérieure.", "oui",
            "contribution_ue_reduite"),
     Mesure("P05", R, "État", "Réorganisation de l'État (centralisation de la TVA, transferts aux collectivités et à la "
            "Sécurité sociale votés par le Parlement)", 20.7, 2027, "candidat", "dès 2027", "", "", ("RN_PS_BUDGET",),
@@ -294,9 +297,10 @@ M += [
            "Le curseur agit sur les montants, pas sur la durée : montant à chiffrer.", "partiel", None),
     Mesure("H08", P, "minima sociaux", "Baisse de 30 % du nombre d'allocataires du RSA (accompagnement, métiers en tension)",
            None, None, "aucun", "", "allocataires du RSA", "le travail paie plus que l'inactivité", E,
-           (("rsa", -30),), "[H] Le curseur réduit le montant forfaitaire (−30 %) : approximation budgétaire d'une "
-           "baisse des effectifs ; la réponse de participation passe par M15 (gain à l'emploi accru), pas par "
-           "l'accompagnement annoncé ; effet distributif différent d'une baisse d'effectifs.", "partiel", None),
+           (("rsa_effectifs", 30),), "[H v1.2] Baisse des EFFECTIFS (30 % des 1,85 million de foyers, montée sur 3 ans) : "
+           "un tiers des sortants reprend un emploi (prime d'activité), deux tiers sortent sans emploi (perte du RSA). "
+           "v1.1 : baisse de 30 % du montant forfaitaire (microsimulation) et réponse d'offre de travail M15.",
+           "partiel", None),
     Mesure("H09", P, "santé", "Trois jours de carence pour tous (public et privé)", None, None, "aucun", "", "salariés", "",
            E, (), "Pas de canal des indemnités journalières.", "non", None),
     Mesure("H10", P, "familles", "Allocation de 350 € par mois dès le premier enfant, dégressive ; exonération d'impôt "
@@ -360,12 +364,16 @@ def curseurs(candidat: str, reference, annee: int = 2027, inclure_variantes=Fals
                 out[cle] = v; continue
             if cle in ("age_legal", "age_legal_immediat", "temps_travail"):
                 out[cle] = v
+            elif isinstance(v, dict):                   # v1.1 : recette ciblée, cumulée en Md€
+                out.setdefault(cle, []).append(v)
             else:
                 out[cle] = out.get(cle, 0.0) + v
     return out, hors
 
 
 def _valeur(m: "Mesure", v, reference, annee):
+    if isinstance(v, dict) and "variante" in v and v.get("bareme") is None:   # v1.2 : barème IR hypothétique retenu
+        return {"bareme": [list(x) for x in BAREMES_IR_14[BAREME_IR_RETENU]], "variante": BAREME_IR_RETENU}
     if isinstance(v, tuple) and v[0] == "md":
         return v[1] / (float(reference["pib_nominal"].get(annee)) / 1e3) * 100
     if isinstance(v, tuple) and v[0] == "is_md":
@@ -375,6 +383,18 @@ def _valeur(m: "Mesure", v, reference, annee):
 
 ABSOLUS = ("age_legal", "age_legal_immediat", "temps_travail", "taux_is")  # "retraites" : jamais modulé par M26
 NEUTRES = {"age_legal": 64, "age_legal_immediat": 64, "temps_travail": 35, "taux_is": TAUX_IS_ACTUEL}
+
+
+# v1.2 : barèmes hypothétiques de l'impôt sur le revenu à 14 tranches (seuils par part, revenus 2024, en euros)
+_S = [0, 11_294, 16_000, 21_000, 28_797, 36_000, 45_000, 60_000, 82_341, 110_000, 177_106, 250_000, 400_000, 1_000_000]
+BAREMES_IR_14 = {   # [H] — calés pour encadrer les ordres de grandeur publiés : rendement statique ≈ 5 Md€ (amendement LFI,
+    # simulateur LexImpact ; NUPES 2022 : +4,7 Md€ selon l'Institut Montaigne, taux supérieur 65 %) ; « modéré » proche de la
+    # neutralité ; « fort » : taux de 90 % au-delà de 400 000 € (amendements LFI 2017-2020)
+    "modere": list(zip(_S, [0, .07, .11, .15, .22, .28, .32, .36, .41, .45, .48, .50, .53, .55])),
+    "central": list(zip(_S, [0, .07, .11, .15, .24, .30, .34, .38, .43, .48, .53, .58, .62, .65])),
+    "fort": list(zip(_S, [0, .07, .12, .16, .25, .31, .36, .41, .46, .52, .60, .70, .80, .90])),
+}
+BAREME_IR_RETENU = "central"
 
 
 def mesures(candidat: str, reference, scenario=None, annee: int = 2027, inclure_variantes=False) -> tuple[list, list]:
@@ -404,7 +424,10 @@ def mesures(candidat: str, reference, scenario=None, annee: int = 2027, inclure_
                 hors.append((m.id, f"{cle} : montant à préciser")); continue
             x = _valeur(m, v, reference, annee)
             if facteur != 1.0:
-                x = NEUTRES[cle] + (x - NEUTRES[cle]) * facteur if cle in ABSOLUS else x * facteur
+                if isinstance(x, dict) and "md" in x:
+                    x = {**x, "md": x["md"] * facteur}
+                else:
+                    x = NEUTRES[cle] + (x - NEUTRES[cle]) * facteur if cle in ABSOLUS else x * facteur
                 if facteur == 0.0:
                     hors.append((m.id, "retirée (incompatibilité européenne)")); continue
             out.append((cle, x, m.debut + report, m.id))
