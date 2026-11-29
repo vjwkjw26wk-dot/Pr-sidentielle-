@@ -1,0 +1,97 @@
+"""Tests de non-régression et de cohérence de la refonte v2 (branche refonte-v2).
+
+1. Configuration p4 : trajectoire de référence identique à la référence v1.2 (labo/reference/indicateurs_v12.json).
+2. Configuration p5 : même trajectoire de référence que p4 (la refonte ne modifie que la réponse aux chocs).
+3. M30 : population active = base + Σ composantes ; variante Insee « solde migratoire haut » : ordre de grandeur de
+   l'écart de population active en 2040 (cible : +0,9 à +1,4 million pour +80 000 entrées nettes par an, Insee 2022
+   ±650 000 pour ±50 000).
+4. Marché du travail ws : β positif ; une baisse du coin abaisse u* ; aucune valeur manquante.
+5. Signes attendus en p5 : baisse de cotisations → emploi en hausse durable (19 ans) ; choc de −1 % d'actifs absorbé à
+   plus de 75 % à 19 ans.
+"""
+import json
+import pathlib
+import sys
+import warnings
+
+import numpy as np
+import pandas as pd
+import pytest
+
+warnings.filterwarnings("ignore")
+R = pathlib.Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(R / "src"), str(R)]
+import m23_regimes as G  # noqa: E402
+import m30_population_active as M30  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def envs():
+    return G.Environnement.charger("p4", "part_constante"), G.Environnement.charger("p5", "part_constante")
+
+
+@pytest.fixture(scope="module")
+def refs(envs):
+    p4, p5 = envs
+    reg = G.regime("R2")
+    return G.simuler(p4, reg), G.simuler(p5, reg)
+
+
+def test_reference_v12_identique(refs):
+    tr = refs[0]["trajectoire"]
+    I = json.loads((R / "labo" / "reference" / "indicateurs_v12.json").read_text())["reference"]
+    ecart = max(abs(float(tr[k][int(y)]) - v) / max(abs(v), 1e-9) for y, d in I.items() for k, v in d.items() if k in tr)
+    assert ecart < 1e-9, ecart
+
+
+def test_reference_p5_egale_p4(refs):
+    a, b = refs[0]["trajectoire"], refs[1]["trajectoire"]
+    cols = [c for c in a.columns if c in b.columns and np.issubdtype(a[c].dtype, np.number)]
+    ecart = max(float(((a[c] - b[c]).abs() / max(float(a[c].abs().max()), 1e-12)).max()) for c in cols)
+    assert ecart < 1e-9, ecart
+
+
+def test_m30_composantes_et_imm01(envs):
+    import copy
+    ex = copy.deepcopy(envs[1].R["exogenes"])
+    pop = M30.population_variante_insee("15_smi_haut")
+    ans = [t for t in ex.population_active.index if t >= 2026]
+    M30.poser(ex, "demographie", M30.delta_demographique(pop, ans, ex.population_active))
+    M30.poser(ex, "participation", {t: 10.0 for t in ans})
+    assert M30.controle(ex) < 1e-9
+    d2040 = float(ex.pa_composantes["demographie"][2040])
+    assert 900 < d2040 < 1400, d2040
+    with pytest.raises(AssertionError):
+        M30.poser(ex, "migrations", {2030: 5.0})
+
+
+def test_ws_sens(envs):
+    p5 = envs[1]
+    p5.activer()
+    import copy
+    ex = copy.deepcopy(p5.R["exogenes"])
+    assert p5.mod.beta_ws() > 0
+    ex.niveaux = {"coin_socio_fiscal": pd.Series({t: (-0.01 if t >= 2028 else 0.0) for t in ex.population_active.index})}
+    assert p5.mod.decalage_ustar(ex, 2030) < 0
+
+
+def test_signes_p5(envs, refs):
+    p5 = envs[1]
+    reg = G.regime("R2")
+    ref = refs[1]
+
+    def pa(mod, ex):
+        M30.poser(ex, "autres", {t: (-0.01 * float(ex.population_active[t]) if t >= 2028 else 0.0) for t in ex.population_active.index})
+
+    def coin(mod, ex):
+        ex.niveaux = {**(ex.niveaux or {}), "coin_socio_fiscal": pd.Series({t: (-0.016 if t >= 2028 else 0.0) for t in ex.population_active.index})}
+        ex.choc_salaire = pd.Series({2028: -0.016})
+
+    a = G.evaluer(p5, reg, G.Programme("pa", pa), ref=ref)["variante"]["trajectoire"]
+    b = ref["trajectoire"]
+    assert not a.isna().any().any()
+    pa46 = float(p5.R["exogenes"].population_active[2046])
+    absorption = (a.emploi[2046] - b.emploi[2046]) / (-0.01 * pa46) / (1 - b.chomage[2046] / 100)
+    assert absorption > 0.75, absorption
+    c = G.evaluer(p5, reg, G.Programme("coin", coin), ref=ref)["variante"]["trajectoire"]
+    assert c.emploi[2046] - b.emploi[2046] > 50, c.emploi[2046] - b.emploi[2046]

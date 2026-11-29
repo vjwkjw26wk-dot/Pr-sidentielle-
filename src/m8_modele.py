@@ -39,6 +39,7 @@ PART_K_ANTICIPATION = 1.0  # v0.8 : part du capital dans l'écart de potentiel a
 THETA_ANTICIPATION = 0.75 # v0.8 : estimé par la durée des écarts de production (phase31/estimation_theta.py), plage 0,5-1,0 ; v0.7 : 1,5 v0.7 : demande alignée sur les révisions du PIB potentiel (revenu permanent) ; 1,5 ferme l'écart des chocs d'offre en rampe (tests 1,0 / 1,5 / 2,0, phase3/test_fermeture.py) [H]
 AMORTI_PRODUCTION = 0.0  # v0.8 (0,3 en v0.7, choix fondé sur un défaut de code) ; v0.7 : terme proportionnel de la fermeture sur l'écart de production (vérifié par simulation)
 AMORTI_FERMETURE = 0.0   # v0.8 : identique au terme proportionnel de la fermeture sur l'écart de production (0,3 avant) ; terme proportionnel du correcteur, limite les dépassements (calibré par simulation)
+SIGMA_W = 1.0   # refonte v2 : élasticité de long terme du coût salarial cible au coin socio-fiscal (Mésange 2017 : 1, imposé) [L]
 OKUN = 1.5      # points de PIB par point de chômage (ordre de grandeur des estimations françaises de la loi d'Okun)
 # ---- Version 0.7 (phase 3) : bloc d'offre et fermeture par l'écart de production -------------------------------------
 # Production potentielle : ln Y*_t = ln A_t + α ln K_{t−1} + (1 − α) ln N*_t + Σ_{s≤t} π_s, avec N* = population active ×
@@ -77,11 +78,21 @@ SPEC = {
                                   #   l'équation trimestrielle 1997-2019 (phase42/a8_salaires_trimestriels.py), non ajusté
                                   #   sur les backtests (l'équation annuelle ne l'identifie pas)
     # ---- phase 4.3 (branche phase43), chantier B : défaut = v0.9 à l'identique
+    # ---- refonte v2 (branche refonte-v2) : défaut = v1.2 à l'identique
+    "marche_travail": "v12",      # "ws" : chômage structurel endogène (courbe de salaire WS, Mésange 2017) : les déplacements
+                                  #   de la cible de long terme du salaire dus au coin socio-fiscal et au SMIC relatif
+                                  #   (Exogenes.niveaux["coin_socio_fiscal"], ["smic_ws"]) déplacent u* de Σ/β, β = −γ/λ
+                                  #   étant la semi-élasticité de long terme du salaire au chômage implicite de l'équation
+                                  #   estimée ; u* endogène alimente l'emploi structurel (potentiel) et la fermeture
     "societes": "v09",            # "compte" : compte des sociétés non financières (M21) : intérêts (taux apparent, dette S11),
                                   #   IS sur le résultat courant, dividendes distribués (résultat de t − 1), épargne, capacité
                                   #   de financement, dette ; revenus du capital des ménages et du reste du monde reconstruits à
                                   #   partir des dividendes (les profits induits des mesures, M14, passent par ce compte)
 }
+
+
+# refonte v2 : valeurs par défaut des interrupteurs ajoutés après la v1.2 (exclues de la clé du cache de la référence)
+SPEC_DEFAUTS_V2 = {"marche_travail": "v12"}
 
 
 def taux_subvention_salaires():
@@ -600,6 +611,24 @@ class Modele:
         idx = c["s_m"] * idx_m + (1 - c["s_m"]) * q_nm / self.va_br0["NM"]
         return float(np.log(self.macro.pib[B] * idx))
 
+    def _deplacement_ws(self, ex, t) -> float:
+        """Refonte v2 : déplacement (log) de la cible de long terme du coût salarial par les déterminants de la courbe WS :
+        coin socio-fiscal (élasticité SIGMA_W) et SMIC relatif (`smic_ws`, élasticité déjà appliquée par la traduction)."""
+        if SPEC["marche_travail"] != "ws":
+            return 0.0
+        return SIGMA_W * _niv(ex, "coin_socio_fiscal", t) + _niv(ex, "smic_ws", t)
+
+    def beta_ws(self) -> float:
+        """Semi-élasticité de long terme du salaire au chômage implicite de l'équation de salaire estimée :
+        Δln w = … + γ (u − u*) + λ (ln part − cible) ⇒ à l'équilibre ln part − cible = −(γ/λ)(u − u*), β = γ/λ > 0
+        (par point de chômage). Mésange 2017 : 0,018."""
+        lam = float(self.eq["salaires"].res.params["ecm_c_1" if SPEC["salaires"] in ("cible_conso", "cible_conso_smic") else "ecm_1"])
+        return E.PHILLIPS / lam
+
+    def decalage_ustar(self, ex, t) -> float:
+        """Refonte v2 : écart du chômage structurel (points) dû aux déterminants WS : Σ/β."""
+        return self._deplacement_ws(ex, t) / self.beta_ws()
+
     def _ecart_initial(self, theta, recul=4):
         T, B = self.tables, self.B
         e = np.zeros(len(self.P))
@@ -745,7 +774,9 @@ class Modele:
         alt = ex.parametres_alternatifs or {}
         sauv_glob = (E.SIGMA_TRAVAIL, E.PHILLIPS)
         # v0.7 : écart de production (log), initialisé par la loi d'Okun sur le chômage observé
-        u_star = lambda a: float(ex.chomage_structurel.get(a, ex.chomage_structurel.iloc[-1] if a > ex.chomage_structurel.index[-1] else ex.chomage_structurel.iloc[0]))  # noqa: E731
+        u_base = lambda a: float(ex.chomage_structurel.get(a, ex.chomage_structurel.iloc[-1] if a > ex.chomage_structurel.index[-1] else ex.chomage_structurel.iloc[0]))  # noqa: E731
+        u_star = (lambda a: u_base(a) + self.decalage_ustar(ex, a)) if SPEC["marche_travail"] == "ws" else u_base  # noqa: E731
+        self.u_star_courant = u_star
         gap_hist = {a: -OKUN * (float(m.chomage[a]) - u_star(a)) / 100 for a in (B - 1, B)}
         self.gap_hist = gap_hist
         self._hstar_B = float(ex.population_active[B]) * (1 - u_star(B) / 100) - float(self.n_nm0)
@@ -806,8 +837,7 @@ class Modele:
                 def _gf(a):
                     if a > B:
                         return gap_hist[a]
-                    cs = ex.chomage_structurel
-                    return -OKUN * (hist_vol[a]["u"] - float(cs.get(a, cs.iloc[-1]))) / 100
+                    return -OKUN * (hist_vol[a]["u"] - u_star(a)) / 100
                 g1 = _gf(t - 1)
                 g2 = _gf(t - 2) if (t - 2) in hist_vol else g1
                 # v0.8 : nom distinct de l'argument `amorti` de simuler (amortissement du point fixe) ; en v0.7, ce
@@ -821,9 +851,8 @@ class Modele:
                 th_ = alt["theta"] if (alt and t >= alt.get("debut", 2026) and "theta" in alt) else _par(ex, "THETA_ANTICIPATION")
                 z_ff = th_ * dpot_hist.get(t - 1, 0.0)
             elif rho:
-                u_s = float(ex.chomage_structurel.get(t - 1, ex.chomage_structurel.iloc[-1]))
-                g1 = hist_vol[t - 1]["u"] - u_s
-                g2 = hist_vol[t - 2]["u"] - float(ex.chomage_structurel.get(t - 2, u_s)) if (t - 2) in hist_vol else g1
+                g1 = hist_vol[t - 1]["u"] - u_star(t - 1)
+                g2 = hist_vol[t - 2]["u"] - u_star(t - 2) if (t - 2) in hist_vol else g1
                 # correcteur proportionnel-intégral (forme incrémentale) : ρ sur l'écart, AMORTI sur sa variation
                 niv["Z"] = niv.get("Z", 0.0) + (rho * g1 + _par(ex, "AMORTI_FERMETURE") * (g1 - g2)) * OKUN / 100
             if alt.get("impulsion_Z"):   # diagnostic (réponse indicielle de la fermeture), sans effet par défaut
@@ -912,7 +941,7 @@ class Modele:
                        + SPEC["indexation_retard"] * (np.log(A["pc"][t - 1] / A["pc"][t - 2]) if (t - 2) in A["pc"] else float(np.log(m.p_c[t - 1] / m.p_c[t - 2])))
                        + E.PHILLIPS * ugap * (_par(ex, "ASYM_SALAIRES") if ugap > 0 else 1.0))
                 dlw = dlw + ecm("w", lam_w * (np.log(A["w"][t - 1]) - lcible1 - np.log(A["prod_m"][t - 1])
-                                              - _niv(ex, "ancre_salaire", t)))
+                                              - _niv(ex, "ancre_salaire", t) - self._deplacement_ws(ex, t)))
                 # v0.8 : "ancre_salaire" (log) déplace la cible de long terme du coût salarial par tête : incidence de long
                 # terme des prélèvements sur les entreprises (part supportée par les salariés), document 19
                 if ex.choc_salaire is not None:

@@ -49,6 +49,12 @@ CHOCS = {  # curseur, valeur, coût ex ante (Md€) — sous-ensemble sans micro
     "cotisations_employeurs": ({"cotisations_employeurs": -MD}, MD),
     "impots_production": ({"impots_production": -MD}, MD),
 }
+# refonte v2 : batterie étendue (mandat du 29/11/2026) — chocs fiscaux et structurels sans coût ex ante comparable
+CHOCS_ETENDUS = {
+    "tva_+2pt": ({"tva": 2.0}, 2 * 8.2),
+    "smic_+5pct": ({"smic": 5.0}, None),
+    "age_legal_65": ({"age_legal": 65}, None),
+}
 CANDIDATS = ("melenchon", "le_pen", "philippe")
 COLS_REF = {"pib": "PIB (Md€ 2014, vol.)", "pib_nominal": "PIB nominal", "chomage": "chômage (%)", "emploi": "emploi",
             "solde_pib": "solde (pt PIB)", "dette_pib": "dette (pt PIB)"}
@@ -119,12 +125,14 @@ def main():
     ap.add_argument("--sortie", default=None)
     ap.add_argument("--option", default=None)
     ap.add_argument("--sans-programmes", action="store_true")
+    ap.add_argument("--conf", default="p4", help="configuration de l'environnement : p4 (v1.2) ou p5 (refonte v2)")
+    ap.add_argument("--etendu", action="store_true", help="chocs étendus (TVA, SMIC, âge, population active, migrations)")
     ap.add_argument("--version", default="v12", choices=["v10", "v12"],
                     help="traductions des programmes : v1.0 (AUDIT désactivé) ou v1.2 (AUDIT central)")
     a = ap.parse_args()
     t0 = time.time()
-    env = G.Environnement.charger("p4", "part_constante")
-    env_h = G.Environnement.charger("p4", "historique")
+    env = G.Environnement.charger(a.conf, "part_constante")
+    env_h = G.Environnement.charger(a.conf, "historique")
     opt = None
     if a.option:
         spec = importlib.util.spec_from_file_location("option_banc", a.option)
@@ -132,7 +140,7 @@ def main():
         if hasattr(opt, "preparer"):
             opt.preparer(env, env_h)
     reg = G.regime("R2")
-    res = {"etiquette": a.etiquette, "version_traductions": a.version, "empreintes": empreintes(), "environnement": env.empreinte(),
+    res = {"etiquette": a.etiquette, "configuration": a.conf, "version_traductions": a.version, "empreintes": empreintes(), "environnement": env.empreinte(),
            "option": a.option, "regime": reg.description()}
     ref = G.simuler(env, reg)
     b = ref["trajectoire"]
@@ -140,16 +148,41 @@ def main():
     print(f"référence {time.time() - t0:.0f} s", flush=True)
 
     res["chocs"] = {}
-    for nom, (cur, cout) in CHOCS.items():
+    chocs = {**CHOCS, **(CHOCS_ETENDUS if a.etendu else {})}
+    for nom, (cur, cout) in chocs.items():
         tr = P.traduire(cur, env_h, nom, microsimulation="reprise", statique=None, debuts={k: 2028 for k in cur})
         e = G.evaluer(env, reg, P.programme(tr), ref=ref)
         av = e["variante"]["trajectoire"]
         part = 0.005 if cout is None else cout * 1e3 / float(b.pib_nominal[2025])
         d = ecarts(av, b, [2027 + h for h in HORIZONS_CHOC])
         for h in HORIZONS_CHOC:
+            d[str(2027 + h)]["Z_pt_pib"] = float(100 * (av.supplement_demande_fermeture[2027 + h] - b.supplement_demande_fermeture[2027 + h]) / b.pib_nominal[2027 + h])
+        for h in HORIZONS_CHOC:
             d[str(2027 + h)]["multiplicateur"] = float((av.pib[2027 + h] / b.pib[2027 + h] - 1) / part)
         res["chocs"][nom] = d
         print(f"choc {nom} {time.time() - t0:.0f} s", flush=True)
+
+    if a.etendu:
+        import m30_population_active as M30
+        idx = list(b.index)
+        def prog_pa(mod, ex):                                   # −1 % de population active, permanent dès 2028
+            M30.poser(ex, "autres", {t: (-0.01 * float(ex.population_active[t]) if t >= 2028 else 0.0) for t in idx})
+        pop_smi = M30.population_variante_insee("15_smi_haut")  # solde migratoire Insee haut (+80 000 / an)
+        dep_smi = M30.depenses_usagers(pop_smi, [t for t in idx if t >= 2026]).sum(axis=1)
+        def prog_smi(mod, ex):
+            M30.poser(ex, "demographie", M30.delta_demographique(pop_smi, idx, ex.population_active))
+            if a.conf == "p5":                                   # refonte v2 : dépenses d'éducation et de santé par usager
+                M30.appliquer_depenses(mod, ex, env, dep_smi)
+        for nom, f in (("population_active_-1pct", prog_pa), ("solde_migratoire_haut_insee", prog_smi)):
+            e = G.evaluer(env, reg, G.Programme(nom, f), ref=ref)
+            av = e["variante"]["trajectoire"]
+            d = ecarts(av, b, [2027 + h for h in HORIZONS_CHOC])
+            for h in HORIZONS_CHOC:
+                t = 2027 + h
+                d[str(t)]["population_active_k"] = float(av.population_active[t] - b.population_active[t]) if "population_active" in av else None
+                d[str(t)]["Z_pt_pib"] = float(100 * (av.supplement_demande_fermeture[t] - b.supplement_demande_fermeture[t]) / b.pib_nominal[t])
+            res["chocs"][nom] = d
+            print(f"choc {nom} {time.time() - t0:.0f} s", flush=True)
 
     if not a.sans_programmes:
         res["programmes"] = {}
@@ -159,6 +192,7 @@ def main():
                 trad, enr = traduction_v10_historique(c, env, env_h)
             else:
                 aud = ns["AUDIT_V10"] if a.version == "v10" else ns["AUDIT_CENTRAL"]
+                ns["env_h"], ns["env"] = env_h, env          # refonte v2 : traductions dans la configuration testée
                 trad = ns["traduire"](ns["liste"], f"{c}_banc_{a.version}", aud)
                 f = R / ("phase7" if a.version == "v10" else "phase9") / "resultats" / f"{c}.pkl"
                 enr = pickle.load(open(f, "rb"))["resultats"]["A"] if f.exists() else None

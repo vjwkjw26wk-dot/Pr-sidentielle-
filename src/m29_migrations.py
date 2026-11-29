@@ -585,7 +585,9 @@ def programme(sc: Scenario, env, annees=None):
 
     def appliquer(mod, ex):
         # population active et chômage structurel (composition)
+        import m30_population_active as M30
         pa = ex.population_active.copy()
+        dpa_m = {}
         cs = ex.chomage_structurel.copy()
         prod = (ex.productivite.copy() if ex.productivite is not None else pd.Series(0.0, index=pa.index))
         niveau_prec = 0.0
@@ -597,7 +599,7 @@ def programme(sc: Scenario, env, annees=None):
             base_pa = float(pa[t])
             u_ref = float(cs.get(t, cs.iloc[-1]))
             u_nouv = 100 * (1 - de / da) if abs(da) > 1e-9 else u_ref
-            pa[t] = base_pa + da
+            dpa_m[t] = da
             cs[t] = (u_ref * base_pa + u_nouv * da) / (base_pa + da)
             # productivité moyenne par emploi (effet de composition) : log(1 + s·(eff − 1)), s = part des emplois
             emploi_ref = base_pa * (1 - u_ref / 100)
@@ -607,7 +609,9 @@ def programme(sc: Scenario, env, annees=None):
             niveau = (1 - M8.ALPHA_K) * float(np.log(1 + s * (float(r.efficacite[t]) - 1)))
             prod[t] = prod.get(t, 0.0) + (niveau - niveau_prec)
             niveau_prec = niveau
-        ex.population_active, ex.chomage_structurel, ex.productivite = pa, cs, prod
+        # refonte v2 : population active par le point d'entrée unique (M30, composante « migrations »)
+        M30.poser(ex, "migrations", pd.Series(dpa_m))
+        ex.chomage_structurel, ex.productivite = cs, prod
         gains_integration(sc, env, ex)
         # dépenses publiques
         g_part = mod.T.Fd.loc[mod.P, ["P3_S13", "P3_S15"]].values.sum() + mod.T.Fm.loc[mod.P, ["P3_S13", "P3_S15"]].values.sum()
@@ -688,11 +692,9 @@ def programme_demographique(solde_total: dict, env, nom: str | None = None):
         return r
 
     def appliquer(mod, ex):
-        pa = ex.population_active.copy()
-        for t in pa.index:
-            if t in D:
-                pa[t] = pa[t] + (D[t]["F"] * taux("F", t)).sum() + (D[t]["H"] * taux("M", t)).sum()   # milliers
-        ex.population_active = pa
+        import m30_population_active as M30          # refonte v2 : composante « demographie » de M30
+        M30.poser(ex, "demographie", {t: (D[t]["F"] * taux("F", t)).sum() + (D[t]["H"] * taux("M", t)).sum()
+                                      for t in ex.population_active.index if t in D})
 
     prog = G.Programme(nom or f"solde migratoire {solde_total}", appliquer, "variante démographique pure")
     prog.delta_population = {t: float(D[t]["F"].sum() + D[t]["H"].sum()) for t in D}

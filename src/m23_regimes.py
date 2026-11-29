@@ -169,6 +169,9 @@ def regime(code: str, monetaire: dict | str | None = None, structurels: dict | N
 
 
 REGIME_PRINCIPAL = "R2"
+# refonte v2 : vitesse de la fermeture sur l'écart de chômage au chômage structurel endogène (part de l'écart résorbée
+# par an) [C : profils de Mésange 2017, labo/fiches/MAC/calibrage_rho.md]
+RHO_V2 = 0.15
 
 
 # ------------------------------------------------------------------------------------------------------- programmes
@@ -202,6 +205,15 @@ class Environnement:
 
     @classmethod
     def charger(cls, conf="p4", convention="part_constante", base=2022, fin=2047):
+        if conf == "p5":
+            # refonte v2 : calibration de la référence p4 (inchangée : la trajectoire de référence est identique, vérifiée
+            # par le banc), marché du travail « ws » (chômage structurel endogène) et fermeture sur l'écart de chômage
+            env = cls.charger("p4", convention, base, fin)
+            env.conf, env.R = "p5", copy.deepcopy(env.R)
+            env.spec["marche_travail"] = "ws"
+            ex = env.R["exogenes"]
+            ex.fermeture_mode, ex.fermeture_offre = "chomage", RHO_V2
+            return env
         M8.configurer_v08()
         CONFIGURATIONS[conf]()
         mod = M8.Modele(base)
@@ -223,7 +235,8 @@ class Environnement:
         E.SIGMA_TRAVAIL = self.sigma
 
     def empreinte(self) -> str:
-        return hashlib.sha1(json.dumps([self.conf, self.convention, self.spec, self.sigma, self.R["empreinte"]], sort_keys=True,
+        spec = {k: v for k, v in self.spec.items() if not (k in M8.SPEC_DEFAUTS_V2 and v == M8.SPEC_DEFAUTS_V2[k])}   # refonte v2
+        return hashlib.sha1(json.dumps([self.conf, self.convention, spec, self.sigma, self.R["empreinte"]], sort_keys=True,
                                        default=str).encode()).hexdigest()[:12]
 
 

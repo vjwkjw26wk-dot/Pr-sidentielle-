@@ -274,9 +274,20 @@ def construire(scenario: dict, mod, central=None, journal=None):
         l9 = R9.liens_m8(mod, ans, regle, "actuelle", act, pens, k, central=central)
         base9 = R9.liens_m8(mod, ans, "actuelle", "actuelle", act, pens, k)
         fact = (l9["population_active"] / base9["population_active"]).reindex(var.population_active.index).fillna(1.0)
-        var.population_active = var.population_active * fact
+        if M8.SPEC.get("marche_travail") == "ws":
+            # refonte v2 (M30, M31) : les actifs seniors supplémentaires entrent par la composante « retraites » de la
+            # population active ; leur emploi n'est plus imposé hors équations (emploi_additionnel) : il résulte du
+            # marché du travail. La part (1 − k) qui reste au chômage à l'état stationnaire (k estimé sur le relèvement
+            # de 2010, 60-64 ans) relève le chômage structurel de composition.
+            import m30_population_active as M30
+            dpa = var.population_active * (fact - 1)
+            M30.poser(var, "retraites", dpa)
+            var.chomage_structurel = pd.Series({a: u + 100 * (1 - k) * float(dpa.get(a, 0.0)) / float(var.population_active[a])
+                                                for a, u in var.chomage_structurel.items()})
+        else:
+            var.population_active = var.population_active * fact
+            var.emploi_additionnel = l9["emploi_additionnel"]
         var.ajust_prestations = var.ajust_prestations.add(l9["ajust_prestations"], fill_value=0.0)
-        var.emploi_additionnel = l9["emploi_additionnel"]
         info["statique"]["pensions_M€"] = {int(t): float(v) for t, v in l9["ajust_prestations"].items()}
         info["regle_age"] = regle
         info["seniors"] = {"actifs": (var.population_active - ref.population_active), "emploi": l9["emploi_additionnel"],
@@ -398,6 +409,20 @@ def construire(scenario: dict, mod, central=None, journal=None):
                 var.prix_import[prod] = [x * (1 + float(p["hausse"]) if a >= debut else 1.0) for a, x in zip(var.prix_import.index, var.prix_import[prod])]
         elif t == "salaires":
             choc_w[debut] = choc_w.get(debut, 0.0) + float(np.log1p(float(p["hausse"])))
+        elif t == "smic" and M8.SPEC.get("marche_travail") == "ws":
+            # refonte v2 (M31) : la part permanente de la hausse déplace la cible de la courbe de salaire (Σ) et donc le
+            # chômage structurel endogène de M8 ; la diffusion est transitoire ; l'effet de composition (coût relatif
+            # des groupes bas) s'ajoute au chômage structurel de base
+            import m31_marche_travail as M31
+            dsm = M31.smic(float(p["hausse"]), AUDIT.get("niveau_smic", "centrale"), AUDIT.get("elasticite_smic"))
+            choc_w[debut] = choc_w.get(debut, 0.0) + float(np.log1p(dsm["masse"]))
+            ajouter_niveau("smic_ws", debut, float(np.log1p(dsm["permanente"])))
+            du = dsm["composition_pt"]
+            var.chomage_structurel = pd.Series({a: u + (du * min(1.0, (a - debut + 1) / M31.MONTEE_COMPOSITION) if a >= debut else 0.0)
+                                                for a, u in var.chomage_structurel.items()})
+            ajouter_recette_apu(debut, -float(p["hausse"]) * 100 * COUT_PUBLIC_POINT_SMIC)
+            comport["smic_v2"] = {**{k: v for k, v in dsm.items() if k != "diffusion"},
+                                  "cout_public_M€": float(p["hausse"]) * 100 * COUT_PUBLIC_POINT_SMIC}
         elif t == "smic" and AUDIT.get("smic_v12"):
             # v1.2 : marché du travail segmenté en cinq groupes de salaire. (1) Hausse de la masse salariale = somme des
             # diffusions pondérées par la masse ; la part liée aux salariés au SMIC est permanente (ancre), la diffusion
@@ -429,12 +454,24 @@ def construire(scenario: dict, mod, central=None, journal=None):
         elif t == "cotisations_employeurs":
             md = float(p["md"])
             d1, d61 = float(mod.men.d1[A0]), float(mod.men.d61[A0])
-            choc_w[debut] = choc_w.get(debut, 0.0) + float(np.log1p(md * 1e3 / d1))
-            # v0.8 : seule une part λ de la baisse (ou hausse) revient aux salariés à long terme ; le coût du travail reste
-            # durablement modifié de (1 − λ)
-            lam = INCIDENCE_SALAIRES["cotisations"][NIVM["incidence"]]
-            ajouter_niveau("ancre_salaire", debut, float(np.log1p((1 - lam) * md * 1e3 / d1)))
-            comport["incidence_cotisations_salaires"] = lam
+            d1_choc = (d1 - float(mod.apu.d1pay[A0])) if M8.SPEC.get("marche_travail") == "ws" else d1   # v2 : coût marchand
+            choc_w[debut] = choc_w.get(debut, 0.0) + float(np.log1p(md * 1e3 / d1_choc))
+            if M8.SPEC.get("marche_travail") == "ws":
+                # refonte v2 : la mesure modifie le coin socio-fiscal ; l'incidence de long terme n'est plus imposée (λ)
+                # mais résulte de la courbe de salaire (M8 : cible du coût salarial et chômage structurel endogène)
+                # coin rapporté aux rémunérations versées hors APU (la courbe de salaire porte sur le secteur marchand ;
+                # une baisse de cotisations des employeurs publics est un transfert interne aux APU)
+                import m31_marche_travail as M31
+                d1_m = d1 - float(mod.apu.d1pay[A0])
+                dcoin = M31.coin_cotisations_employeurs(md * 1e3, d1_m)
+                ajouter_niveau("coin_socio_fiscal", debut, dcoin)
+                comport["coin_socio_fiscal_cotisations"] = dcoin
+            else:
+                # v0.8 : seule une part λ de la baisse (ou hausse) revient aux salariés à long terme ; le coût du travail
+                # reste durablement modifié de (1 − λ)
+                lam = INCIDENCE_SALAIRES["cotisations"][NIVM["incidence"]]
+                ajouter_niveau("ancre_salaire", debut, float(np.log1p((1 - lam) * md * 1e3 / d1)))
+                comport["incidence_cotisations_salaires"] = lam
             base_tc = var.taux_cotisations if var.taux_cotisations is not None else pd.Series(dtype=float)
             var.taux_cotisations = pd.Series({a: float(base_tc.get(a, 1.0)) * ((1 + md * 1e3 / d61) if a >= debut else 1.0)
                                               for a in var.population_active.index})
@@ -673,12 +710,19 @@ def construire(scenario: dict, mod, central=None, journal=None):
             lev15["ir_t1"] = 100 * (float((p.get("taux") or {}).get("1", (p.get("taux") or {}).get(1))) - 0.11)
         elif t == "csg":
             lev15["csg_activite"] = float(p.get("activite_points", 0.0))
+            if M8.SPEC.get("marche_travail") == "ws" and float(p.get("activite_points", 0.0)):
+                import m31_marche_travail as M31      # refonte v2 : la CSG sur l'activité entre dans le coin socio-fiscal
+                ajouter_niveau("coin_socio_fiscal", int(p.get("debut", DEBUT_DEFAUT)), M31.coin_csg_activite(float(p["activite_points"])))
     if lev15 and H.get("offre_travail", True):
         import m15_offre_travail as M15
         e15 = M15.effets(lev15, NIVM["offre_travail"])
         d0 = debut_socio_fiscal(mesures)
         dpa, dh = e15["population_active_milliers"], e15["heures_pct_emploi"] / 100
-        var.population_active = pd.Series({a: v + (dpa * min(1.0, (a - d0 + 1) / 2) if a >= d0 else 0.0) for a, v in var.population_active.items()})
+        if M8.SPEC.get("marche_travail") == "ws":
+            import m30_population_active as M30           # refonte v2 : composante « participation » (point d'entrée unique)
+            M30.ajouter(var, "participation", {a: (dpa * min(1.0, (a - d0 + 1) / 2) if a >= d0 else 0.0) for a in var.population_active.index})
+        else:
+            var.population_active = pd.Series({a: v + (dpa * min(1.0, (a - d0 + 1) / 2) if a >= d0 else 0.0) for a, v in var.population_active.items()})
         base_p = var.productivite if var.productivite is not None else pd.Series(dtype=float)
         var.productivite = pd.Series({a: float(base_p.get(a, 0.0)) + (dh / 2 if d0 <= a < d0 + 2 else 0.0) for a in var.population_active.index})
         comport["offre_travail"] = {"population_active_milliers": dpa, "heures_pct_emploi": 100 * dh,
