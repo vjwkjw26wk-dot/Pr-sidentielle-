@@ -240,6 +240,7 @@ class Exogenes:
     fermeture_mode: str = "production"     # "production" (v0.7) ou "chomage" (v0.6)
     base_ir_reference: dict = None         # refonte v2 : base réelle par actif de la référence (progressivité en écart)
     retention_seniors: bool = False        # refonte v2 (V2-02) : voir Modele._extra
+    va_seniors: float = None               # refonte v2 (V2-04) : productivité relative des seniors maintenus (None : VA non comptée)
     fermeture_ecart: float = None          # refonte v2 (p5) : vitesse ρ de la fermeture EN ÉCART À LA RÉFÉRENCE. La trajectoire
     #                                        de référence garde sa fermeture calibrée (supplément Z de référence, exogène dans la
     #                                        variante) ; la variante ajoute ρ × Σ [(u − u*) − (u − u*)_réf] (u* endogène).
@@ -1039,6 +1040,8 @@ class Modele:
                 # PIB nominal (indice, base B) : VA marchande en valeur + VA non marchande (volume × salaire)
                 q_nm_c = hist_vol[t - 1]["q_nm"] if it == 0 else q_nm
                 vm = sum(q_br[b] / H[b]["q"][B] * self.hist[b].va_cp[B] * pva_new[b] / H[b]["pva"][B] for b in BR)
+                fva = self._facteur_va_seniors(ex, t, A)
+                vm *= fva
                 vm0 = sum(self.hist[b].va_cp[B] for b in BR)
                 s_m = sum(self.va_br0[b] for b in BR) / sum(self.va_br0.values())
                 if SPEC["salaire_public"] == "instrument":
@@ -1047,7 +1050,7 @@ class Modele:
                 else:
                     defl_nm = w_new / A["w"][B]
                 idx_nom = s_m * vm / vm0 + (1 - s_m) * (q_nm_c / self.va_br0["NM"]) * defl_nm
-                vol_m = sum(q_br[b] for b in BR) / sum(H[b]["q"][B] for b in BR)
+                vol_m = sum(q_br[b] for b in BR) / sum(H[b]["q"][B] for b in BR) * fva
                 idx_vol = s_m * vol_m + (1 - s_m) * q_nm_c / self.va_br0["NM"]
                 A["pib_nom_idx"] = A.get("pib_nom_idx", {B: 1.0})
                 idx_nom *= float(np.exp(_cal(ex, "pib_nominal", t)))
@@ -1147,7 +1150,8 @@ class Modele:
             A["px"][t], A["pm_agg"][t], A["D"][t], A["ppib"][t] = px, pm_agg, D, ppib_est
             A["pm_nc"][t] = pm_nc
             A["ebe"][t], A["d4"][t] = self._revenus_patrimoine(t, A, ex, pc)
-            pib_vol = (sum(q_br.values()) / sum(H[b]["q"][B] for b in BR) * sum(self.va_br0[b] for b in BR) + q_nm) / sum(self.va_br0.values())
+            pib_vol = (sum(q_br.values()) / sum(H[b]["q"][B] for b in BR) * self._facteur_va_seniors(ex, t, A)
+                       * sum(self.va_br0[b] for b in BR) + q_nm) / sum(self.va_br0.values())
             A["pib"][t] = m.pib[B] * pib_vol
             A["emploi"][t] = emploi
             # ---- v0.7 : production potentielle et écart de production de l'année t
@@ -1310,9 +1314,25 @@ class Modele:
             return 0.0      # avec fermeture d'offre, les actifs supplémentaires sont absorbés par la production
         # refonte v2 (V2-02) : `retention_seniors` — la part k des actifs seniors supplémentaires reste dans son emploi
         # (estimation sur le relèvement de 2010) ; elle est comptée en emploi et en masse salariale, la fermeture ne porte
-        # que sur la part restante. Limite : leur valeur ajoutée n'est pas ajoutée au PIB (PIB sous-estimé).
+        # que sur la part restante. Leur valeur ajoutée est comptée si va_seniors est renseigné (_facteur_va_seniors).
         v = getattr(ex, nom, None)
         return 0.0 if v is None else float(v.get(t, 0.0))
+
+    def _facteur_va_seniors(self, ex, t, A):
+        """Refonte v2 (V2-04) : valeur ajoutée des seniors maintenus dans leur emploi (Exogenes.emploi_additionnel, avec
+        retention_seniors). Facteur multiplicatif sur la VA marchande (volume et valeur) : 1 + f · e / N_m(B), avec f la
+        productivité relative des seniors maintenus [H : 1 = productivité apparente moyenne] et N_m(B) l'emploi marchand
+        de l'année de base. Approche comptable (DG Trésor, COR 2026 doc 2) : la production supplémentaire est supposée
+        trouver preneur à prix inchangés ; sa contrepartie en demande n'est pas modélisée (limite documentée, V2-04).
+        Inactif (facteur 1) si va_seniors est None : v1.2 et p5abs inchangés."""
+        f = getattr(ex, "va_seniors", None)
+        if f is None or not getattr(ex, "retention_seniors", False):
+            return 1.0
+        e = self._extra(ex, "emploi_additionnel", t)
+        if e == 0.0:
+            return 1.0
+        nm_B = A["emploi"][self.B] - float(self.n_nm0)
+        return 1.0 + float(f) * e / nm_B
 
     def _revenus_patrimoine(self, t, A, ex, pc):
         """Excédent et revenu mixte, revenus de la propriété nets des ménages.

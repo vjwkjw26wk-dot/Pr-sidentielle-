@@ -526,8 +526,7 @@
     conditions financières) restent à expliciter."
   test_falsification: "Avec élasticités-prix du commerce de Mésange et règle de la BCE, la part de Z dans l'écart de PIB
     à 10 ans doit passer sous 30 %."
-  historique: ["2026-11-29 ouverture (A1)", "2026-11-29 diagnostic (labo/fiches/V2/V2-01_fermeture.md) : Z compense des élasticités-prix du commerce faibles et l'absence d'effet des capacités ; fermeture explicite p5x (sans Z) reproduit l'ordre de grandeur de Mésange avec élasticités relevées non estimées ; p5 reste central, p5x robustesse obligatoire ; reste : ré-estimer le commerce extérieur"]
-
+  historique: ["2026-11-29 ouverture (A1)", "2026-11-29 diagnostic (labo/fiches/V2/V2-01_fermeture.md) : Z compense des élasticités-prix du commerce faibles et l'absence d'effet des capacités ; fermeture explicite p5x (sans Z) reproduit l'ordre de grandeur de Mésange avec élasticités relevées non estimées ; p5 reste central, p5x robustesse obligatoire ; reste : ré-estimer le commerce extérieur", "2026-11-29 commerce ré-estimé (v201_commerce_estimation.py) : exportations −0,59 estimé et stable (conservé) ; importations LT non identifiées sur données annuelles → 0,35 calibré sur Mésange 2017 ; −1,0 / 0,6 abandonnés ; TUC en variante exploratoire p5x_cap ; avec ces valeurs, p5x ne ramène pas le chômage vers u* en 20 ans (programme Philippe +3,4 pts en 2046) : Z conservé en p5, p5x devient une borne informative"]
 - id: V2-02
   titre: Réformes de l'âge légal — effet quasi nul ou négatif sur le solde public
   type: hypothese
@@ -556,27 +555,25 @@
   type: hypothese
   gravite: majeure
   priorite: 1
-  statut: ouverte
+  statut: partiellement_resolue
   description: "En p5, les seniors maintenus (k × Δactifs) sont comptés en emploi et en masse salariale sans valeur ajoutée
     (PIB sous-estimé lors d'un relèvement, surestimé lors d'un abaissement ; revenus sans production correspondante). k est
     estimé sur un relèvement (2010) et appliqué aussi aux abaissements (programmes Mélenchon, Le Pen) [H]. Effet décisif :
     dette 2046 Le Pen +22 pt (p5) contre −8 pt (p5abs) ; Mélenchon −16 contre −44."
   test_falsification: "Estimation de k sur un abaissement (carrières longues 2012) ; ajout de la valeur ajoutée des
     seniors maintenus avec contrepartie en emplois (équilibre ressources-emplois)."
-  historique: ["2026-11-29 ouverture (banc p5 / p5abs)"]
-
+  historique: ["2026-11-29 ouverture (banc p5 / p5abs)", "2026-11-29 calibrage différencié (M31.RETRAITE, sources : labo/fiches/V2/sources_calibration.md) : k relèvement 0,62 [0,53-0,73, causal CT] au lieu de 0,89 (descriptif) ; abaissement asymétrique k 0,75 × (1 − r), r = 0,25 [H] ; VA des seniors maintenus comptée (productivité moyenne, approche comptable DG Trésor) ; substitution hors ARE 0,12 [D] ; transmission AOD → âge effectif 0,6 [calibré : causal + COR 2026] ; +1 an : emploi +307 k, PIB +1,0 %, solde primaire +0,38 pt à 19 ans (COR : 210-230 k, +0,7/+0,93 %, +0,2/+0,42) ; reste : contrepartie en demande de la VA, estimation sur un abaissement, transmission (paramètre le plus influent : dette 2046 des programmes ±8 à ±17 pts entre 0,6 et 1)"]
 - id: V2-05
   titre: Couplage macro-micro non intégré aux campagnes ; aucun indicateur par génération
   type: omission
   gravite: majeure
   priorite: 2
-  statut: ouverte
+  statut: partiellement_resolue
   description: "M16 (distribution dynamique, déciles et âge de la personne de référence, contrôle de cohérence) existe mais
     les campagnes v1.2 et le banc v2 reprennent une distribution statique (caches v0.8) ; la microsimulation OpenFisca n'a
     pas été relancée dans la refonte ; population de microsimulation figée (pas de repondération démographique) ; pas de
     suivi par cohorte de naissance."
-  historique: ["2026-11-29 ouverture"]
-
+  historique: ["2026-11-29 ouverture", "2026-11-29 couplage macro → micro limité en p5 (labo/fiches/V2/v205_couplage.py, M16 alimenté par les trajectoires M23 et le calibrage V2-04) : déciles, âges, gagnants/perdants ; résiduel micro-macro ≤ 0,08 pt en p5 (0,45 pt en v1.2 pour l'âge 65) ; consommation implicite (propensions [H]) ≈ moitié de la variation macro : pas de rétroaction ; reste : vieillissement des ménages (générations), rétroaction distribution → consommation"]
 - id: V2-06
   titre: Effet de richesse dans la consommation non identifiable sur données annuelles
   type: limite_donnees

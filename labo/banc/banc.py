@@ -140,7 +140,7 @@ def main():
         opt = importlib.util.module_from_spec(spec); spec.loader.exec_module(opt)
         if hasattr(opt, "preparer"):
             opt.preparer(env, env_h)
-    reg = G.regime("R2", **({"monetaire": a.monetaire or "bce"} if (a.monetaire or a.conf == "p5x") else {}))
+    reg = G.regime("R2", **({"monetaire": a.monetaire or "bce"} if (a.monetaire or a.conf in ("p5x", "p5x_cap")) else {}))
     res = {"etiquette": a.etiquette, "configuration": a.conf, "version_traductions": a.version, "empreintes": empreintes(), "environnement": env.empreinte(),
            "option": a.option, "regime": reg.description()}
     ref = G.simuler(env, reg)

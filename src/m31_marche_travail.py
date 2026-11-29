@@ -75,3 +75,56 @@ def coin_cotisations_employeurs(md_eur: float, d1_eur: float) -> float:
 def coin_csg_activite(points: float) -> float:
     """Variation (log) du coin pour une hausse de `points` de CSG sur les revenus d'activité (assiette ≈ salaire brut)."""
     return float(np.log1p(points / 100 * PART_BRUT_D1))
+
+
+# ------------------------------------------------------------------------------------------------------------------
+# 4. Âge légal de la retraite (refonte v2, V2-04) — paramètres différenciés, configuration « ws » seulement.
+#    Sources : labo/fiches/V2/sources_calibration.md (nature de chaque nombre). v1.2 (p4) n'utilise aucun d'eux.
+# ------------------------------------------------------------------------------------------------------------------
+RETRAITE = {
+    # Relèvement : part des actifs seniors supplémentaires qui restent EN EMPLOI.
+    #   Rabaté et Rochut (COR 2016, doc 11), double différence, échantillon CNAV, statut à 60 ans, générations 1952-53
+    #   vs 1950-51 : emploi +15,2 pts (RG +13,5, hors RG +1,7) pour chômage +13,3 → 15,2 / 28,5 = 0,53 [E, causal, CT].
+    #   Dubois et Koubi (Insee Analyses 30, 2017), enquête Emploi, 60 ans : emploi +17 / +16 pts pour activité +24 / +22
+    #   → 0,71 / 0,73 [E, causal, CT]. Centre retenu 0,62 ; fourchette 0,53-0,73. La valeur v1.2 (0,89, Δ emploi /
+    #   Δ activité des 60-64 ans 2010-2019) est descriptive et mêle la conjoncture : non retenue en v2.
+    "k_relevement": 0.62,
+    # Abaissement : part des actifs sortants qui étaient en emploi [D : taux d'emploi / taux d'activité des 60-64 ans,
+    # enquête Emploi 2024 : 0,42/0,45 ≈ 0,93 pour les femmes, 0,42/0,46 ≈ 0,93 pour les hommes ; ramené à 0,75 [H] car
+    # les sortants supplémentaires sont surreprésentés parmi les chômeurs et les seniors en fin de droits — sources
+    # descriptives seulement, aucune estimation causale publiée sur un abaissement].
+    "k_abaissement": 0.75,
+    # Abaissement : part des emplois libérés pourvus par des chômeurs (remplacement). Aucune estimation causale ; la
+    # littérature (substitution jeunes-seniors, Boeri et al. 2022 ; Insee) rejette un remplacement « un pour un » [H].
+    # Variantes 0 ; 0,25 (central) ; 0,5. Le remplacement réduit le chômage, il ne crée pas d'emploi.
+    "remplacement_abaissement": 0.25,
+    # Coût des substitutions hors assurance chômage (invalidité, maladie, minima), en part de l'économie brute de
+    # pensions [D, indicatif] : Rabaté et Rochut estiment le report total vers les autres prestations à ≈ 1/3 de
+    # l'économie ; les transitions vers invalidité + maladie (+7,3 pts) représentent ≈ 35 % des transitions vers des
+    # dispositifs indemnisés (chômage +13,3 pts) → ≈ 0,12. L'assurance chômage est déjà calculée par le modèle (ARE sur
+    # les chômeurs) : non recomptée ici. Fourchette 0,08-0,17. Appliqué symétriquement (abaissement : économie).
+    "substitution_hors_are": 0.12,
+    # Productivité relative des seniors maintenus (valeur ajoutée comptée dans le PIB) [H : 1 = moyenne]. None : non comptée.
+    "va_seniors": 1.0,
+    # Transmission de l'âge légal à l'âge effectif : facteur sur Δ actifs, Δ emploi et Δ pensions de M9 (approximation
+    # de premier ordre : les trois sont proportionnels au décalage effectif). 1 = M9 brut (profil d'activité estimé
+    # 2003-2019 dont TOUTE la partie 55-74 ans se décale avec l'AOD, rampe de sorties précoces comprise : ≈ 0,7
+    # génération d'actifs par année d'AOD, tendance des sorties précoces et réforme confondues).
+    # Central 0,6 [calibré, deux recoupements indépendants] : (i) effets causaux à l'âge juste inférieur au nouvel AOD
+    # (Rabaté-Rochut : activité +28,5 pts ; Dubois-Koubi : +22 à +24 pts), soit ≈ 0,3-0,45 génération par année d'AOD
+    # en ajoutant les carrières longues ; (ii) COR 2026 doc 2 (Prisme, trois modèles) : emploi +210 à +230 milliers à
+    # long terme pour +1 an, PIB +0,7 à +0,93 %, solde primaire +0,2 à +0,42 pt ; p5 avec 0,6 : +307 milliers, +1,0 %,
+    # +0,38 pt (v204_calibration_retraite.csv). Variantes 1,0 (M9 brut) et 0,5.
+    "transmission": 0.6,
+}
+RETRAITE_DEFAUT = dict(RETRAITE)
+
+
+def emploi_retraite(d_actifs, k_haut=None, k_bas=None, r=None):
+    """Emplois (même unité que d_actifs) associés à une variation d'actifs seniors due à l'âge légal. Asymétrique :
+    relèvement (d > 0) : k_relevement · d (maintien dans l'emploi existant) ;
+    abaissement (d < 0) : k_abaissement · (1 − r) · d (emplois libérés non pourvus)."""
+    kh = RETRAITE["k_relevement"] if k_haut is None else k_haut
+    kb = RETRAITE["k_abaissement"] if k_bas is None else k_bas
+    rr = RETRAITE["remplacement_abaissement"] if r is None else r
+    return d_actifs.where(d_actifs >= 0, 0.0) * kh + d_actifs.where(d_actifs < 0, 0.0) * kb * (1 - rr)

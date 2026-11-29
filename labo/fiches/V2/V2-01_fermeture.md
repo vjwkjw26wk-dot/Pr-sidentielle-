@@ -53,3 +53,29 @@ Lecture :
 - L'absorption du choc d'actifs reste partielle à 19 ans (62 à 73 %) dans les deux fermetures.
 - Le canal de la richesse (effet d'encaisses réelles) et celui du taux d'intérêt réel ne sont pas représentés. Avec des
   taux nominaux exogènes, une baisse de l'inflation relève le taux réel sans effet sur la demande.
+
+## Mise à jour (29/11/2026) — commerce extérieur ré-estimé, p5x recalibré
+
+Script : `v201_commerce_estimation.py` (résultats : `resultats/v201_commerce_estimation.csv`). Données annuelles
+ouvertes du modèle ; TUC absente des séries macro (pas d'estimation possible de son effet sur les importations).
+
+| Équation | Forme | 1997-2019 | 1997-2008 | 2009-2019 | 1997-2024 | Conclusion |
+|---|---|---|---|---|---|---|
+| Exportations | différences (v1.2) | ε = −0,59 (t −2,4) | −0,46 (t −0,9) | −0,69 (t −3,2) | −0,68 | **Estimé, stable** ; effet de niveau permanent ; Mésange 0,73 LT |
+| Exportations | MCE | LT −1,07 (é.-t. 0,93), λ t −1,8, demande LT 0,56 | −2,06 | −4,46 (λ n.s.) | −1,56 | Non identifié (instable, demande LT < 1) |
+| Exportations | MCE, demande unitaire | λ ≈ 0 (mauvais signe) | — | — | — | Rejeté |
+| Importations | MCE + tendance (v1.2) | LT −0,16 (é.-t. 0,14) | −0,04 | λ > 0 | −0,39 | Faible, imprécis |
+| Importations | MCE sans tendance | LT −1,63 (é.-t. 0,73), λ n.s. | λ > 0 | −0,82 (é.-t. 0,16), λ −0,25 | −0,86 | Non identifié de façon robuste |
+
+Hors échantillon (estimation 1997-2012, simulation dynamique 2013-2019, erreur de niveau en 2019) : exportations
+en différences −0,4 % ; MCE −20 % ; importations v1.2 +2,0 % ; sans tendance −1,5 %.
+
+Décisions : exportations = estimation M7 conservée (l'ancien −1,0 n'avait pas de base économétrique) ; importations
+de long terme = 0,35 calibré sur Mésange 2017 (estimation externe, trimestrielle) ; l'ancien 0,6 est abandonné ; TUC
+et pente des prix ×2 déplacées dans la variante exploratoire `p5x_cap`.
+
+Conséquence (banc étendu, `labo/banc/rapports/refonte_v2.md`) : avec des élasticités estimées, la fermeture explicite
+ne ramène plus le chômage vers u* en 20 ans (programme Philippe : +3,4 pts en 2046 en p5x, +2,9 en p5x_cap ;
+Mélenchon −1,4 / −1,3). Les canaux explicites disponibles sont insuffisants : **Z reste nécessaire en p5** ; p5x est
+une borne informative (que se passe-t-il si aucun mécanisme de rappel non estimé n'agit ?), pas une configuration
+centrale alternative. L'ancienne proximité p5x-Mésange tenait à des élasticités non estimées.

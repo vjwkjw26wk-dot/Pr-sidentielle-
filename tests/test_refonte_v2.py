@@ -172,3 +172,39 @@ def test_pas_de_fuite_de_configuration():
     assert p4.spec.get("marche_travail", "v12") == "v12"
     p4.activer()
     assert M8.SPEC["marche_travail"] == "v12"
+
+
+def test_v204_emploi_retraite_asymetrique():
+    """V2-04 : relèvement et abaissement ne sont pas symétriques (maintien k_relèvement ; abaissement : emplois libérés
+    non pourvus k_abaissement · (1 − r)) ; aucun paramètre de M31.RETRAITE n'est lu par la configuration v1.2."""
+    import pandas as pd
+    import m31_marche_travail as M31
+    d = pd.Series({2030: 100.0, 2031: -100.0})
+    e = M31.emploi_retraite(d, k_haut=0.62, k_bas=0.75, r=0.25)
+    assert abs(e[2030] - 62.0) < 1e-9 and abs(e[2031] + 56.25) < 1e-9
+    assert M31.RETRAITE == M31.RETRAITE_DEFAUT
+
+
+def test_v204_va_seniors_neutre_hors_retention():
+    """Le facteur de valeur ajoutée des seniors vaut 1 sans maintien dans l'emploi ou sans emploi additionnel."""
+    import types
+    import m8_modele as M8
+    ex = types.SimpleNamespace(va_seniors=1.0, retention_seniors=False, emploi_additionnel=None, fermeture_offre=None)
+    f = lambda: M8.Modele._facteur_va_seniors(M8.Modele, ex, 2030, {})   # noqa: E731
+    assert f() == 1.0
+    ex.retention_seniors = True
+    assert f() == 1.0                     # pas d'emploi additionnel
+    ex.va_seniors = None
+    ex.emploi_additionnel = {2030: 100.0}
+    assert f() == 1.0                     # VA non comptée
+
+
+def test_p5x_commerce_estime():
+    """V2-01 : p5x garde l'élasticité-prix des exportations estimée (M7) et calibre les importations sur Mésange 2017."""
+    assert G.P5X_ELAST_X is None and abs(G.P5X_ELAST_M - 0.35) < 1e-12
+    env = G.Environnement.charger("p5x", "part_constante")
+    alt = env.R["exogenes"].parametres_alternatifs["params"]
+    assert abs(alt["exportations"]["dlprel"] - env.mod.eq["exportations"].res.params["dlprel"]) < 1e-12
+    pm = env.mod.eq["importations"].res.params
+    assert abs(-alt["importations"]["lprel_1"] / alt["importations"]["lm_1"] - (-0.35)) < 1e-9   # élasticité LT −0,35
+    assert env.R["exogenes"].mu_import is None                              # TUC hors configuration centrale

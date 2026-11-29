@@ -281,8 +281,14 @@ def construire(scenario: dict, mod, central=None, journal=None):
             # salaires ; elle est comptée en emploi (emploi_additionnel). La part (1 − k) rejoint le chômage et est absorbée
             # par le marché du travail (pas de chômage structurel de composition permanent : hypothèse abandonnée, voir V2-02).
             import m30_population_active as M30
-            M30.poser(var, "retraites", var.population_active * (fact - 1))
-            var.emploi_additionnel = l9["emploi_additionnel"]
+            import m31_marche_travail as M31
+            # V2-04 : paramètres différenciés (relèvement / abaissement), transmission et substitutions hors ARE
+            phi = M31.RETRAITE["transmission"]
+            d_act = l9["emploi_additionnel"] / k                      # Δ actifs seniors (milliers)
+            M30.poser(var, "retraites", var.population_active * (fact - 1) * phi)
+            var.emploi_additionnel = M31.emploi_retraite(d_act * phi)
+            l9 = dict(l9, emploi_additionnel=var.emploi_additionnel,
+                      ajust_prestations=l9["ajust_prestations"] * phi * (1 - M31.RETRAITE["substitution_hors_are"]))
         else:
             var.population_active = var.population_active * fact
             var.emploi_additionnel = l9["emploi_additionnel"]

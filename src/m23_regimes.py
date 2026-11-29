@@ -179,8 +179,16 @@ RHO_V2 = 0.10
 RETENTION_SENIORS_V2 = True
 # refonte v2 : progressivité de l'IR en écart à la référence dans les configurations p5 (False : élasticité unitaire, v1.2)
 PROGRESSIVITE_V2 = True
-# refonte v2 (V2-01) : fermeture explicite p5x
-P5X_ELAST_X, P5X_ELAST_M, P5X_MU_IMPORT = -1.0, 0.6, 1.0
+# refonte v2 (V2-01) : fermeture explicite p5x. Commerce (labo/fiches/V2/v201_commerce_estimation.py) :
+#  - exportations : élasticité-prix ESTIMÉE (M7, forme en différences, 1997-2019 : −0,59, t = −2,4 ; stable entre
+#    sous-périodes −0,46 / −0,69 ; effet de niveau permanent) — proche de Mésange 2017 (0,73 à long terme, agrégé) :
+#    conservée telle quelle (None = paramètre estimé). L'ancienne valeur −1,0 n'avait pas de justification économétrique.
+#  - importations : élasticité-prix de long terme non identifiée sur données annuelles (0,16 avec tendance de
+#    pénétration, 0,8 sans tendance sur 2009-2019, λ instable) : CALIBRÉE sur Mésange 2017 (élasticité des importations
+#    marchandes au prix d'importation, long terme : −0,35) [L, estimation externe trimestrielle 1984-2014].
+#    L'ancienne valeur 0,6 est abandonnée ; variantes 0,16 (M7) et 0,8 (borne haute, 2009-2019 sans tendance).
+#  - capacités de production (TUC) : hypothèse exploratoire de court terme, hors configuration centrale (p5x_cap).
+P5X_ELAST_X, P5X_ELAST_M, P5X_MU_IMPORT = None, 0.35, 1.0
 # refonte v2 : effet d'un point d'écart de chômage sur la croissance du salaire, recalibré pour que la semi-élasticité de
 # long terme implicite β = γ/λ (λ ré-estimé avec γ) égale celle de Mésange 2017 (0,018) [C/L] ; v1.2 : −0,004 (β = 0,044)
 PHILLIPS_V2 = -0.0019
@@ -206,7 +214,8 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                   "p5": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2)),
                   "p5_beta044": lambda: M8.configurer_phase4(marche_travail="ws"),
                   "p5abs": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2)),
-                  "p5x": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2))}
+                  "p5x": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2)),
+                  "p5x_cap": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2))}
 
 
 class Environnement:
@@ -229,13 +238,16 @@ class Environnement:
         mod = M8.Modele(base)
         R = RF.compte_reference(mod, range(base + 1, fin + 1), journal=lambda *a: None, convention=convention)
         env = cls(conf, convention, mod, R, fin)
-        if conf in ("p5", "p5_beta044", "p5x", "p5abs"):
+        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)
             env.R["exogenes"].fermeture_ecart = RHO_V2
             env.R["exogenes"].retention_seniors = RETENTION_SENIORS_V2 and conf != "p5abs"
-        if conf == "p5x":
+            # V2-04 : valeur ajoutée des seniors maintenus comptée dans le PIB (productivité relative, M31.RETRAITE)
+            import m31_marche_travail as M31
+            env.R["exogenes"].va_seniors = M31.RETRAITE["va_seniors"] if conf != "p5abs" else None
+        if conf in ("p5x", "p5x_cap"):
             # refonte v2 (V2-01) : fermeture EXPLICITE, sans supplément Z : élasticités-prix du commerce relevées
             # (exportations −1,0 ; importations 0,6 à long terme) [L, sensibilité : estimations de M7 −0,59 et 0,16],
             # effet des tensions sur les importations (μ = 1) [H] et pente des prix sur l'écart de production ×2 [H] ;
@@ -243,10 +255,14 @@ class Environnement:
             # 2026 : la trajectoire de référence diffère légèrement de p5 au-delà de l'horizon observé.
             ex = env.R["exogenes"]
             ex.fermeture_ecart = 0.0
-            pe = mod.eq["exportations"].res.params.copy(); pe["dlprel"] = P5X_ELAST_X
+            pe = mod.eq["exportations"].res.params.copy()
+            if P5X_ELAST_X is not None:
+                pe["dlprel"] = P5X_ELAST_X
             pm = mod.eq["importations"].res.params.copy(); pm["lprel_1"] = -P5X_ELAST_M * -pm["lm_1"]
             ex.parametres_alternatifs = {"debut": 2026, "params": {"exportations": pe, "importations": pm}}
-            ex.mu_import, ex.kappa_prix = P5X_MU_IMPORT, 2 * M8.KAPPA_PRIX
+            if conf == "p5x_cap":
+                # exploratoire (court terme) : tensions de capacité sur les importations et pente des prix ×2 [H]
+                ex.mu_import, ex.kappa_prix = P5X_MU_IMPORT, 2 * M8.KAPPA_PRIX
         return env
 
     def reference_monetaire(self, taux_court_reference="observe") -> pd.DataFrame:

@@ -5,7 +5,14 @@ import pathlib
 
 R = pathlib.Path(__file__).resolve().parents[2]
 RES = R / "labo" / "banc" / "resultats"
-VERS = {"v1.2 (p4)": "refonte-v2_p4-etendu-prog.json", "v2 (p5)": "refonte-v2_p5.json", "v2, β = 0,044 (p5_beta044)": "refonte-v2_p5_beta044.json", "v2, fermeture explicite (p5x, BCE)": "refonte-v2_p5x.json", "v2 sans maintien des seniors (p5abs)": "refonte-v2_p5abs.json"}
+VERS = {"v1.2 (p4)": "refonte-v2_p4-etendu-prog.json", "v2 (p5)": "refonte-v2_p5.json",
+        "v2, retraite avant V2-04 (p5, option retraite_v203)": "refonte-v2_p5_retraite-v203.json",
+        "v2, transmission 1 (p5, M9 brut)": "refonte-v2_p5_transmission-1.json",
+        "v2, β = 0,044 (p5_beta044)": "refonte-v2_p5_beta044.json",
+        "v2, fermeture explicite (p5x, BCE, commerce estimé)": "refonte-v2_p5x.json",
+        "v2, p5x + capacités exploratoires (p5x_cap)": "refonte-v2_p5x_cap.json",
+        "v2, p5x avant V2-01 (élasticités −1,0 / 0,6)": "refonte-v2_p5x_avant-v204.json",
+        "v2 sans maintien des seniors (p5abs)": "refonte-v2_p5abs.json"}
 MESANGE = {  # pour 1 pt de PIB (cotisations, TVA : hausse) ou 1 % d'actifs ; horizons 1, 5, 10, LT
     "cotisations_employeurs": {"pib": (0.20, 0.97, 1.29, 1.73), "chomage": (-0.35, -1.32, -1.33, -1.51)},
     "tva_+2pt": {"pib": (-0.32, -0.81, -0.78, -0.70), "chomage": (0.13, 0.47, 0.29, 0.27)},
