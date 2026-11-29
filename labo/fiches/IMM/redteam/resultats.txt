@@ -1,0 +1,110 @@
+# Sorties des tests red team m29 — 2026-11-29T11:49:54+01:00 — empreinte m29 : e7bac766ecdc95a2
+
+=== rt01_unites_solde_total.py
+(a) convention documentée (milliers, 150) → Δ immigrés 2036 = -1475 milliers (attendu 0)  ERREUR
+    personnes (150 000)                    → Δ immigrés 2036 = +0
+    programme_demographique(solde_total) lit des milliers : la même entrée {2028: 70_000} y produirait un solde de +70 millions par an.
+(b) +80 000/an net pendant 10 ans : Δ immigrés 2036 = 787 milliers pour 800 attendus × survie (≈ 0,99) → écart +1 %
+
+=== rt02_prestations.py
+(a) délai (ans) → économie (M€) ; exclusion totale : 3212
+     5 →     803  
+    10 →    1606  
+    20 →    3212  
+    25 →    3212  
+    30 →    3212  
+    40 →    3212  
+(b) champ étrangers : 3212 M€, dont part UE (juridiquement inatteignable) : 0 M€
+(c) minima par adulte hors UE après 5 ans : 520 € (= moyenne nationale 520 € × 0,73) ; logement 520 € (= 235 € × 2,2)
+    → la réduction de 27 % pour la condition de 5 ans s'ajoute à l'indicatrice d ≥ 5 (double application)
+(d) part protégée → économie statique (M€)
+    0.00 → 8030
+    0.35 → 5220
+    0.60 → 3212
+    0.80 → 1606
+    0.95 → 402
+
+=== rt03_transmission_asymetrie.py
+année  Δu*(+20k)  Δu*(−20k)  ΔPA(+)  ΔPA(−)  emplois implicites retirés (−) / emplois m29
+2030  +0.0040    -0.0040    +11.0  -11.0  -9.0 / -9.0
+2035  +0.0140    -0.0140    +47.4  -47.4  -39.7 / -39.7
+2040  +0.0239    -0.0240    +96.3  -96.3  -82.1 / -82.1
+2047  +0.0369    -0.0373    +177.0  -177.0  -153.1 / -153.1
+ANTISYMÉTRIE : respectée
+
+=== rt04_productivite_composition.py
+année  s(part emplois)  ē      niveau(log)  cum_prod   M8 LT=cum/(1−α)  écart (pts de PIB)
+2032  0.0048          0.874  -0.00060     -0.00039   -0.00060         -0.021
+2037  0.0114          0.881  -0.00136     -0.00088   -0.00136         -0.047
+2042  0.0184          0.885  -0.00213     -0.00138   -0.00213         -0.074
+2047  0.0253          0.887  -0.00287     -0.00186   -0.00287         -0.100
+2047 : s total 0.0253 ; s marchand 0.0322 (rapport 1.27) → demande de travail des branches marchandes sous-corrigée d'autant
+
+=== rt05_ame_nan.py
+annee       2027  2028  2029  2030  2031   2032   2033   2034   2035   2036
+population   0.0   0.0 -20.0 -40.0 -60.0  -80.0 -100.0 -100.0 -100.0 -100.0
+emplois      0.0   0.0  -4.0  -8.0 -12.0  -16.0  -20.0  -20.0  -20.0  -20.0
+ame_Meur     0.0   0.0 -31.8 -63.6 -95.4 -127.2 -159.0 -159.0 -159.0 -159.0
+années avec conso_publique_Meur = NaN : 0 / 10 → correct
+avec suppression de l'AME en plus : ame_Meur 2030 = -855.95
+
+=== rt06_departs_stock.py
+Personnes en moins en 2038 : réduction des entrées 91.9 k ; départs 91.9 k
+€ économisés par personne en moins (2038) :
+  entrées −            education   2257 sante   1830 famille    733 logement    481 minima    244 ame     -0 | emplois déclarés perdus / personne 0.41
+  départs ensemble     education    435 sante   3600 famille    650 logement    520 minima    416 ame     -0 | emplois déclarés perdus / personne 0.47
+  départs irréguliers  education     -0 sante     -0 famille     -0 logement     -0 minima     -0 ame   1590 | emplois déclarés perdus / personne 0.20
+(a) profil « ensemble » : emploi 0,62 par personne (enfants et âgés compris) ; avec 25 % de moins de 15 ans et 10 % de 65 ans et plus, ≈ 0,62 × 0,65/0,85 ≈ 0,47
+Traceback (most recent call last):
+  File "/home/claude/repo/labo/fiches/IMM/redteam/rt06_departs_stock.py", line 36, in <module>
+    big = M.resultats(M.Scenario("big", departs={"milliers": 200, "debut": 2028, "duree": 10}), ans)
+  File "/home/claude/repo/src/m29_migrations.py", line 512, in resultats
+    r = projeter(sc, annees)
+  File "/home/claude/repo/src/m29_migrations.py", line 340, in projeter
+    out = _ajouter_departs(out, sc, p)
+  File "/home/claude/repo/src/m29_migrations.py", line 436, in _ajouter_departs
+    raise ValueError(f"départs cumulés ({dp['milliers'] * dp.get('duree', 5):.0f} milliers) > stock irrégulier plausible")
+ValueError: départs cumulés (2000 milliers) > stock irrégulier plausible
+
+=== rt07_horizon_cycle_de_vie.py
+année  pop(k)  emplois/pop  pensions(M€)  dépenses/pers(€ 2024)  part pensions
+2037      824  0.403               2         6045               0.00
+2047     1813  0.412              57         6399               0.00
+2060     3156  0.416            1197         6729               0.06
+2075     4633  0.414            6630         7386               0.19
+2090     5911  0.418           12394         7790               0.27
+Pension annuelle attribuée à 63 ans à une arrivante de 8 ans (durée plafonnée à 40) : 16765 €, indépendamment de son taux d'emploi
+
+=== rt08_parametres.py
+(a) taux d'emploi implicite (35 ans) — ELIPA 2 : 54 % à 1 an (H 73 %, F 37 %), 68 % à 4 ans
+    d = 1 : ensemble 0.40  hommes 0.57  femmes 0.27
+    d = 4 : ensemble 0.50  hommes 0.65  femmes 0.39
+    d = 7 : ensemble 0.57  hommes 0.71  femmes 0.47
+(b) moyenne du profil de santé pondérée par la population 2024 : 1.183 (attendu 1) → dépense de santé par personne surestimée de 18 % à structure par âge donnée
+(c) chômeurs ajoutés et ARE implicite dans M8 (M€ 2022, hors indexation salariale) ; m29 minima pour comparaison
+    2030 :   11.6 k chômeurs → ARE ≈    200 M€ ; minima m29    16 M€
+    2035 :   42.5 k chômeurs → ARE ≈    732 M€ ; minima m29   127 M€
+    2040 :   71.5 k chômeurs → ARE ≈   1231 M€ ; minima m29   289 M€
+    2047 :  108.9 k chômeurs → ARE ≈   1874 M€ ; minima m29   507 M€
+(d) entrées humanitaires de référence 37.6 k/an ; asile m29 = 684 M€/an pour ce flux ; avec un taux de protection de 40 % (OFPRA+CNDA, ordre de grandeur [H]) il faut ≈ 94 k demandeurs : coût d'accueil ≈ 1710 M€
+(e) part restante (hors mortalité) après 5 et 10 ans :
+    travail      5 ans 0.73  10 ans 0.66
+    famille      5 ans 0.93  10 ans 0.88
+    etudes       5 ans 0.47  10 ans 0.40
+    humanitaire  5 ans 0.95  10 ans 0.91
+    ue           5 ans 0.62  10 ans 0.54
+    autres       5 ans 0.77  10 ans 0.70
+
+=== rt09_interactions_leviers.py
+2031 : économie restriction (stock 2024)  3212 M€ ; économie prestations des entrants évités   184 M€ → double compte  184 M€ (5 % de l'économie totale de prestations)
+2036 : économie restriction (stock 2024)  3212 M€ ; économie prestations des entrants évités   579 M€ → double compte  579 M€ (15 % de l'économie totale de prestations)
+2046 : économie restriction (stock 2024)  3212 M€ ; économie prestations des entrants évités  1484 M€ → double compte 1484 M€ (32 % de l'économie totale de prestations)
+(b) AME : effets_ame() = −AME × 460 000 × 0,65 ; _ajouter_departs() retire en plus 0,6 × AME par départ — les deux ne sont pas exclusifs dans le code.
+
+=== rt10_integration.py
+année  ΔPA codée  ΔPA « durée longue » (0,05 × immigrés 18-64 des cohortes depuis 2028)
+2030     12.7
+2033     25.4
+2038     46.5
+2047     84.6
+2047 (fin) : 84.6 codé contre 104.1 cumulatif ; coût annuel 423 M€

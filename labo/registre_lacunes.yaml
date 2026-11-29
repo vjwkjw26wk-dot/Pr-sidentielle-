@@ -93,7 +93,7 @@
   gravite: moderee
   priorite: 3
   statut: ouverte
-  description: Prime souveraine réagissant à la dette en points de PIB, elle-même réduite par l'inflation. Recommandation doc 30 : publier les écarts de dette aussi en euros courants ; faire réagir la prime à l'inflation anticipée.
+  description: "Prime souveraine réagissant à la dette en points de PIB, elle-même réduite par l'inflation. Recommandation du doc 30 — publier les écarts de dette aussi en euros courants ; faire réagir la prime à l'inflation anticipée."
   historique: ["2026-11-29 ouverture (reprise du doc 30)"]
 
 - id: MAC-02
@@ -113,3 +113,365 @@
   statut: en_etude
   description: Aucune comparaison systématique et versionnée des multiplicateurs et des sensibilités du modèle aux modèles de référence.
   historique: ["2026-11-29 ouverture"]
+
+# ---------------------------------------------------------------------------------------------------------------
+# Red team du module M29 (migrations) v0.1 — Contradicteur, 29/11/2026. Fiche : labo/fiches/IMM_redteam.md ;
+# scripts : labo/fiches/IMM/redteam/ (run_all.sh → resultats.txt). Version auditée : src/m29_migrations.py
+# (empreinte SHA-256 12fc6189c4c4f37e, copie de travail de 11 h 34, commit 48b008e + correction du solde net).
+
+- id: IMM-RT-01
+  titre: Variante solde_total — unités incohérentes entre docstring, projeter() et programme_demographique()
+  type: erreur
+  gravite: moderee
+  priorite: 2
+  statut: teste
+  description: >
+    Docstring de Scenario : solde_total en milliers. projeter() calcule delta = cible/1e3 − cen/1e3 (cible lue en
+    personnes) ; programme_demographique() calcule delta = cible − cen/1e3 (cible lue en milliers). scenarios.py
+    (D1-D3) passe des personnes, ce qui est juste pour projeter() mais donnerait +70 millions par an dans
+    programme_demographique(). Avec la convention documentée (150 = solde central), projeter() produit −1,48 M
+    d'immigrés en 2036 au lieu de 0. Le double comptage des sorties (solde net soumis au hasard de réémigration, −18 %
+    sur 10 ans) constaté dans la version de 11 h est corrigé dans la copie de travail de 11 h 34 (cohortes N2).
+  test_falsification: >
+    labo/fiches/IMM/redteam/rt01_unites_solde_total.py — le solde central exprimé dans l'unité documentée doit donner un
+    écart nul dans les deux fonctions ; aujourd'hui −1 475 milliers en 2036 dans projeter().
+  historique: ["2026-11-29 ouverture (Contradicteur, erreur démontrée)", "2026-11-29 corrigé dans m29 v0.2 : unités du solde net homogènes (personnes)"]
+
+- id: IMM-RT-02
+  titre: economies_prestations — délai non borné et champ « étrangers » incluant les ressortissants de l'UE
+  type: erreur
+  gravite: moderee
+  priorite: 2
+  statut: teste
+  description: >
+    part *= PART_RECENTS_5ANS × délai/5 sans plafond, donc au-delà de 20 ans l'économie d'un délai dépasse celle d'une
+    exclusion totale (25 ans → 6,5 Md€ contre 5,2 Md€ ; 40 ans → 10,4 Md€). La relation linéaire suppose une
+    répartition uniforme des montants selon la durée de résidence, contraire au commentaire (récents surreprésentés).
+    Le champ « etrangers » (PART_HORS_UE/0,85) ajoute 0,9 Md€ versés à des citoyens de l'UE, intégralement protégés
+    par le droit de l'Union (règlement 883/2004 art. 4, directive 2004/38), avec la même part protégée de 35 %. La
+    docstring annonce un effet sur l'emploi et des départs induits que la fonction ne renvoie pas.
+  test_falsification: >
+    rt02_prestations.py — économie(délai) ≤ économie(exclusion totale) pour tout délai, et part UE protégée à 100 % ;
+    les deux sont violées aujourd'hui.
+  historique: ["2026-11-29 ouverture (Contradicteur, erreur démontrée)", "2026-11-29 corrigé dans m29 v0.2 : délai plafonné ; UE toujours protégée"]
+
+- id: IMM-RT-03
+  titre: Transmission à M8 — le chômage structurel de composition n'est appliqué qu'aux hausses d'actifs
+  type: erreur
+  gravite: moderee
+  priorite: 2
+  statut: teste
+  description: >
+    Dans programme().appliquer, u_nouv = 100·(1 − de/da) si da > 1e-9, sinon u_ref. Pour une réduction des entrées
+    (da < 0), le chômage propre aux immigrés retirés est remplacé par celui de la référence. Un ajout d'actifs à
+    chômage élevé relève u* ; un retrait identique ne l'abaisse pas. Les emplois retirés dans M8 (via u* et la
+    fermeture) sont surestimés d'environ 7 % des actifs retirés (2047, famille −20 000/an : −165 000 contre −153 000
+    emplois m29), et le chômage ne baisse pas. Biais défavorable aux scénarios de réduction (PIB, recettes, ARE).
+  test_falsification: >
+    rt03_transmission_asymetrie.py (exogènes factices, M8 non exécuté) — Δu*(+x) = −Δu*(−x) à l'ordre 1 ; observé :
+    +0,037 pt contre 0,000 en 2047. Correction attendue : supprimer la condition da > 0 (garder seulement |da| > ε).
+  historique: ["2026-11-29 ouverture (Contradicteur, erreur démontrée)", "2026-11-29 corrigé dans m29 v0.2 : u* ajusté dans les deux sens"]
+
+- id: IMM-RT-04
+  titre: Effet de composition sur la productivité transmis comme une PGF (amplification 1/(1−α) à long terme)
+  type: simplification
+  gravite: moderee
+  priorite: 2
+  statut: teste
+  description: >
+    m29 transmet log(1 + s(ē − 1)), une productivité PAR TÊTE, dans Exogenes.productivite. M8 l'utilise de façon
+    cohérente dans la demande de travail (l. 945-947, plus de têtes par unité produite), mais l'ajoute aussi au log
+    du PIB potentiel (l. 1109-1113) comme une PGF neutre au sens de Hicks. Quand le capital s'ajuste (K/Y constant),
+    log(Y/N) varie alors de cum_prod/(1 − α) ≈ 1,54 × cum_prod (Cobb-Douglas comme CES normalisée, π0 = 0,35), alors
+    qu'un effet de composition (travail en unités d'efficience) donne log(Y/N) = log ē. Pour +100 000 entrées/an,
+    l'effet négatif de composition sur le PIB de long terme passe de −0,29 % à −0,44 % en 2047 (−0,15 pt de PIB, soit
+    ≈ 4 Md€). En sens inverse, s est calculé sur l'emploi total alors que M8 applique le terme aux seules branches
+    marchandes (sous-correction de la demande de travail marchande d'environ 27 %). Pas de risque de baisse de la
+    demande de travail par tête : le signe est correct dans l'équation d'emploi.
+  test_falsification: >
+    rt04_productivite_composition.py (ampleur). Test M8 à exécuter par la Confrontation : choc productivite = x
+    permanent ; si Δlog(PIB/emploi) à 20 ans ≈ x/(1 − α) plutôt que x, l'amplification est confirmée ; remède : transmettre
+    (1 − α)·niveau au potentiel, ou un terme d'efficience du travail distinct.
+  depend_de: [Confrontation (exécution M8)]
+  historique: ["2026-11-29 ouverture (Contradicteur, démonstration analytique ; confirmation M8 à faire)", "2026-11-29 corrigé dans m29 v0.2 : composition transmise × (1−α)"]
+
+- id: IMM-RT-05
+  titre: Départs « irréguliers » — ame_Meur devient NaN et contamine la consommation publique transmise à M8
+  type: erreur
+  gravite: majeure
+  priorite: 1
+  statut: teste
+  description: >
+    _ajouter_departs écrit out.loc[t, "ame_Meur"] = out.loc[t].get("ame_Meur", 0.0) + … ; la colonne est créée à la
+    première année (NaN ailleurs), puis .get renvoie NaN, donc ame_Meur = NaN dès la 2e année. depenses_publiques()
+    l'ajoute à conso_publique_Meur, que programme() ajoute à Exogenes.conso_publique : M8 recevrait des NaN pour
+    tous les scénarios de départs au profil « irreguliers », dont S1 et le « paquet RN » de scenarios.py. Aucun test
+    ne couvre les départs.
+  test_falsification: >
+    rt05_ame_nan.py — aucune valeur NaN dans depenses_publiques(resultats(sc)) ; observé : 9 années sur 10 en NaN.
+    Tout résultat publié pour S1 ou le paquet RN avant correction est invalide.
+  historique: ["2026-11-29 ouverture (Contradicteur, erreur démontrée, bloquante)", "2026-11-29 corrigé dans m29 v0.2 : colonne AME initialisée"]
+
+- id: IMM-RT-06
+  titre: Levier « stock » (départs) — profils incohérents, pas de borne par le stock, coûts et effets de demande omis
+  type: simplification
+  gravite: majeure
+  priorite: 1
+  statut: teste
+  description: >
+    (a) Profil « ensemble » : taux d'emploi 0,62 (15-64 ans) appliqué à chaque personne partie alors que le même
+    profil compte 0,25 enfant par personne (≈ 0,47 attendu) ; aucune économie d'éducation ; santé au coefficient des
+    18-40 ans (0,55) pour un stock d'âge médian proche de 47 ans ; pas de naissances évitées. Une personne en moins
+    par départ « ensemble » retire 0,62 emploi déclaré, contre 0,41 pour une personne en moins par réduction des
+    entrées. (b) Aucune borne : 200 000 départs/an × 10 ans retirent 2 M de personnes « irrégulières », au-delà de
+    toutes les estimations du stock (AME ≈ 460 000 bénéficiaires [F], recours ≈ 50 % [E]). (c) Coût administratif
+    nul ; Cour des comptes (2024) : coûts directs de la lutte contre l'immigration irrégulière 1,8 Md€/an [E],
+    11 400 éloignements forcés en 2022, ≈ 4 400 € de transport chacun [F], taux d'exécution des OQTF 7-12 % [F] :
+    contrainte de faisabilité non représentée. (d) Irréguliers : consommation financée par des revenus non déclarés
+    absente du RDB de M8, donc la baisse de demande n'est pas comptée, alors que le travail dissimulé est en partie
+    dans le PIB (économie non observée). Ni retour ni substitution par de nouvelles entrées irrégulières.
+    Biais d'ensemble favorable aux départs « irréguliers » (coûts et pertes de demande omis), défavorable aux départs
+    « ensemble » (emplois perdus surestimés, économies sous-estimées).
+  test_falsification: >
+    rt06_departs_stock.py — à nombre de personnes en moins égal, les dépenses et emplois par personne doivent être
+    cohérents avec un profil par âge explicite ; le cumul des départs doit rester inférieur au stock estimé.
+  cible_externe: Cour des comptes, « La politique de lutte contre l'immigration irrégulière » (janvier 2024)
+  historique: ["2026-11-29 ouverture (Contradicteur)", "2026-11-29 corrigé dans m29 v0.2 : borne du stock irrégulier, coût des éloignements, profil « ensemble » corrigé"]
+
+- id: IMM-RT-07
+  titre: Horizon 2047 et cycle de vie — un flux permanent jugé sur sa phase d'activité ; descendants sans emploi
+  type: interpretation
+  gravite: majeure
+  priorite: 1
+  statut: en_etude
+  description: >
+    Entrants d'âge médian 26 ans : pour +100 000 entrées/an dès 2028, pensions m29 = 57 M€ en 2047 contre 12,4 Md€ en
+    2090 (26 % des dépenses directes) ; dépense directe par personne 6 560 € en 2047, 8 210 € en 2090. Les
+    descendants ne sont jamais actifs (emplois nuls dans _indicateurs) alors que leur éducation est comptée dès
+    2031 : une réduction des entrées familiales économise l'éducation dans l'horizon et perd des cotisants hors
+    horizon. Pension proratisée par la durée de SÉJOUR (enfance comprise) × efficacité, sans le taux d'emploi : une
+    arrivante de 8 ans sans carrière reçoit 16 800 €/an. Les soldes à 5-20 ans d'un changement de flux ne sont pas
+    des soldes de long terme : biais favorable aux hausses d'entrées, défavorable aux réductions, croissant après 2047.
+  test_falsification: >
+    rt07_horizon_cycle_de_vie.py — prolonger les cohortes à 2090 ; publier en plus un indicateur de régime permanent ou
+    de valeur actualisée (contribution nette sur cycle de vie, comme Chojnicki-Ragot 2016) ; ajouter l'emploi des
+    descendants (taux d'emploi 58,1 % en 2024 [F, insee_emploi_2024]).
+  cible_externe: Chojnicki et Ragot (2016) ; CEPII WP 2018-04
+  historique: ["2026-11-29 ouverture (Contradicteur)", "2026-11-29 corrigé dans m29 v0.2 : descendants en emploi à 18-64 ans (partiel : horizon > 2047 non traité)"]
+
+- id: IMM-RT-08
+  titre: Profil de santé non normalisé (dépense par personne surestimée de 18 %)
+  type: erreur
+  gravite: moderee
+  priorite: 2
+  statut: teste
+  description: >
+    SANTE_MOYENNE (3 600 €, ONDAM par habitant) est multipliée par un profil par âge dont la moyenne pondérée par la
+    population Insee 2024 vaut 1,18 et non 1 : à structure par âge donnée, la santé est surestimée de 18 %. En outre
+    l'ONDAM (≈ 255 Md€) comprend des indemnités journalières (prestations en espèces, pas de la consommation publique)
+    et du médico-social. Effet : ≈ −0,8 Md€ de dépenses en 2047 pour +100 000 entrées/an (4,2 Md€ de santé).
+  test_falsification: >
+    rt08_parametres.py (b) — Σ pop(a)·profil(a)/Σ pop(a) = 1 avec la population Insee de l'année de base ; observé 1,183.
+  historique: ["2026-11-29 ouverture (Contradicteur, erreur démontrée)", "2026-11-29 corrigé dans m29 v0.2 : profil de santé normalisé"]
+
+- id: IMM-RT-09
+  titre: Combinaison de leviers — doubles comptes entre conditions (prestations, AME) et flux ou stock
+  type: erreur
+  gravite: moderee
+  priorite: 2
+  statut: teste
+  description: >
+    (a) Restriction des prestations hors UE + réduction des entrées hors UE : les cohortes évitées gardent leurs
+    prestations « à droit inchangé », leur économie s'ajoute donc à celle de la restriction alors que, sous la
+    restriction, elles n'auraient rien perçu (hors part protégée). Paquet famille −50 % + humanitaire −50 % +
+    restriction : double compte de 0,27 Md€ (2031), 0,83 Md€ (2036), 2,1 Md€ (2046), soit 29 % de l'économie totale de
+    prestations en 2046. À l'inverse, l'économie de la restriction porte sur la masse 2024 figée, sans les entrants de
+    la référence (+150 000/an). (b) Suppression de l'AME + départs « irréguliers » : chaque départ économise encore
+    0,6 × AME par personne alors que l'AME est supprimée.
+  test_falsification: >
+    rt09_interactions_leviers.py — l'effet d'une combinaison doit égaler l'effet de chaque levier évalué sur la base
+    modifiée par les autres (non-additivité explicite) ; aujourd'hui les effets sont additionnés.
+  historique: ["2026-11-29 ouverture (Contradicteur, erreur démontrée)", "2026-11-29 corrigé dans m29 v0.2 : restriction appliquée aux cohortes d'écart ; AME non cumulée"]
+
+- id: IMM-RT-10
+  titre: Levier « intégration » — effet limité aux 5 dernières cohortes, base brute, actifs sans composition
+  type: erreur
+  gravite: moderee
+  priorite: 2
+  statut: teste
+  description: >
+    La docstring annonce +x points d'emploi « à durée longue » ; gains_integration applique le gain aux entrées
+    BRUTES 2024 des 5 dernières années (fenêtre glissante), donc l'effet de chaque cohorte disparaît après 5 ans et le
+    total plafonne à 26 400 actifs contre ≈ 104 000 pour un effet durable sur les cohortes présentes en 2047.
+    Le gain est ajouté à la population active avec le chômage structurel de référence et sans effet de composition
+    (efficacité implicite 1 au lieu de 0,7-0,8), et il ne dépend pas des entrées du scénario. Le coût
+    (423 M€/an pour 3 000 € par entrant) est permanent alors que le bénéfice est temporaire : le levier est
+    mal mesuré dans un sens inconnu (bénéfice sous-estimé si l'effet est durable, surestimé par emploi ajouté).
+  test_falsification: >
+    rt10_integration.py — écart de population active codé contre effet cumulatif sur les cohortes nettes des départs.
+    Lochmann, Rapoport, Speciale (2019) mesurent un effet sur la participation : vérifier sa persistance.
+  historique: ["2026-11-29 ouverture (Contradicteur, écart documentation/code démontré)", "2026-11-29 corrigé dans m29 v0.2 : effet d'intégration sur toutes les cohortes depuis le début"]
+
+- id: IMM-RT-11
+  titre: « Priorité nationale » — part juridiquement protégée de 35 % non défendable ; restriction statique
+  type: hypothese
+  gravite: majeure
+  priorite: 1
+  statut: teste
+  description: >
+    À droit constant, la protection est quasi totale : Conseil constitutionnel n° 2024-6 RIP du 11/04/2024 (une
+    condition de 5 ans de résidence ou 30 mois d'activité porte une « atteinte disproportionnée » aux alinéas 10-11
+    du Préambule de 1946 ; une exclusion totale l'est a fortiori) [F] ; droit de l'Union : directive 2011/98 (permis
+    unique, égalité de traitement en sécurité sociale, prestations familiales comprises), directive 2003/109
+    (résidents de longue durée), directive 2011/95 (réfugiés et protection subsidiaire) ; accords d'association
+    UE-Maroc/Tunisie/Algérie et décision 3/80 UE-Turquie (CJCE Kziber 1991, Sürül 1999) ; CEDH art. 14 + P1-1
+    (Gaygusuz 1996, Koua Poirrez c. France 2003). Les ressortissants du Maghreb et de Turquie et les personnes
+    protégées représentent à eux seuls une large part des étrangers hors UE. La part protégée centrale de 35 % n'est
+    donc défendable que sous l'hypothèse explicite d'une révision constitutionnelle ET d'une sortie ou dérogation au
+    droit de l'UE et à la CEDH. Économie statique : 5,2 Md€ (35 %) ; 3,2 Md€ (60 %) ; 1,6 Md€ (80 %) ; ≈ 0 à droit
+    constant. Réactions omises : baisse des entrées (Agersnap, Jensen, Kleven 2020 : la baisse d'environ 50 % des
+    prestations des immigrés hors UE au Danemark a réduit le flux net d'environ 5 000 par an ; élasticité 1,3 [E]),
+    hausse de l'emploi et effets défavorables sur la pauvreté des enfants (littérature danoise, à documenter par la
+    Veille), non-recours et contentieux. La fiche IMM qualifie la littérature sur l'« aimant social » de fragile et
+    contradictoire : l'étude danoise, identifiée de façon crédible, contredit ce jugement.
+  test_falsification: >
+    rt02_prestations.py (d) — économie selon la part protégée. Test juridique : le scénario doit déclarer ses
+    conditions (révision constitutionnelle, droit de l'UE, CEDH) ; à droit constant, l'économie centrale doit être
+    proche de 0 et l'option « 35 % » présentée comme variante conditionnelle.
+  depend_de: [Veille (part des montants CAF par nationalité, effets de comportement)]
+  historique: ["2026-11-29 ouverture (Contradicteur)", "2026-11-29 corrigé dans m29 v0.2 : part protégée centrale 0,60 (variantes 0,35 et 1,0)"]
+
+- id: IMM-RT-12
+  titre: Minima sociaux des cohortes — condition de 5 ans appliquée deux fois ; surreprésentation ignorée
+  type: erreur
+  gravite: mineure
+  priorite: 3
+  statut: teste
+  description: >
+    MINIMA_PAR_ADULTE = 520 € × 0,73, justifié par la condition de cinq ans de séjour (CASF L262-4), puis indicatrice
+    d ≥ 5 dans _indicateurs : la condition est appliquée deux fois. La moyenne nationale par adulte (520 €) ignore la
+    surreprésentation des ménages immigrés récents parmi les bénéficiaires du RSA et de la prime d'activité, alors que
+    le logement est majoré × 2,2. Les ressortissants de l'UE reçoivent les minima dès l'arrivée, alors que les
+    inactifs sans droit au séjour en sont exclus (CJUE Dano 2014). Sous-estimation probable des minima des cohortes
+    d'un facteur 1,4 à 3 (0,37 Md€ en 2047 pour +100 000/an → 0,5 à 1,1 Md€).
+  test_falsification: >
+    rt02_prestations.py (c) ; cible : part des bénéficiaires du RSA et de la prime d'activité de nationalité hors UE
+    (Cnaf, DREES) à rapporter à leur part dans la population adulte.
+  historique: ["2026-11-29 ouverture (Contradicteur)", "2026-11-29 corrigé dans m29 v0.2 : condition de 5 ans appliquée une seule fois"]
+
+- id: IMM-RT-13
+  titre: Allocations chômage (M8) attribuées aux chômeurs ajoutés par m29 au montant moyen, sans droits acquis
+  type: simplification
+  gravite: moderee
+  priorite: 2
+  statut: teste
+  description: >
+    Il n'y a pas de double compte (m29 ne calcule pas l'ARE) : M8._are verse à chaque chômeur supplémentaire
+    (population active − emploi) la dépense moyenne par chômeur de 2022 (1,5 % du PIB / ≈ 2,3 M ≈ 17 000 €). Les
+    primo-arrivants sans affiliation préalable n'ont pas de droits ; pour +100 000 entrées/an, l'ARE implicite atteint
+    0,73 Md€ en 2035 et 1,9 Md€ en 2047, soit 2 à 8 fois les minima comptés par m29. Biais : coût des entrées surestimé
+    dans la première décennie (≈ 30-50 % de cette ARE), économie des réductions surestimée symétriquement.
+  test_falsification: >
+    rt08_parametres.py (c) ; comparer au taux d'indemnisation des chômeurs immigrés récents (Unédic/France Travail,
+    appariement FH-DADS) ; remède : retrancher de l'ARE M8 la part non indemnisée des chômeurs m29 selon la durée.
+  historique: ["2026-11-29 ouverture (Contradicteur)", "2026-11-29 corrigé dans m29 v0.2 : ARE retirée pour les chômeurs de moins de 2 ans de séjour"]
+
+- id: IMM-RT-14
+  titre: Asile et levier « humanitaire » — coût lié aux protégés et non aux demandeurs ; mécanisme de la politique ignoré
+  type: hypothese
+  gravite: majeure
+  priorite: 1
+  statut: teste
+  description: >
+    Le coût d'accueil (ADA, hébergement ≈ 14 000 €/an × 1,3 an) n'est porté que par les entrées « humanitaire »
+    (37 600/an, personnes protégées), alors qu'il concerne tous les demandeurs, dont une majorité déboutée (≈ 2,5 fois
+    plus de demandeurs que de protégés pour un taux de protection de 40 % [H]) : coût d'accueil sous-estimé d'un facteur
+    ≈ 2,5 (0,68 Md€ contre ≈ 1,7 Md€ pour le flux de référence). Surtout, « humanitaire −50 % » réduit la population
+    de 50 % des protégés, comme si la réduction passait par moins de demandes. Si elle passe par plus de rejets, la
+    population ne baisse presque pas (exécution des OQTF 7-12 % [F]) : les personnes deviennent irrégulières (AME,
+    hébergement d'urgence, travail non déclaré, pas d'accès légal à l'emploi). Les signes des effets sur l'emploi et
+    les finances publiques peuvent alors s'inverser.
+  test_falsification: >
+    rt08_parametres.py (d). Scénario de contrôle : humanitaire −50 % par rejets (population inchangée à 90 %, bascule
+    vers le profil « irrégulier ») contre −50 % par baisse des demandes ; les écarts d'emploi et de solde doivent être
+    publiés tous les deux.
+  historique: ["2026-11-29 ouverture (Contradicteur)", "2026-11-29 corrigé dans m29 v0.2 : coût d'asile par demandeur (×2,5)"]
+
+- id: IMM-RT-15
+  titre: Vitesse d'intégration (τ = 7,3 ans calé en coupe) plus lente que le panel ELIPA 2
+  type: hypothese
+  gravite: moderee
+  priorite: 2
+  statut: ouverte
+  description: >
+    τ et les niveaux sont calés sur une coupe du recensement 2022 par durée de séjour, où effets de cohorte et sorties
+    sélectives sont confondus avec la durée (limite reconnue). Le seul panel, ELIPA 2 (titres 2018, hors étudiants),
+    donne 54 % d'emploi la première année et 68 % trois ans plus tard (+14 pts) [F] ; m29, avec le mélange de motifs
+    d'ELIPA, donne 40 % à 1 an et 50 % à 4 ans (+10 pts). Une partie de l'écart vient de l'origine des durées (titre
+    contre arrivée), mais m29 reste en dessous du panel de 14 à 18 points. Biais probable : coût net des entrées hors
+    UE surestimé dans les 10 premières années.
+  test_falsification: >
+    rt08_parametres.py (a) ; caler aussi sur ELIPA 2 en convertissant la durée depuis le titre en durée depuis
+    l'arrivée (ELIPA renseigne l'année d'arrivée) ; publier la sensibilité τ ∈ [4 ; 10].
+  historique: ["2026-11-29 ouverture (Contradicteur)"]
+
+- id: IMM-RT-16
+  titre: Impôts et cotisations des nouveaux emplois aux taux apparents moyens (allègements et progressivité ignorés)
+  type: simplification
+  gravite: moderee
+  priorite: 2
+  statut: ouverte
+  description: >
+    Il n'y a pas de double compte : les impôts et cotisations sont calculés par M8. Mais d61 et d5 sont proportionnels
+    à la masse salariale et à l'assiette (taux apparents constants). Les emplois des primo-arrivants (efficacité 0,7 à
+    0,9, concentrés près du SMIC) ouvrent droit aux allègements généraux (cotisations patronales quasi nulles au SMIC)
+    et paient un IR faible ; M8 leur applique les taux moyens. Pour +100 000 entrées/an, la masse salariale des
+    nouveaux emplois atteint environ 30 Md€ en 2047 ; un écart de 3 à 7 points de taux effectif surestime les recettes
+    de 1 à 2 Md€ (8 à 17 % des dépenses directes m29). Biais symétrique : les réductions perdent trop de recettes.
+  test_falsification: >
+    Microsimulation (M4/M10, OpenFisca) d'un salarié au salaire relatif ē × salaire moyen : taux effectif de
+    prélèvements comparé au taux apparent M8 ; transmettre l'écart par Exogenes.taux_cotisations ou mesure_menages.
+  historique: ["2026-11-29 ouverture (Contradicteur)"]
+
+- id: IMM-RT-17
+  titre: Mécanismes absents susceptibles de changer l'ordre de grandeur (réseaux, logement, mineurs non accompagnés, natifs)
+  type: omission
+  gravite: moderee
+  priorite: 2
+  statut: ouverte
+  description: >
+    (1) Effets de réseau et regroupement en chaîne : une baisse des entrées de travail ou humanitaires réduit les
+    entrées familiales futures ; m29 traite les flux comme indépendants (amplification omise, dans les deux sens).
+    (2) Logement : pas de lien entre population et investissement en logement ni loyers (M8 relie le logement au
+    revenu et aux taux) ; tension sur le logement social, suroccupation. Effet de demande positif à court terme,
+    hausse des loyers à moyen terme : signe ambigu. (3) Mineurs non accompagnés : prise en charge par l'ASE des
+    départements, ordre de grandeur de l'ordre du milliard d'euros par an [H, à sourcer] ; absente des profils.
+    (4) Natifs peu qualifiés : salaires (élasticité corrigée −0,7 à −1,0, Borjas-Edo [E]) ou emploi (salaires rigides,
+    Edo 2015 [E]) : effet agrégé faible, mais distributif. (5) Transferts de fonds : TRANSFERTS_A_L_ETRANGER = 5 %
+    défini mais non utilisé, donc consommation intérieure surestimée (≈ 0,8 Md€ de demande en 2047 pour +100 000/an).
+    (6) Agglomération, innovation, entrepreneuriat, fiscalité locale : signe incertain, probablement de second ordre
+    pour une immigration majoritairement peu qualifiée.
+  test_falsification: >
+    Pour (1) : élasticité des entrées familiales à t+k aux entrées de travail et humanitaires à t (séries DGEF des
+    premiers titres 2000-2025) ; pour (3) : comptes des départements (ADF, DREES ASE) ; pour (5) : balance des paiements
+    (Banque de France, envois de fonds des travailleurs).
+  depend_de: [Veille]
+  historique: ["2026-11-29 ouverture (Contradicteur)"]
+
+- id: IMM-RT-18
+  titre: Levier « entrées familiales » — sous-motifs juridiquement atteignables non distingués
+  type: hypothese
+  gravite: moderee
+  priorite: 2
+  statut: ouverte
+  description: >
+    Le motif « famille » agrège conjoints et parents de Français (protégés par l'art. 8 CEDH et le droit au mariage),
+    regroupement familial au sens strict (une minorité des titres familiaux) et liens personnels et familiaux. Un
+    levier « famille −50 % » (paquet RN de scenarios.py, « fin du regroupement familial ») suppose une réduction que
+    le droit applicable ne permet d'atteindre que sur une fraction du motif. De même, les enfants entrés hors
+    regroupement reçoivent les prestations familiales dans m29, alors que le certificat OFII est requis (CSS L512-2).
+  test_falsification: >
+    Ventilation DGEF des premiers titres familiaux par sous-motif (2024-2025) ; le levier doit être borné par la part
+    atteignable à droit constant, la borne levée seulement sous hypothèse juridique explicite.
+  depend_de: [Veille]
+  historique: ["2026-11-29 ouverture (Contradicteur)"]

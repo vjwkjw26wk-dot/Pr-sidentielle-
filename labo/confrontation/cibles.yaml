@@ -1,0 +1,634 @@
+# Cibles externes chiffrées pour la confrontation du modèle (agent Confrontation, 29/11/2026).
+# Travail documentaire uniquement : aucune simulation du modèle n'a été exécutée pour constituer ce fichier.
+# Règles : labo/REGLES.md (étiquettes F/E/H/O, fiabilité A-D). Les valeurs sont recopiées des tableaux ou fichiers de
+# données des producteurs ; les textes sont paraphrasés. Une cible issue d'un autre modèle est une référence de
+# cohérence, pas « la vérité » : ses hypothèses sont rappelées dans `choc` et `comparabilite`.
+#
+# ---------------------------------------------------------------------------------------------------------------
+# LES 5 CIBLES LES PLUS UTILES POUR VALIDER LE MODULE DE MIGRATIONS (m29) ET LE MODULE DE RETRAITES (m9)
+#   1. cor2026_smi_depenses_solde : écart des dépenses et du solde du système de retraite (pt de PIB) pour un solde
+#      migratoire de +230 000 ou +70 000 au lieu de +150 000 (COR, juin 2026, fichier de données de la fig. 2.20),
+#      2030-2070. Même référence démographique que le modèle (Insee 2026) : cible n° 1 de l'interaction m29 × m9.
+#   2. insee2022_popact_variantes_smi : ±650 000 actifs en 2040 et +2,1 / −2,0 M en 2070 pour ±50 000 entrées
+#      nettes par an. Teste la chaîne démographie → population active (prérequis de la lacune « population active
+#      endogène »).
+#   3. epc_ar2024_france_migration : sensibilité des dépenses publiques de retraite (pt de PIB) à un solde
+#      migratoire de ±33 % (EPC / DG Trésor, rapport 2024 sur le vieillissement). Second modèle, indépendant du COR :
+#      sert à vérifier que l'ordre de grandeur ne dépend pas d'un seul outil.
+#   4. mesange2017_population_active : choc permanent de +1 % de la population active (PIB, chômage, salaires, solde
+#      primaire à 1-10 ans et à long terme). Cible de la dynamique macro d'un choc d'offre de travail (absorption du
+#      chômage, désinflation salariale), indispensable pour un choc migratoire.
+#   5. ocde2021_contribution_budgetaire_france (+ cepii2018_contribution_comptable en complément) : contribution
+#      budgétaire nette des immigrés, comptable et en stock, selon le traitement des biens publics (+1,02 / +0,25 /
+#      −0,85 % du PIB). Cible de l'agrégat budgétaire de m29, à condition de reproduire la même convention.
+#   Repère de normalisation (déduit des cibles 1 et 3, à vérifier dans le modèle) : en 2070, environ −0,14 pt de PIB
+#   de dépenses de retraite pour 10 000 entrées nettes de plus par an (COR 2025 et 2026), contre ≈ −0,2 pt pour
+#   l'EPC.
+# ---------------------------------------------------------------------------------------------------------------
+
+conventions:
+  multiplicateur: "écart au compte de référence de la variable (en % pour le PIB, en points pour le chômage et les
+    soldes en % du PIB), rapporté à l'ampleur ex ante du choc en points de PIB, sauf mention contraire"
+  horizons_mesange: "1 an = moyenne de la première année suivant un choc au 1er trimestre 2015 ; LT = long terme"
+  chocs_standard_modele: "labo/banc/banc.py, CHOCS : 16 Md€ ≈ 0,5 pt de PIB, permanents dès 2028, régime R2 figé,
+    taux exogènes ; pour comparer à Mésange, diviser l'effet du modèle par l'ampleur ex ante en pt de PIB"
+
+# ===============================================================================================================
+# PRIORITÉ 1 — VARIANTES DU MODÈLE MÉSANGE (Insee / DG Trésor, base 2014, document de travail G2017/04)
+# ===============================================================================================================
+cibles:
+
+  - id: mesange2017_investissement_public
+    grandeur: "PIB en volume (écart en %), emploi salarié marchand (milliers), taux de chômage (pt), prix de la
+      consommation des ménages (%), solde primaire des APU (pt de PIB)"
+    valeur:
+      pib_pct: {1: 1.31, 2: 1.38, 3: 1.22, 5: 0.93, 10: 0.57, LT: 0.22}
+      emploi_salarie_marchand_milliers: {1: 92, 2: 198, 3: 201, 5: 91, 10: 45, LT: 14}
+      chomage_pt: {1: -0.38, 2: -0.83, 3: -0.84, 5: -0.38, 10: -0.19, LT: -0.06}
+      prix_conso_pct: {1: 0.31, 2: 0.92, 3: 1.37, 5: 1.86, 10: 2.25, LT: 3.08}
+      solde_primaire_pt_pib: {1: -0.49, 2: -0.26, 3: -0.40, 5: -0.70, 10: -0.82, LT: -1.00}
+    intervalle: "non publié (variante déterministe) ; le document compare à Mésange 2010 et présente des analyses de
+      sensibilité (§4.1.1 et §4.4), non reprises ici"
+    unite: "% d'écart au compte central pour un choc de 1 pt de PIB"
+    choc: "hausse permanente de l'investissement public de 1 pt de PIB en volume (+28 % de l'investissement
+      public ; 61 % BTP/services abrités, 27 % services exposés, 11 % manufacturé), non financée ; pur choc de
+      demande (pas d'effet du capital public sur la productivité) ; taux d'intérêt réels constants, change nominal
+      constant, pas de règle budgétaire ; choc au 2015T1"
+    horizons: [1, 2, 3, 5, 10, LT]
+    source:
+      titre: "Le modèle macroéconométrique Mésange : réestimation et nouveautés (document de travail G2017/04), §4.1.1"
+      producteur: "Insee (DESE) et DG Trésor (Bardaji, Campagne, Khder, Lafféter, Simon, Dufernez, Elezaar, Leblanc, Masson, Partouche)"
+      annee: 2017
+      url: "https://www.insee.fr/fr/statistiques/2848300"
+    fiabilite: B
+    etiquette: E
+    comparabilite: "taux réels constants (le modèle : taux exogènes, à vérifier s'ils sont nominaux ou réels — une
+      hausse des prix à taux nominal fixe baisse le taux réel et amplifie l'effet) ; compte central sans croissance de
+      la population active ; Mésange n'a pas d'effet d'offre du capital public alors que le modèle peut en avoir ;
+      solde primaire et non solde total (pas de charge d'intérêts)"
+    analogue_modele: "choc `investissement_public` du banc (16 Md€) : écart de PIB (%) / (16 / PIB nominal de 2028 en
+      Md€ × 100) aux horizons 1, 2, 3, 5, 10 ans après 2028"
+
+  - id: mesange2017_depense_publique_generique
+    grandeur: "PIB en volume, emploi salarié marchand, chômage, prix à la consommation, solde primaire"
+    valeur:
+      pib_pct: {1: 0.78, 2: 1.06, 3: 1.03, 5: 0.86, 10: 0.53, LT: 0.16}
+      emploi_salarie_marchand_milliers: {1: 33, 2: 94, 3: 107, 5: 44, 10: -8, LT: -42}
+      chomage_pt: {1: -0.36, 2: -0.61, 3: -0.67, 5: -0.41, 10: -0.19, LT: -0.05}
+      prix_conso_pct: {1: 0.20, 2: 0.58, 3: 0.94, 5: 1.42, 10: 1.88, LT: 2.69}
+      solde_primaire_pt_pib: {1: -0.53, 2: -0.32, 3: -0.35, 5: -0.54, 10: -0.68, LT: -0.85}
+    intervalle: "non publié ; le document rappelle la règle usuelle de Mésange 2010 (¾ / 1 / 1 pt de PIB les trois
+      premières années), soit un écart à la version 2017 inférieur à 0,1 pt"
+    unite: "% d'écart au compte central pour 1 pt de PIB"
+    choc: "hausse permanente de 1 pt de PIB de dépense publique en volume, non financée, composite : 8 %
+      investissement public, 25 % rémunérations publiques (moitié emploi, moitié salaire par tête), 9 % prestations
+      en nature, 12 % consommations intermédiaires, 46 % prestations en espèces ; taux réels et change constants"
+    horizons: [1, 2, 3, 5, 10, LT]
+    source:
+      titre: "Le modèle macroéconométrique Mésange : réestimation et nouveautés (G2017/04), §4.1.2"
+      producteur: "Insee / DG Trésor"
+      annee: 2017
+      url: "https://www.insee.fr/fr/statistiques/2848300"
+    fiabilite: B
+    etiquette: E
+    comparabilite: "composition du choc différente de `conso_publique` du modèle (près de la moitié en prestations
+      en espèces) : comparer plutôt à une combinaison 0,54 × conso/investissement + 0,46 × transferts ; même réserve
+      sur le régime de taux"
+    analogue_modele: "combinaison linéaire des chocs `conso_publique` (54 %) et `transferts_menages` (46 %) du banc,
+      normalisée à 1 pt de PIB ex ante"
+
+  - id: mesange2017_cotisations_employeurs
+    grandeur: "PIB en volume, emploi salarié marchand, chômage, prix à la consommation, solde primaire"
+    valeur:
+      pib_pct: {1: 0.20, 2: 0.55, 3: 0.76, 5: 0.97, 10: 1.29, LT: 1.73}
+      emploi_salarie_marchand_milliers: {1: 83, 2: 210, 3: 290, 5: 316, 10: 318, LT: 362}
+      chomage_pt: {1: -0.35, 2: -0.87, 3: -1.21, 5: -1.32, 10: -1.33, LT: -1.51}
+      prix_conso_pct: {1: -0.36, 2: -0.70, 3: -0.87, 5: -1.09, 10: -1.32, LT: -2.27}
+      solde_primaire_pt_pib: {1: -0.72, 2: -0.42, 3: -0.27, 5: -0.24, 10: -0.17, LT: 0.03}
+    intervalle: "non publié. Sensibilité documentée : avec la semi-élasticité salaire-chômage de Mésange 2010, 287 000
+      emplois à long terme au lieu de 362 000 ; effet de long terme nul sur l'emploi si les salaires suivaient une
+      courbe de Phillips. À 3 ans : 290 000 emplois (Mésange 2017) contre 265 000 (Mésange 2010)"
+    unite: "% d'écart au compte central pour 1 pt de PIB ex ante (22 Md€ en 2015)"
+    choc: "baisse permanente et uniforme de 3,7 points du taux de cotisations employeurs des branches marchandes
+      (qualifiés et non qualifiés), 1 pt de PIB ex ante, non financée ; taux réels et change constants"
+    horizons: [1, 2, 3, 5, 10, LT]
+    source:
+      titre: "Le modèle macroéconométrique Mésange : réestimation et nouveautés (G2017/04), §4.1.3"
+      producteur: "Insee / DG Trésor"
+      annee: 2017
+      url: "https://www.insee.fr/fr/statistiques/2848300"
+    fiabilite: B
+    etiquette: E
+    comparabilite: "l'effet de long terme dépend de la forme WS de l'équation de salaire (rigidités réelles) : un
+      modèle à courbe de Phillips donnera un effet de long terme plus faible ; baisse uniforme (non ciblée sur les bas
+      salaires) ; champ marchand"
+    analogue_modele: "choc `cotisations_employeurs` du banc (−16 Md€), effet normalisé à 1 pt de PIB ex ante"
+
+  - id: mesange2017_tva
+    grandeur: "PIB en volume, emploi salarié marchand, chômage, prix à la consommation, solde primaire"
+    valeur:
+      note_signe: "valeurs publiées pour une HAUSSE ; pour une baisse, inverser les signes (le document justifie la
+        linéarité pour des chocs de quelques points de PIB)"
+      pib_pct: {1: -0.32, 2: -0.66, 3: -0.72, 5: -0.81, 10: -0.78, LT: -0.70}
+      emploi_salarie_marchand_milliers: {1: -32, 2: -118, 3: -153, 5: -113, 10: -69, LT: -64}
+      chomage_pt: {1: 0.13, 2: 0.49, 3: 0.64, 5: 0.47, 10: 0.29, LT: 0.27}
+      prix_conso_pct: {1: 1.48, 2: 1.58, 3: 1.52, 5: 1.30, 10: 0.89, LT: 0.76}
+      solde_primaire_pt_pib: {1: 0.80, 2: 0.36, 3: 0.28, 5: 0.37, 10: 0.44, LT: 0.47}
+    intervalle: "non publié"
+    unite: "% d'écart au compte central pour 1 pt de PIB de recettes nettes de TVA"
+    choc: "hausse des recettes de TVA de 1 pt de PIB net (1,18 pt brut car les APU paient environ 15 % de la TVA) :
+      taux apparents multipliés par 1,17 sur tous les emplois taxables ; taux réels et change constants"
+    horizons: [1, 2, 3, 5, 10, LT]
+    source:
+      titre: "Le modèle macroéconométrique Mésange : réestimation et nouveautés (G2017/04), §4.1.5"
+      producteur: "Insee / DG Trésor"
+      annee: 2017
+      url: "https://www.insee.fr/fr/statistiques/2848300"
+    fiabilite: B
+    etiquette: E
+    comparabilite: "la baisse de TVA n'est pas publiée : symétrie supposée ; choc sur tous les emplois taxables (y
+      compris investissement et CI via la TVA rémanente), alors que le levier `tva` du modèle passe par la
+      microsimulation des ménages ; transmission aux prix supposée complète et rapide dans Mésange"
+    analogue_modele: "programme ne contenant qu'une mesure `tva` (m25) d'environ 0,5 pt de PIB, effet de signe
+      inversé et normalisé à 1 pt de PIB"
+
+  - id: mesange2017_csg_ir_proxy_transferts
+    grandeur: "PIB en volume, emploi salarié marchand, chômage, solde primaire, après une baisse d'impôt sur les
+      ménages (proxy d'une hausse de transferts aux ménages)"
+    valeur:
+      baisse_csg:
+        pib_pct: {1: 0.41, 2: 0.84, 3: 0.90, 5: 0.81, 10: 0.80, LT: 0.88}
+        emploi_salarie_marchand_milliers: {1: 23, 2: 105, 3: 166, 5: 167, 10: 151, LT: 161}
+        chomage_pt: {1: -0.10, 2: -0.44, 3: -0.69, 5: -0.70, 10: -0.63, LT: -0.67}
+        solde_primaire_pt_pib: {1: -0.81, 2: -0.50, 3: -0.43, 5: -0.52, 10: -0.54, LT: -0.51}
+      baisse_ir:
+        pib_pct: {1: 0.41, 2: 0.83, 3: 0.88, 5: 0.81, 10: 0.87, LT: 1.05}
+        emploi_salarie_marchand_milliers: {1: 24, 2: 109, 3: 174, 5: 184, 10: 181, LT: 200}
+        chomage_pt: {1: -0.10, 2: -0.45, 3: -0.72, 5: -0.77, 10: -0.75, LT: -0.83}
+        solde_primaire_pt_pib: {1: -0.81, 2: -0.50, 3: -0.42, 5: -0.51, 10: -0.50, LT: -0.43}
+    intervalle: "non publié"
+    unite: "% d'écart au compte central pour 1 pt de PIB ex ante"
+    choc: "baisse permanente de la CSG, ou de l'impôt sur le revenu, de 1 pt de PIB ex ante, non financée ; taux réels
+      et change constants"
+    horizons: [1, 2, 3, 5, 10, LT]
+    source:
+      titre: "Le modèle macroéconométrique Mésange : réestimation et nouveautés (G2017/04), §4.1.6 et §4.1.7"
+      producteur: "Insee / DG Trésor"
+      annee: 2017
+      url: "https://www.insee.fr/fr/statistiques/2848300"
+    fiabilite: B
+    etiquette: E
+    comparabilite: "Mésange 2017 ne publie pas de variante « prestations en espèces » seule : la baisse de CSG ou d'IR
+      agit sur le revenu disponible comme un transfert non ciblé, mais sans différence de propension à consommer
+      selon le revenu ; la cible ne vaut donc que pour des transferts non ciblés"
+    analogue_modele: "choc `transferts_menages` du banc normalisé à 1 pt de PIB ex ante, comparé à la moyenne des deux
+      variantes ; écart attendu si le modèle donne une propension plus forte aux ménages modestes"
+
+  - id: mesange2017_population_active
+    grandeur: "PIB en volume, emploi salarié marchand, chômage, salaire nominal, prix à la consommation, solde
+      primaire, après une hausse de la population active"
+    valeur:
+      pib_pct: {1: 0.04, 2: 0.07, 3: 0.10, 5: 0.23, 10: 0.61, LT: 0.88}
+      emploi_salarie_marchand_milliers: {1: 14, 2: 41, 3: 65, 5: 98, 10: 132, LT: 144}
+      emploi_total_LT_milliers: 262
+      chomage_pt: {1: 0.81, 2: 0.66, 3: 0.52, 5: 0.32, 10: 0.12, LT: 0.03}
+      salaire_nominal_pct: {1: -0.53, 2: -1.05, 3: -1.54, 5: -2.08, 10: -1.87, LT: -1.81}
+      prix_conso_pct: {1: -0.09, 2: -0.24, 3: -0.44, 5: -0.81, 10: -1.12, LT: -1.48}
+      solde_primaire_pt_pib: {1: -0.11, 2: -0.07, 3: -0.04, 5: 0.01, 10: 0.11, LT: 0.18}
+    intervalle: "non publié"
+    unite: "% d'écart au compte central pour +1 % de population active (≈ +290 000 actifs en 2014)"
+    choc: "hausse permanente de 1 % de la population active, sans hausse de la population totale ni de la demande
+      associée (choc d'offre pur) ; effet d'épargne de précaution neutralisé ; taux réels et change constants. Le
+      document précise qu'un choc migratoire réaliste devrait y ajouter une hausse de la consommation liée à la
+      population supplémentaire"
+    horizons: [1, 2, 3, 5, 10, LT]
+    source:
+      titre: "Le modèle macroéconométrique Mésange : réestimation et nouveautés (G2017/04), §4.3.2"
+      producteur: "Insee / DG Trésor"
+      annee: 2017
+      url: "https://www.insee.fr/fr/statistiques/2848300"
+    fiabilite: B
+    etiquette: E
+    comparabilite: "pas de population supplémentaire à loger, scolariser, soigner : un choc migratoire du modèle
+      (m29) inclut ces dépenses et la consommation des nouveaux résidents ; comparer d'abord au levier
+      `population_active` seul, puis interpréter l'écart avec un scénario m29. Actifs supposés aussi productifs que la
+      moyenne (pas de décote d'intégration)"
+    analogue_modele: "levier multiplicatif `population_active` = 1,01 dès 2028 (m25), écarts de PIB, chômage, salaire
+      et solde primaire à 1, 2, 3, 5, 10 ans"
+
+  - id: cor2026_mesures_consolidation_retraites
+    grandeur: "PIB (%), emploi (milliers), solde primaire des APU (pt de PIB) de mesures de redressement des
+      retraites, fourchette de trois modèles"
+    valeur:
+      moderation_pensions_6Md: {pib_pct: {2: [-0.2, -0.1], 10: [-0.2, -0.1], 20: -0.1}, emploi_milliers: {2: [-20, -10], 10: [-25, -10], 20: [-10, -5]}, solde_primaire: {2: 0.1, 10: 0.1, 20: 0.1}}
+      hausse_cotisations_employeurs_6Md: {pib_pct: {2: -0.1, 10: [-0.3, -0.1], 20: [-0.3, -0.1]}, emploi_milliers: {2: [-50, -25], 10: [-75, -20], 20: [-80, -15]}, solde_primaire: {2: 0.1, 10: [0.0, 0.1], 20: [0.0, 0.1]}}
+      hausse_cotisations_salaries_6Md: {pib_pct: {2: [-0.2, -0.1], 10: [-0.2, -0.1], 20: [-0.3, -0.1]}, emploi_milliers: {2: [-30, -15], 10: [-70, -20], 20: [-80, -15]}, solde_primaire: {2: 0.1, 10: 0.1, 20: [0.05, 0.1]}}
+      age_ouverture_plus_1_an: {pib_pct: {2: [0.1, 0.5], 10: [0.5, 0.7], 20: [0.1, 0.8]}, emploi_milliers: {2: [50, 140], 10: [160, 250], 20: [200, 240]}, solde_primaire: {2: [0.05, 0.4], 10: [0.3, 0.6], 20: [0.3, 0.65]}}
+    intervalle: "les valeurs sont elles-mêmes des fourchettes (min, max) entre Mésange + modèle comptable (DG Trésor),
+      CepreHANK (I-MIP) et EmeRaude (OFCE)"
+    unite: "écart au compte central ; 6 Md€ ≈ 0,2 pt de PIB"
+    choc: "mesures de 6 Md€ : sous-indexation uniforme de toutes les pensions, hausse des cotisations retraite
+      employeurs ou salariés ; relèvement d'un an de l'âge d'ouverture des droits ; horizons 2, 10 et 20 ans ; régime
+      de politique monétaire propre à chaque modèle (non précisé dans la synthèse)"
+    horizons: [2, 10, 20]
+    source:
+      titre: "Évolutions et perspectives des retraites en France — Rapport annuel du COR, juin 2026, synthèse (encadré
+        sur les effets macroéconomiques des mesures de consolidation, p. 20)"
+      producteur: "COR, d'après DG Trésor, I-MIP et OFCE"
+      annee: 2026
+      url: "https://www.cor-retraites.fr/sites/default/files/2026-07/RA_2026_def.pdf"
+    fiabilite: B
+    etiquette: E
+    comparabilite: "fourchette multi-modèles (intervalle déjà large) ; la mesure AOD dépend de la modélisation du
+      report d'activité des seniors (m9.ActiviteSeniors) ; la synthèse ne précise pas la date de départ ni le régime
+      monétaire"
+    analogue_modele: "programmes à une mesure (indexation_pensions −6 Md€ ; cotisations employeurs/salariés +6 Md€ ;
+      age_legal 65) simulés dans m23 avec le régime principal, écarts de PIB, emploi et solde primaire à 2, 10, 20 ans"
+
+  - id: mesange_variantes_prestations_et_mise_a_jour
+    statut: non_trouvee
+    grandeur: "variante Mésange « hausse des prestations sociales en espèces » seule ; variantes Mésange plus récentes
+      que 2017 (rebasage 2020)"
+    requetes_essayees:
+      - "\"Le modèle Mésange réestimé en base 2014\" variantes multiplicateur investissement public"
+      - "DG Trésor Mésange variantes mise à jour multiplicateurs document de travail 2023 2024 2025"
+      - "lecture du document G2017/04 (§4.1.1 à 4.3.3) : pas de variante prestations seules"
+      - "DT Trésor 2026-1 (comparaison ThreeME / Mésange) : variantes énergie et climat uniquement, sans tableau de
+        multiplicateurs budgétaires"
+    remarque: "proxy retenus : mesange2017_csg_ir_proxy_transferts et la part de 46 % de prestations dans
+      mesange2017_depense_publique_generique ; les chiffrages Mésange du COR 2026 portent sur des mesures retraites"
+
+# ===============================================================================================================
+# PRIORITÉ 2 — RETRAITES : SENSIBILITÉ AU SOLDE MIGRATOIRE (COR) ET TRAJECTOIRE DE RÉFÉRENCE
+# ===============================================================================================================
+
+  - id: cor2026_smi_depenses_solde
+    grandeur: "dépenses du système de retraite et solde du système, en % du PIB : écart à la référence COR 2026"
+    valeur:
+      reference_niveaux:
+        depenses_pct_pib: {2030: 14.07, 2035: 13.99, 2040: 14.04, 2045: 14.16, 2050: 14.37, 2060: 14.74, 2070: 15.30}
+        solde_pct_pib: {2030: -0.20, 2035: -0.38, 2040: -0.61, 2045: -0.89, 2050: -1.22, 2060: -1.77, 2070: -2.39}
+      variante_haute_230k_ecart_pt:
+        depenses: {2030: -0.08, 2035: -0.21, 2040: -0.36, 2045: -0.48, 2050: -0.71, 2060: -1.04, 2070: -1.14}
+        solde: {2030: 0.08, 2035: 0.16, 2040: 0.30, 2045: 0.44, 2050: 0.65, 2060: 0.95, 2070: 1.05}
+      variante_basse_70k_ecart_pt:
+        depenses: {2030: 0.09, 2035: 0.25, 2040: 0.38, 2045: 0.52, 2050: 0.70, 2060: 1.07, 2070: 1.10}
+        solde: {2030: -0.09, 2035: -0.19, 2040: -0.32, 2045: -0.47, 2050: -0.64, 2060: -0.96, 2070: -0.97}
+    intervalle: "non publié ; écarts quasi symétriques (±80 000/an). La décomposition de la révision 2025 → 2026
+      (tableau 2.5) attribue à +80 000/an de solde migratoire −0,1 / −0,3 / −1,0 pt de dépenses en 2030 / 2045 / 2070,
+      autour d'une autre fécondité (1,8) : on peut retenir ±0,15 pt en 2045 et ±0,15 pt en 2070 comme incertitude de
+      méthode"
+    unite: "points de PIB (écart variante − référence, calculé à partir des niveaux publiés)"
+    choc: "solde migratoire de +230 000 (haut) ou +70 000 (bas) par an au lieu de +150 000, sur toute la projection
+      (variantes Insee 2026) ; fécondité 1,45, espérance de vie centrale ; productivité horaire +0,7 %/an et chômage
+      7,0 % à partir de 2040 ; législation en vigueur (réforme 2023 avec suspension LFSS 2026) ; convention : les
+      contributions d'équilibre des régimes concernés s'ajustent ; à environnement économique (productivité, chômage)
+      inchangé"
+    horizons: [2030, 2035, 2040, 2045, 2050, 2060, 2070]
+    source:
+      titre: "Rapport annuel du COR, juin 2026, partie 2 chap. 5, §1.3 et figure 2.20 ; fichier Données_RA2026_P2.xlsx (onglet Fig 2.20)"
+      producteur: "Conseil d'orientation des retraites"
+      annee: 2026
+      url: "https://www.cor-retraites.fr/sites/default/files/2026-06/Donn%C3%A9es_RA2026_P2.xlsx"
+    fiabilite: B
+    etiquette: E
+    comparabilite: "champ : régimes obligatoires y compris FSV, hors RAFP, hors produits et charges financières ;
+      le COR fixe le taux de chômage (7 %) : un immigré de plus ne modifie pas le taux de chômage de long terme, alors
+      que m29 applique un taux de chômage et un taux d'emploi propres aux entrants — l'écart de PIB par entrant
+      sera donc plus faible dans le modèle s'il retient une intégration partielle ; pensions des immigrés plus faibles
+      (carrières courtes) prises en compte par le COR"
+    analogue_modele: "scénario m29 `solde_total` = 230 000 (resp. 70 000) par an dès 2026, chaîné à m9 : écart de
+      (pensions / PIB nominal) et du solde du système en pt de PIB en 2030, 2040, 2045, 2050, 2070"
+
+  - id: cor2025_smi_depenses_solde
+    grandeur: "dépenses et solde du système de retraite en % du PIB : écart à la référence COR 2025"
+    valeur:
+      reference_niveaux:
+        depenses_pct_pib: {2030: 13.96, 2040: 14.10, 2045: 14.16, 2050: 14.22, 2060: 14.14, 2070: 14.18}
+        solde_pct_pib: {2030: -0.19, 2040: -0.67, 2045: -0.89, 2050: -1.10, 2060: -1.27, 2070: -1.40}
+      variante_haute_120k_ecart_pt:
+        depenses: {2030: -0.05, 2040: -0.23, 2045: -0.30, 2050: -0.44, 2060: -0.65, 2070: -0.71}
+        solde: {2030: 0.04, 2040: 0.19, 2045: 0.27, 2050: 0.40, 2060: 0.59, 2070: 0.66}
+      variante_basse_20k_ecart_pt:
+        depenses: {2030: 0.06, 2040: 0.23, 2045: 0.33, 2050: 0.44, 2060: 0.67, 2070: 0.68}
+        solde: {2030: -0.03, 2040: -0.20, 2045: -0.30, 2050: -0.40, 2060: -0.60, 2070: -0.61}
+    intervalle: "non publié ; cohérent avec COR 2026 une fois rapporté à 10 000 entrées nettes (≈ 0,14 pt de dépenses
+      en 2070 dans les deux exercices)"
+    unite: "points de PIB"
+    choc: "solde migratoire +120 000 ou +20 000 par an au lieu de +70 000 (Insee 2021) ; fécondité 1,8 ; productivité
+      +0,7 %/an à partir de 2040 ; chômage 7 % à partir de 2032"
+    horizons: [2030, 2040, 2045, 2050, 2060, 2070]
+    source:
+      titre: "Rapport annuel du COR, juin 2025, figure 2.18 (Données_RA2025_P2_2.xlsx) ; résumé dans La lettre du COR n° 17 (février 2026)"
+      producteur: "Conseil d'orientation des retraites"
+      annee: 2025
+      url: "https://www.cor-retraites.fr/sites/default/files/2025-06/Donn%C3%A9es_RA2025_P2_2.xlsx"
+    fiabilite: B
+    etiquette: E
+    comparabilite: "référence démographique ancienne (Insee 2021), différente de celle du modèle ; utile pour tester
+      la linéarité de la réponse (±50 000 contre ±80 000) et sa dépendance à la fécondité. La lettre n° 17 ne donne
+      ces écarts que sous forme graphique"
+    analogue_modele: "scénario m29 ±50 000/an autour de la référence ; comparer l'écart par tranche de 10 000 entrées
+      nettes avec celui de cor2026_smi_depenses_solde"
+
+  - id: cor2026_trajectoire_reference
+    grandeur: "cotisants et retraités (millions), rapport démographique, croissance de la population active (DG
+      Trésor pour le COR)"
+    valeur:
+      cotisants_millions: {2025: 30.64, 2030: 31.11, 2040: 32.06, 2050: 31.44, 2070: 28.82}
+      retraites_millions: {2025: 17.31, 2030: 17.78, 2040: 19.55, 2050: 20.43, 2070: 22.09}
+      rapport_cotisants_retraites: {2025: 1.77, 2030: 1.75, 2040: 1.64, 2050: 1.54, 2070: 1.30}
+      croissance_annuelle_population_active_pct: {"2023-2033": 0.49, "2034-2044": 0.06, "2045-2055": -0.35, "2056-2066": -0.44}
+    intervalle: "non publié"
+    unite: "millions ; % par an"
+    choc: "aucun (scénario de référence COR 2026 : Insee 2026 central, solde +150 000, ICF 1,45, productivité 0,7 %,
+      chômage 7 % en 2040 ; population active DG Trésor = taux d'activité Insee 2022 appliqués aux projections 2026 +
+      effets des réformes 2023 et LFSS 2026)"
+    horizons: [2025, 2030, 2040, 2050, 2070]
+    source:
+      titre: "Rapport annuel du COR, juin 2026 : Données complémentaires (onglet Cotisants_Retraités) et Données_RA2026_P1.xlsx (tableau 1.2)"
+      producteur: "COR ; DG Trésor pour la population active"
+      annee: 2026
+      url: "https://www.cor-retraites.fr/sites/default/files/2026-10/Donn%C3%A9es_compl%C3%A9mentaires.xlsx"
+    fiabilite: B
+    etiquette: E
+    comparabilite: "cotisants tous régimes (un actif à plusieurs régimes peut compter plusieurs fois selon les
+      conventions COR) ; population active en logement ordinaire, 15 ans ou plus"
+    analogue_modele: "trajectoire de référence du modèle : effectifs de cotisants et de retraités de m9, taux de
+      croissance moyen de la population active par décennie"
+
+  - id: cor_population_active_pib_variantes_smi
+    statut: non_trouvee
+    grandeur: "population active, emploi et PIB dans les variantes de solde migratoire du COR 2026"
+    requetes_essayees:
+      - "COR lettre n°17 février 2026 solde migratoire retraites sensibilité"
+      - "fichiers de données du rapport annuel 2026 : Données_complémentaires.xlsx (variantes [1,0_Smi_haut] et
+        [1,0_Smi_bas] marquées « nd »), hypo_cotisants_chômage_2026 (scénario central seul)"
+    remarque: "seules les conséquences en part de PIB sont publiées ; pour la population active, utiliser les
+      variantes Insee 2022 (insee2022_popact_variantes_smi)"
+
+# ===============================================================================================================
+# PRIORITÉ 3 — PROJECTIONS DE POPULATION ACTIVE (Insee)
+# ===============================================================================================================
+
+  - id: insee2022_popact_central
+    grandeur: "population active au sens du BIT, moyenne annuelle, 15 ans ou plus en logement ordinaire"
+    valeur:
+      exercice_2022_milliers: {2021: 30065, 2030: 30194, 2040: 30461, 2050: 29934, 2070: 29243}
+      actualisation_2023_reforme_milliers: {2030: 30930, 2035: 31158, 2040: 31091, 2045: 30874, 2050: 30542, 2060: 30194, 2070: 29848}
+      taux_activite_15_64_pct: {2030: 73.3, 2040: 75.4, 2050: 75.3, 2070: 75.3}
+    intervalle: "pas d'intervalle probabiliste ; variantes ci-dessous"
+    unite: "milliers de personnes"
+    choc: "scénario central des projections démographiques 2021 (ICF 1,8, solde migratoire +70 000/an, espérance de
+      vie centrale) ; exercice 2022 avant la réforme de 2023 ; actualisation 2023 avec la réforme de 2023 (âge
+      d'ouverture des droits à 64 ans)"
+    horizons: [2030, 2040, 2050, 2070]
+    source:
+      titre: "Projections de population active : le nombre d'actifs diminuerait à partir de 2040 (Insee Références, Emploi, chômage, revenus du travail, 2022) ; Une actualisation des projections de population active tenant compte de la réforme des retraites de 2023 (2023)"
+      producteur: "Insee (Bechichi, Fabre, Olivia)"
+      annee: 2022
+      url: "https://www.insee.fr/fr/statistiques/6453758 ; https://www.insee.fr/fr/statistiques/7456937"
+    fiabilite: A
+    etiquette: E
+    comparabilite: "démographie 2021, différente de la référence du modèle (Insee 2026 : solde +150 000, ICF 1,45) ;
+      la réforme de 2023 est partiellement suspendue (LFSS 2026), d'où une trajectoire réelle entre les deux séries
+      jusqu'en 2032 ; à utiliser comme cible du modèle seulement en le faisant tourner avec la démographie 2021, sinon
+      comme ordre de grandeur"
+    analogue_modele: "population active de m15/m9 avec la démographie Insee 2021 centrale (si disponible), niveaux
+      2030-2070 ; sinon comparer les taux d'activité 15-64 ans"
+
+  - id: insee2022_popact_variantes_smi
+    grandeur: "écart de population active à la projection centrale dans les variantes de solde migratoire"
+    valeur:
+      variante_haute_120k: {2040: 650, 2070: 2100}
+      variante_basse_20k: {2040: -650, 2070: -2000}
+      par_tranche_de_10k_par_an: {2040: 130, 2070: 410}
+    intervalle: "valeurs arrondies par l'Insee (environ 650 000 en 2040)"
+    unite: "milliers d'actifs"
+    choc: "solde migratoire constant de +120 000 ou +20 000 par an dès 2022 au lieu de +70 000 (±50 000), autres
+      hypothèses centrales 2021 inchangées ; taux d'activité par âge et sexe identiques entre variantes"
+    horizons: [2040, 2070]
+    source:
+      titre: "Projections de population active : le nombre d'actifs diminuerait à partir de 2040, encadré 2"
+      producteur: "Insee"
+      annee: 2022
+      url: "https://www.insee.fr/fr/statistiques/fichier/6453758/ECRT2022-E1.pdf"
+    fiabilite: A
+    etiquette: E
+    comparabilite: "les entrants ont les taux d'activité moyens par âge et sexe (pas de décote d'intégration) ; m29
+      applique des taux d'emploi par motif et durée de séjour, plus faibles au début : l'écart du modèle devrait être
+      inférieur à court terme et proche à 2070 (enfants nés en France inclus dans les deux cas)"
+    analogue_modele: "scénario m29 `solde_total` ±50 000/an autour d'une référence à +70 000, écart de population
+      active en 2040 et 2070 ; ou, avec la référence 2026, écart par tranche de 10 000 entrées nettes"
+
+  - id: insee2026_popact_projections
+    statut: non_trouvee
+    grandeur: "projections de population active de l'Insee fondées sur les projections démographiques 2026 (central
+      et variantes de solde migratoire +70 000 / +230 000)"
+    requetes_essayees:
+      - "Insee projections de population active 2026 horizon 2070 nombre d'actifs"
+      - "\"projections de population active\" Insee 2026 solde migratoire variante actifs 2070 publication"
+    remarque: "le COR (juin 2026) indique qu'un nouvel exercice Insee est en préparation et utilise à la place une
+      projection DG Trésor (voir cor2026_trajectoire_reference). Les projections démographiques 2026 sont publiées
+      (Insee Première n° 2108 : 65,9 M d'habitants en 2070 au central, 61 à 71 M selon les variantes)"
+
+# ===============================================================================================================
+# PRIORITÉ 4 — CONTRIBUTION BUDGÉTAIRE DES IMMIGRÉS
+# ===============================================================================================================
+
+  - id: ocde2021_contribution_budgetaire_france
+    grandeur: "contribution budgétaire nette des personnes nées à l'étranger, en % du PIB, moyenne 2006-2018"
+    valeur:
+      immigres:
+        A_postes_individualisables: 1.02
+        B_plus_biens_publics_congestibles: 0.25
+        C2_plus_biens_publics_purs_par_tete: -0.85
+      natifs_pour_comparaison: {A: 9.31, B: 4.17, C1: -4.35, C2: -3.25}
+      moyenne_pays_etudies_immigres: {A: 1.56, B: 0.88, C2: -0.16}
+      immigres_avec_enfants_nes_en_France: {A: 0.46, B: -0.31, C2: -1.41}
+      ratio_recettes_depenses_C2: {immigres: 0.88, natifs: 0.93}
+      decomposition_biens_publics_immigres: {hors_defense_et_dette: -0.30, hors_charges_de_dette: -0.53, tous: -0.85}
+    intervalle: "selon la convention, de −0,85 à +1,02 % du PIB (hors enfants) et de −1,41 à +0,46 % (avec enfants nés
+      en France). L'OCDE conclut à une contribution comprise entre −1 et +1 % du PIB dans la plupart des pays"
+    unite: "% du PIB"
+    choc: "aucun : comptabilité statique annuelle (approche descendante) sur le stock de personnes nées à l'étranger,
+      13 années ; recettes et dépenses des comptes nationaux réparties avec les enquêtes Forces de travail et EU-SILC"
+    horizons: ["moyenne 2006-2018"]
+    source:
+      titre: "Perspectives des migrations internationales 2021, chapitre 4 (impact budgétaire de l'immigration), tableaux 4.1, 4.2, 4.3 et annexe 4.A.3"
+      producteur: "OCDE"
+      annee: 2021
+      url: "https://www.oecd.org/fr/publications/2021/10/international-migration-outlook-2021_ea4f9277/full-report/component-8.html"
+    fiabilite: B
+    etiquette: E
+    comparabilite: "« nés à l'étranger » inclut les Français de naissance nés hors de France (≠ immigrés au sens de
+      l'Insee) ; stock et non flux marginal ; pas d'effets d'équilibre général. Les valeurs « avec enfants » et la
+      décomposition des biens publics ont été lues avec un outil de synthèse de page (site OCDE non téléchargeable
+      directement) : à revérifier sur le tableau source avant usage comme critère d'intégration ; le tableau 4.1 a
+      été vérifié deux fois"
+    analogue_modele: "agrégat budgétaire de m29 (impôts et cotisations moins prestations et dépenses individualisables
+      attribuables au stock d'immigrés) / PIB, avec la même convention A, B ou C2 (variante COUT_COLLECTIF)"
+
+  - id: cepii2018_contribution_comptable
+    grandeur: "contribution nette des immigrés aux finances publiques, en % du PIB, 1979-2011"
+    valeur:
+      scenario_reference: {1979: -0.12, 1984: -0.18, 1989: 0.05, 1995: -0.21, 2001: -0.02, 2006: -0.08, 2011: -0.49}
+      immigres_ue_2011: -0.18
+      immigres_pays_tiers_2011: -0.30
+      scenario_seconde_generation: "entre −1,0 et −1,6 % du PIB selon l'année"
+      scenario_biens_publics_aux_natifs: "entre +0,02 % (2011) et +0,55 % (1989)"
+    intervalle: "−0,5 à +0,05 % du PIB (scénario de référence) ; −1,6 à +0,55 % selon les conventions"
+    unite: "% du PIB"
+    choc: "aucun : approche comptable annuelle sur le stock d'immigrés ; enfants nés en France rattachés aux natifs et
+      biens publics répartis par tête (scénario de référence) ; profils par âge et qualification"
+    horizons: [1979, 1984, 1989, 1995, 2001, 2006, 2011]
+    source:
+      titre: "Chojnicki, Ragot, Sokhna — L'impact budgétaire de 30 ans d'immigration en France : (I) une approche comptable, CEPII WP 2018-04 ; La Lettre du CEPII n° 394 (2018) ; version publiée : Revue économique 73(4), 2022"
+      producteur: "CEPII"
+      annee: 2018
+      url: "https://imap.cepii.fr/PDF_PUB/lettre/2018/let394.pdf"
+    fiabilite: A
+    etiquette: E
+    comparabilite: "période ancienne (avant les flux 2015-2025, composition par motif différente) ; stock et non flux ;
+      immigrés au sens Insee (proche de m29) ; 2011 marqué par la crise"
+    analogue_modele: "même agrégat que ocde2021 avec la convention C2 (biens publics par tête, enfants avec les
+      natifs) appliqué à une année de calage (2011 si le modèle remonte jusque-là, sinon ordre de grandeur pour 2024)"
+
+  - id: cae2021_focus_contribution
+    grandeur: "contribution budgétaire nette de l'immigration en France, % du PIB (synthèse de littérature)"
+    valeur: "généralement comprise entre −0,5 et +0,5 % du PIB, très dépendante de la structure par qualification"
+    intervalle: [-0.5, 0.5]
+    unite: "% du PIB"
+    choc: "aucun (synthèse des approches comptables)"
+    horizons: ["années 2000-2010"]
+    source:
+      titre: "Ragot — Immigration et finances publiques, Focus du CAE n° 072"
+      producteur: "Conseil d'analyse économique"
+      annee: 2021
+      url: "https://cae-eco.fr/static/pdf/cae-focus072.pdf"
+    fiabilite: B
+    etiquette: E
+    comparabilite: "fourchette de synthèse, non indépendante des cibles OCDE et CEPII (mêmes auteurs ou mêmes
+      méthodes) : ne pas la compter comme une confirmation supplémentaire. Valeur reprise de labo/sources.yaml
+      (cae_2021_focus), non relue dans le document lors de cette passe"
+    analogue_modele: "contrôle de vraisemblance de l'agrégat budgétaire de m29 (convention C2)"
+
+  - id: oid2025_cout_immigration
+    grandeur: "coût budgétaire net de l'immigration en France, % du PIB"
+    valeur: -3.4
+    intervalle: "non publié"
+    unite: "% du PIB"
+    choc: "inconnu : source primaire non consultée"
+    horizons: ["vers 2024"]
+    source:
+      titre: "Estimation de l'Observatoire de l'immigration et de la démographie (juin 2025), connue par des reprises de presse"
+      producteur: "OID (think tank)"
+      annee: 2025
+      url: "non trouvée (relais de presse uniquement)"
+    fiabilite: D
+    etiquette: E
+    comparabilite: "méthode non vérifiée ; un chiffrage antérieur du même organisme (≈ 40 Md€) appliquait des
+      pourcentages moyens OCDE/CEPII au PIB récent et incluait les biens publics purs (critique de la Fondation
+      Jean-Jaurès, 2024). Ne peut servir ni de cible ni de paramètre (REGLES §2) ; consigné pour mémoire comme borne
+      haute revendiquée"
+    analogue_modele: "aucun : ne pas confronter tant que la méthode primaire n'est pas lue"
+
+  - id: contribution_budgetaire_france_recente_officielle
+    statut: non_trouvee
+    grandeur: "estimation institutionnelle ou académique 2022-2026 de la contribution budgétaire des immigrés en France,
+      en particulier dynamique (cycle de vie, flux marginal)"
+    requetes_essayees:
+      - "coût budgétaire immigration France estimation 2024 2025 contribution nette immigrés % PIB étude"
+      - "Observatoire de l'immigration et de la démographie coût net immigration 3,4 % PIB 2024 méthode"
+      - "OID observatoire immigration démographie juin 2025 note \"3,4 %\" PIB contribution budgétaire immigration France"
+    remarque: "trouvé seulement : la version publiée du CEPII (Revue économique, 2022, mêmes données 1979-2011) ; un
+      document de travail de Lille (Bilge, 2026, finances communales 2007-2017, effet sur les recettes et dépenses
+      locales par habitant, sans agrégat national) ; l'approche dynamique de Chojnicki et Ragot (Fiscal Studies 2016)
+      est déjà dans sources.yaml mais ses chiffres n'ont pas été extraits ici"
+
+# ===============================================================================================================
+# PRIORITÉ 5 — EFFET MACROÉCONOMIQUE D'UNE VARIATION DU SOLDE MIGRATOIRE
+# ===============================================================================================================
+
+  - id: epc_ar2024_france_migration
+    grandeur: "dépenses publiques de retraite en % du PIB : écart à la référence (rapport 2024 sur le vieillissement)"
+    valeur:
+      reference_pct_pib: {2022: 14.4, 2030: 14.3, 2040: 14.1, 2050: 13.7, 2060: 13.5, 2070: 13.6}
+      migration_plus_33pct_ecart_pt: {2030: -0.1, 2040: -0.2, 2050: -0.4, 2060: -0.5, 2070: -0.6}
+      migration_moins_33pct_ecart_pt: {2030: 0.1, 2040: 0.3, 2050: 0.5, 2060: 0.7, 2070: 0.7}
+      solde_migratoire_reference_milliers: {2030: 80.0, 2040: 80.8, 2050: 83.2, 2060: 85.2, 2070: 98.5}
+    intervalle: "arrondi au dixième ; asymétrie de 0,1 pt entre hausse et baisse"
+    unite: "points de PIB"
+    choc: "flux migratoires supérieurs ou inférieurs de 33 % à la référence Eurostat (EUROPOP2023) sur toute la
+      projection (soit environ ±27 000 à ±33 000 par an), législation 2023 ; méthode commune de l'Ageing Working Group"
+    horizons: [2030, 2040, 2050, 2060, 2070]
+    source:
+      titre: "2024 Ageing Report — France, Country Fiche, tableau 17 et §3.5"
+      producteur: "Comité de politique économique (Ageing Working Group), fiche rédigée par la DG Trésor"
+      annee: 2023
+      url: "https://economy-finance.ec.europa.eu/document/download/e412927a-ea31-406d-bb6c-c925914123e9_en"
+    fiabilite: B
+    etiquette: E
+    comparabilite: "champ : retraites publiques selon la convention EPC (≠ champ COR) ; démographie Eurostat (solde
+      ≈ 80 000) ; productivité convergente vers 0,8 % de PGF ; sensibilité par 10 000 entrées environ 1,5 fois celle du
+      COR (−0,2 contre −0,14 pt en 2070) : écart de méthode à garder comme intervalle"
+    analogue_modele: "scénario m29 `solde_total` = référence ±30 000/an, chaîné à m9 : écart de pensions / PIB en
+      2030-2070, comparé par tranche de 10 000 entrées nettes"
+
+  - id: fmi2020_choc_immigration_economies_avancees
+    grandeur: "production (PIB) après un choc d'immigration, économies avancées, en %"
+    valeur:
+      pib_annee5_pct: 1.0
+      decomposition: "environ deux tiers par la productivité du travail, un tiers par l'emploi (à la limite de la
+        significativité) ; pas d'effet détectable sur l'emploi des natifs"
+    intervalle: "non reporté ici (intervalles dans les graphiques du chapitre)"
+    unite: "% d'écart de la production, 5 ans après un choc de +1 pt du ratio flux d'immigrés / emploi total"
+    choc: "+1 pt du ratio (flux d'immigrés / emploi total retardé), instrumenté par les réseaux d'installation
+      historiques ; projections locales sur un panel de pays avancés ; pour la France, 1 pt ≈ 300 000 entrées"
+    horizons: [5]
+    source:
+      titre: "World Economic Outlook, April 2020, Chapter 4: The Macroeconomic Effects of Global Migration"
+      producteur: "FMI"
+      annee: 2020
+      url: "https://www.imf.org/-/media/files/publications/weo/2020/april/english/ch4.pdf.md"
+    fiabilite: B
+    etiquette: E
+    comparabilite: "panel multi-pays, pas spécifique à la France ; choc d'entrées brutes et non de solde ; l'effet
+      productivité (externalités, complémentarités) n'existe pas dans un modèle à productivité exogène : sert de
+      borne haute, Mésange (population active) donnant la borne basse"
+    analogue_modele: "scénario m29 avec +300 000 entrées pendant un an (ou équivalent), écart de PIB à 5 ans ; écart
+      attendu nettement inférieur si le modèle n'a pas d'effet de PGF"
+
+  - id: dalbis2016_var_immigration_france
+    grandeur: "réponse du PIB par habitant et du chômage à un choc de taux d'immigration (titres de séjour), France"
+    valeur:
+      signe: "PIB par habitant en hausse, surtout après un choc d'immigration familiale ; chômage en baisse après un
+        choc d'immigration familiale"
+      elasticites_publiees_tableau4_GDP_to_M: {1_mois: 0.27, 1_trimestre: 0.35, 1_an: 0.40, pic: 0.40}
+    intervalle: "significativité par bootstrap (non reprise ici)"
+    unite: "élasticité (variables en logarithme) — unité du choc ambiguë dans la version de travail"
+    choc: "choc sur le taux de nouveaux titres de séjour de longue durée, VAR mensuel 1994-2008"
+    horizons: ["1 mois", "1 trimestre", "1 an"]
+    source:
+      titre: "d'Albis, Boubtane, Coulibaly — Immigration Policy and Macroeconomic Performance in France, Documents de travail du CES 2015.23 ; Annales d'économie et de statistique n° 123-124, 2016"
+      producteur: "Paris School of Economics / CES"
+      annee: 2016
+      url: "https://halshs.archives-ouvertes.fr/halshs-01162441v1/file/15023.pdf"
+    fiabilite: B
+    etiquette: E
+    comparabilite: "élasticités d'un VAR en forme réduite, non transposables en effet par entrant ; cible de signe
+      uniquement (PIB par habitant non dégradé à court terme). Version publiée non relue : fiabilité notée B"
+    analogue_modele: "signe de l'écart de PIB par habitant à 1 an dans un scénario m29 de hausse des entrées familiales"
+
+  - id: effet_solde_migratoire_pib_par_habitant_france
+    statut: non_trouvee
+    grandeur: "estimation française (Trésor, OFCE, Banque de France, Commission européenne) de l'effet d'une variation
+      du solde migratoire sur le PIB et le PIB par habitant"
+    requetes_essayees:
+      - "\"Sans immigration\" économie française 2026 étude PIB par habitant solde migratoire simulation"
+      - "Trésor-Éco OR \"Banque de France\" immigration solde migratoire effet PIB par habitant France croissance potentielle population active estimation"
+      - "TSE « Immigration zéro : une dystopie économique française » (tribune 2025, sans chiffrage macro)"
+      - "Banque de France, Bloc-notes Éco n° 455 (2026) : croissance potentielle, pas de variante migratoire"
+    remarque: "proxy disponibles : mesange2017_population_active (choc d'offre de travail), epc_ar2024_france_migration
+      et cor2026_smi_depenses_solde (le PIB des variantes y est implicite mais non publié). Le PIB des variantes
+      migratoires du COR (« nd » dans les données complémentaires) serait la cible idéale : à demander au SG-COR"

@@ -123,13 +123,16 @@ COUT_ETUDIANT = 11_500         # enseignement supérieur, dépense publique par 
 SANTE_MOYENNE = 3_600          # consommation publique de santé par habitant (ONDAM ≈ 255 Md€) [F] ; profil par âge [H] :
 SANTE_PROFIL = [(0, 18, 0.55), (18, 40, 0.55), (40, 60, 0.95), (60, 75, 1.9), (75, 106, 3.4)]
 SANTE_RELATIF_ARRIVEE = 0.85   # moindre recours les premières années [H]
+ARE_MOYENNE = 17_000           # allocation chômage moyenne par chômeur indemnisable, telle que versée par M8 [H] (RT-13)
 # Prestations non contributives par personne bénéficiaire potentielle [H, calées sur les masses CNAF] :
 FAMILLE_PAR_ENFANT = 2_600     # prestations familiales (≈ 35 Md€ / 13,6 M d'enfants couverts) [F, cnaf_chiffres]
 LOGEMENT_PAR_PERSONNE = 520    # aides au logement : 16 Md€ / 68 M hab. ≈ 235 € ; ×2,2 pour les ménages immigrés récents [H]
-MINIMA_PAR_ADULTE = 380        # RSA + prime d'activité ≈ 22 Md€ / 42 M adultes ≈ 520 € [F] ; ×0,73 [H] : condition de
+MINIMA_PAR_ADULTE = 520        # RSA + prime d'activité ≈ 22 Md€ / 42 M adultes ≈ 520 € [F] ; la condition de
 #                                cinq ans de séjour régulier pour le RSA des étrangers hors UE (CASF L262-4) [F]
 MINIMA_DELAI = 5               # années [F]
 ASILE_PAR_ARRIVANT = 14_000    # ADA + hébergement par demandeur et par an de procédure (≈ 2 Md€ / 145 000) [E, plf_asile] ;
+DEMANDES_PAR_PROTEGE = 2.5     # demandeurs pris en charge par personne protégée (taux de protection ≈ 40 %) [H] — RT-14 :
+#                                le levier « humanitaire » s'interprète comme une baisse des demandes, pas des rejets
 ASILE_DUREE = 1.3              # durée moyenne de prise en charge (années) [H]
 AME_PAR_BENEFICIAIRE = 2_650   # 1,2 Md€ / ≈ 460 000 bénéficiaires [F, plf_ame]
 PENSION_COMPLETE = 22_000      # pension moyenne de droit direct (≈ 1 750 €/mois brut) [F, drees] ; proratisée par la durée
@@ -158,7 +161,7 @@ class Scenario:
     ame : {"suppression": True, "report": part des coûts reportée sur l'hôpital et l'urgence, "debut"}
     integration : {"gain_emploi": points (0,05 = +5 pts à durée longue), "motifs": [...], "cout": € par entrant, "debut"}
     travail_asile : {"gain_emploi_d0": points la première année pour le motif humanitaire, "debut"}
-    solde_total : {année: solde migratoire total visé (milliers)} — variante démographique pure (profil Insee)."""
+    solde_total : {année: solde migratoire total visé, en PERSONNES par an (comme l'Insee)} — variante démographique."""
     nom: str
     entrees: dict = field(default_factory=dict)
     departs: dict = field(default_factory=dict)
@@ -190,6 +193,22 @@ def demographie():
         h = ip.charger("15_smi_haut")
         _DEMO.update(marg_F=(h["smF"] - d["smF"]), marg_H=(h["smH"] - d["smH"]))
     return _DEMO
+
+
+_NORM = {}
+
+
+def _norme_sante() -> float:
+    """RT-08 : facteur qui ramène la moyenne du profil de santé par âge à 1 sur la population 2024."""
+    if "s" not in _NORM:
+        import insee_projections as ip
+        d = ip.charger("00_central")
+        pop = (d["popF"] + d["popH"])[BASE].reindex(AGES).fillna(0).to_numpy()
+        prof = np.zeros(len(AGES))
+        for a0, a1, k in SANTE_PROFIL:
+            prof[a0:a1] = k
+        _NORM["s"] = float(pop.sum() / (pop * prof).sum())
+    return _NORM["s"]
 
 
 def _q(sexe, t):
@@ -246,11 +265,13 @@ def projeter(sc: Scenario, annees) -> pd.DataFrame:
     # état : N[motif, sexe, âge, durée] ; descendants D[sexe, âge]
     N = np.zeros((len(MOTIFS), 2, len(AGES), DMAX + 1))
     D = np.zeros((2, len(AGES)))
+    N2 = np.zeros_like(N)      # cohortes issues d'un solde net visé (variante démographique) : sans réémigration
     prof = {m: profil_age(m) for m in MOTIFS}
     rows = []
     for t in ans:
         # --- entrées de l'année t (milieu d'année : exposées à la moitié des risques, comptées au 1er janvier t+1)
         E = np.zeros_like(N)
+        E2 = np.zeros_like(N)
         for i, m in enumerate(MOTIFS):
             spec = sc.entrees.get(m)
             if not spec:
@@ -261,7 +282,7 @@ def projeter(sc: Scenario, annees) -> pd.DataFrame:
             for j, s in enumerate(SEXES):
                 ps = PART_FEMMES[m] if s == "F" else 1 - PART_FEMMES[m]
                 E[i, j, :, 0] += f * delta * ps * prof[m]
-        # --- variante démographique pure : solde total visé, profil marginal Insee, motif « autres » [H]
+        # --- variante démographique : solde total visé, profil par âge marginal Insee, motifs au prorata [H]
         if sc.solde_total:
             dem = demographie()
             cible = pd.Series(sc.solde_total, dtype=float).reindex(range(min(sc.solde_total), max(ans) + 1)).interpolate().ffill()
@@ -271,8 +292,9 @@ def projeter(sc: Scenario, annees) -> pd.DataFrame:
                 c = t if t in dem["marg_F"].columns else max(dem["marg_F"].columns)
                 mF = dem["marg_F"][c].reindex(AGES).fillna(0).to_numpy(); mH = dem["marg_H"][c].reindex(AGES).fillna(0).to_numpy()
                 tot = mF.sum() + mH.sum()
-                E[MOTIFS.index("autres"), 0, :, 0] += delta * mF / tot
-                E[MOTIFS.index("autres"), 1, :, 0] += delta * mH / tot
+                for i, m in enumerate(MOTIFS):        # motifs au prorata des entrées 2024 [H]
+                    E2[i, 0, :, 0] += delta * PARTS_MOTIF[m] * mF / tot
+                    E2[i, 1, :, 0] += delta * PARTS_MOTIF[m] * mH / tot
         # --- départs supplémentaires depuis le stock existant (personnes présentes en référence)
         dep = 0.0
         if sc.departs:
@@ -281,6 +303,7 @@ def projeter(sc: Scenario, annees) -> pd.DataFrame:
                 dep = dp["milliers"]
         # vieillissement et sorties : N(t+1)[a+1, d+1] = N(t)[a, d] · (1 − q) · (1 − h)
         nouveau = np.zeros_like(N)
+        nouveau2 = np.zeros_like(N)
         for i, m in enumerate(MOTIFS):
             h0, h1 = HASARD_DEPART[m]
             hz = np.array([h0 if d < 5 else h1 for d in range(DMAX + 1)]) * p["HASARD_ECHELLE"]
@@ -293,27 +316,33 @@ def projeter(sc: Scenario, annees) -> pd.DataFrame:
                 y[1:, DMAX] += x[:-1, DMAX]
                 y[-1, :] += x[-1, :]
                 nouveau[i, j] = y
+                x2 = N2[i, j] * (1 - q)[:, None] + E2[i, j] * (1 - q / 2)[:, None]   # solde net : pas de hasard
+                y2 = np.zeros_like(x2)
+                y2[1:, 1:] = x2[:-1, :-1]
+                y2[1:, DMAX] += x2[:-1, DMAX]
+                y2[-1, :] += x2[-1, :]
+                nouveau2[i, j] = y2
         naiss = 0.0
         fec = _fec(t)
-        femmes = N[:, 0].sum(axis=(0, 2))
+        femmes = (N + N2)[:, 0].sum(axis=(0, 2))
         naiss = float((fec * femmes).sum())
         Dn = np.zeros_like(D)
         for j, s in enumerate(SEXES):
             q = _q(s, t)
             Dn[j, 1:] = (D[j] * (1 - q))[:-1]
             Dn[j, 0] = naiss * (0.488 if s == "F" else 0.512) * (1 - q[0] / 2)
-        N, D = nouveau, Dn
+        N, N2, D = nouveau, nouveau2, Dn
         # --- indicateurs au 1er janvier t+1 (attribués à l'année t+1 ; moyenne annuelle approchée)
-        rows.append(_indicateurs(t + 1, N, D, p, sc, dep, E))
+        rows.append(_indicateurs(t + 1, N + N2, D, p, sc, dep, E + E2))
     out = pd.DataFrame(rows).set_index("annee")
-    out.attrs["etat"] = (N, D, p)                    # état final des cohortes (validation)
+    out.attrs["etat"] = (N + N2, D, p)                    # état final des cohortes (validation)
     if sc.departs:
         out = _ajouter_departs(out, sc, p)
     return out
 
 
 def _indicateurs(t, N, D, p, sc, dep, E):
-    actifs = emplois = eff = pens = sante = minima = logement = 0.0
+    actifs = emplois = eff = pens = sante = minima = logement = chom_sd = 0.0
     scol = etud = enfants = 0.0
     pop_imm = N.sum()
     for i, m in enumerate(MOTIFS):
@@ -330,6 +359,8 @@ def _indicateurs(t, N, D, p, sc, dep, E):
                         continue
                     emplois += col[a] * e
                     actifs += col[a] * e / (1 - u)
+                    if d < 2:
+                        chom_sd += col[a] * e / (1 - u) * u
                     eff += col[a] * e * _efficacite(m, d, p)
                 scol += col[3:18].sum()
                 if m == "etudes" and d < 3:
@@ -342,21 +373,24 @@ def _indicateurs(t, N, D, p, sc, dep, E):
                     pens += vieux * PENSION_COMPLETE * min(1.0, ages_arr / 43) * _efficacite(m, d, p)
                 # santé
                 for a0, a1, k in SANTE_PROFIL:
-                    sante += col[a0:a1].sum() * SANTE_MOYENNE * k * (SANTE_RELATIF_ARRIVEE if d < 3 else 1.0)
+                    sante += col[a0:a1].sum() * SANTE_MOYENNE * _norme_sante() * k * (SANTE_RELATIF_ARRIVEE if d < 3 else 1.0)
                 adultes = col[18:].sum()
                 hors_ue = m != "ue"
                 minima += adultes * MINIMA_PAR_ADULTE * (1.0 if (not hors_ue or d >= MINIMA_DELAI) else 0.0)
                 logement += col.sum() * LOGEMENT_PAR_PERSONNE
+    # RT-07 (partiel) : les descendants de 18 à 64 ans travaillent (taux d'emploi 58 %, efficacité 0,9) [F, insee_emploi_2024]
+    desc_act = D[:, 18:65].sum()
+    emplois += desc_act * 0.58; actifs += desc_act * 0.58 / 0.85; eff += desc_act * 0.58 * 0.9
     enfants_desc = D[:, :18].sum()
     scol += D[:, 3:18].sum()
-    sante += sum(D[:, a0:a1].sum() * SANTE_MOYENNE * k for a0, a1, k in SANTE_PROFIL)
+    sante += sum(D[:, a0:a1].sum() * SANTE_MOYENNE * _norme_sante() * k for a0, a1, k in SANTE_PROFIL)
     logement += D.sum() * LOGEMENT_PAR_PERSONNE * 0.5      # [H] enfants : comptés à moitié (aide calculée par ménage)
     famille = (enfants + enfants_desc) * FAMILLE_PAR_ENFANT
     # asile : arrivants humanitaires de l'année (pris en charge ≈ 1,3 an) ; AME : non représentée dans les flux
     hum = E[MOTIFS.index("humanitaire")].sum()
-    asile = hum * ASILE_PAR_ARRIVANT * ASILE_DUREE
+    asile = hum * ASILE_PAR_ARRIVANT * ASILE_DUREE * DEMANDES_PAR_PROTEGE
     return {"annee": t, "population": pop_imm + D.sum(), "immigres": pop_imm, "descendants": D.sum(),
-            "actifs": actifs, "emplois": emplois, "efficacite": eff / emplois if emplois else 1.0,
+            "actifs": actifs, "emplois": emplois, "chomeurs_sans_droits": chom_sd, "efficacite": eff / emplois if emplois else 1.0,
             "eleves": scol, "etudiants": etud,
             "education_Meur": (scol * COUT_ELEVE + etud * COUT_ETUDIANT) / 1e3,   # milliers × € → M€
             "sante_Meur": sante / 1e3, "famille_Meur": famille / 1e3, "logement_Meur": logement / 1e3,
@@ -384,29 +418,44 @@ def taux_par_duree(N, p, ages=(15, 64)):
     return pd.DataFrame(rows)
 
 
+STOCK_IRREGULIER_MAX = 900     # milliers : borne haute du stock en séjour irrégulier (≈ 460 000 bénéficiaires de l'AME,
+#                                estimations de 0,6 à 0,9 M) [H] — RT-06 : au-delà, le levier « stock » est refusé
+COUT_ELOIGNEMENT = 15_000      # € par éloignement (rétention, escorte, transport, procédure) [H] ; ordre de grandeur :
+#                                ≈ 1,8 Md€/an pour la lutte contre l'immigration irrégulière et 11 400 éloignements forcés
+#                                en 2022 (Cour des comptes) — coût moyen bien supérieur, non marginal
+
+
 def _ajouter_departs(out, sc, p):
     """Départs supplémentaires depuis le stock existant : personnes présentes depuis plusieurs années, profil
-    « séjour irrégulier » (20-45 ans, 65 % d'hommes, emploi 50 % dont une large part non déclarée, pas de minima ni
-    de prestations familiales, AME) [H] ou « ensemble » (profil moyen des immigrés : emploi 62 %) [F]."""
+    « séjour irrégulier » (adultes 20-45 ans, emploi 50 % dont 40 % déclaré, AME, sans prestations) [H] ou « ensemble »
+    (profil moyen des immigrés : 76 % de 15-64 ans employés à 62 %, 5 % d'enfants scolarisés) [F, rp2022]. Coût des
+    éloignements compté (RT-06) ; mortalité et retours ultérieurs négligés."""
     dp = sc.departs
     prof = dp.get("profil", "irreguliers")
-    emploi, eff, declare = (0.50, 0.70, 0.40) if prof == "irreguliers" else (0.62, 0.85, 1.0)
+    if prof == "irreguliers" and dp["milliers"] * dp.get("duree", 5) > STOCK_IRREGULIER_MAX:
+        raise ValueError(f"départs cumulés ({dp['milliers'] * dp.get('duree', 5):.0f} milliers) > stock irrégulier plausible")
+    emploi, eff, declare = (0.50, 0.70, 0.40) if prof == "irreguliers" else (0.76 * 0.62, 0.85, 1.0)
+    out["ame_Meur"] = out["ame_Meur"] if "ame_Meur" in out else 0.0          # RT-05 : colonne initialisée
+    out["eloignements_Meur"] = 0.0
     cum = 0.0
     for t in out.index:
+        flux = 0.0
         if dp.get("debut", 2028) < t <= dp.get("debut", 2028) + dp.get("duree", 5):
-            cum += dp["milliers"]
-        k = -cum                                  # milliers de personnes en moins (négligé : mortalité, retours)
+            cum += dp["milliers"]; flux = dp["milliers"]
+        k = -cum                                  # milliers de personnes en moins
         out.loc[t, "population"] += k
         out.loc[t, "immigres"] += k
         e = k * emploi
-        out.loc[t, "efficacite"] = ((out.loc[t, "efficacite"] * out.loc[t, "emplois"] + e * eff) /
-                                    (out.loc[t, "emplois"] + e)) if (out.loc[t, "emplois"] + e) else 1.0
+        tot = out.loc[t, "emplois"] + e * declare
+        out.loc[t, "efficacite"] = ((out.loc[t, "efficacite"] * out.loc[t, "emplois"] + e * declare * eff) / tot) if abs(tot) > 1e-9 else 1.0
         out.loc[t, "emplois"] += e * declare      # seuls les emplois déclarés entrent dans les comptes [H]
         out.loc[t, "actifs"] += e * declare / (1 - 0.11)
-        out.loc[t, "sante_Meur"] += k * SANTE_MOYENNE * 0.55 / 1e3 * (0.0 if prof == "irreguliers" else 1.0)
+        out.loc[t, "eloignements_Meur"] += flux * COUT_ELOIGNEMENT / 1e3
         if prof == "irreguliers":
-            out.loc[t, "ame_Meur"] = out.loc[t].get("ame_Meur", 0.0) + k * AME_PAR_BENEFICIAIRE * 0.6 / 1e3
+            out.loc[t, "ame_Meur"] += k * AME_PAR_BENEFICIAIRE * 0.6 / 1e3
         else:
+            out.loc[t, "sante_Meur"] += k * SANTE_MOYENNE / 1e3
+            out.loc[t, "education_Meur"] += k * 0.05 * COUT_ELEVE / 1e3
             out.loc[t, "famille_Meur"] += k * 0.25 * FAMILLE_PAR_ENFANT / 1e3
             out.loc[t, "logement_Meur"] += k * LOGEMENT_PAR_PERSONNE / 1e3
             out.loc[t, "minima_Meur"] += k * 0.8 * MINIMA_PAR_ADULTE / 1e3
@@ -430,7 +479,8 @@ PART_RECENTS_5ANS = 0.25
 # Protections juridiques qui limitent le champ effectif (part des montants hors UE non atteignable) [H] :
 # réfugiés (convention de Genève, égalité de traitement), accords d'association UE-Maghreb-Turquie (égalité de
 # traitement en sécurité sociale pour les travailleurs et leur famille), principe d'égalité (Conseil constitutionnel).
-PART_PROTEGEE = 0.35
+PART_PROTEGEE = 0.60           # RT-11 : central 0,60 [H] ; variantes 0,35 (révision constitutionnelle et renégociations)
+#                                et 1,0 (droit constant : décision n° 2024-6 RIP, directives 2011/98, 2003/109, 2011/95, CEDH)
 
 
 def economies_prestations(sc: Scenario, t: int) -> dict:
@@ -439,9 +489,9 @@ def economies_prestations(sc: Scenario, t: int) -> dict:
     pr = sc.prestations
     if not pr or t < pr.get("debut", 2028):
         return {"economie_Meur": 0.0}
-    part = PART_HORS_UE if pr.get("champ", "hors_ue") == "hors_ue" else PART_HORS_UE / 0.85
+    part = PART_HORS_UE          # RT-02 : les citoyens de l'UE sont protégés par le droit de l'Union quel que soit le champ
     if pr.get("delai") is not None:
-        part *= PART_RECENTS_5ANS * pr["delai"] / 5
+        part *= min(1.0, PART_RECENTS_5ANS * pr["delai"] / 5)
     part *= (1 - pr.get("part_protegee", PART_PROTEGEE))
     eco = sum(MASSES_CAF_MD[k] * 1e3 * part * pr.get(k, 0.0) for k in MASSES_CAF_MD)
     return {"economie_Meur": eco}
@@ -460,10 +510,22 @@ def effets_ame(sc: Scenario, t: int) -> float:
 def resultats(sc: Scenario, annees=range(2026, 2048)) -> pd.DataFrame:
     """Tableau complet : projection des cohortes + conditions + intégration (M€ de 2024)."""
     r = projeter(sc, annees)
-    for c in ("ame_Meur",):
+    for c in ("ame_Meur", "eloignements_Meur"):
         if c not in r:
             r[c] = 0.0
+    # RT-11 : une restriction des prestations s'applique aussi aux cohortes d'écart hors UE (sinon, combinée à une baisse
+    # des entrées, les prestations des entrants évités seraient comptées deux fois)
+    pr = sc.prestations
+    if pr:
+        f = 1 - (1 - pr.get("part_protegee", PART_PROTEGEE)) * (1 - PARTS_MOTIF["ue"])
+        for k, col in (("familles", "famille_Meur"), ("logement", "logement_Meur"), ("minima", "minima_Meur")):
+            if pr.get(k):
+                masque = r.index >= pr.get("debut", 2028)
+                r.loc[masque, col] *= 1 - (1 - f) * pr[k]
     r["prestations_conditions_Meur"] = [-economies_prestations(sc, t)["economie_Meur"] for t in r.index]
+    if sc.ame.get("suppression") and sc.departs:     # RT-09 b : l'économie d'AME des départs n'est pas cumulable
+        masque = r.index >= sc.ame.get("debut", 2028)
+        r.loc[masque, "ame_Meur"] *= sc.ame.get("report", 0.35)
     r["ame_Meur"] += [effets_ame(sc, t) for t in r.index]
     ig = sc.integration
     r["integration_Meur"] = 0.0
@@ -478,8 +540,12 @@ def resultats(sc: Scenario, annees=range(2026, 2048)) -> pd.DataFrame:
 def depenses_publiques(r: pd.DataFrame) -> pd.DataFrame:
     """Ventilation M8 : consommation publique (éducation, santé, asile hébergement, intégration, AME, biens collectifs)
     et prestations en espèces (familles, logement, minima, pensions, allocation de demandeur d'asile)."""
-    conso = r.education_Meur + r.sante_Meur + 0.7 * r.asile_Meur + r.integration_Meur + r.ame_Meur + r.collectif_Meur
-    prest = r.famille_Meur + r.logement_Meur + r.minima_Meur + r.pensions_Meur + 0.3 * r.asile_Meur + r.prestations_conditions_Meur
+    conso = (r.education_Meur + r.sante_Meur + 0.7 * r.asile_Meur + r.integration_Meur + r.ame_Meur + r.collectif_Meur
+             + r.get("eloignements_Meur", 0.0))
+    # RT-13 : M8 verse l'allocation chômage moyenne aux chômeurs ajoutés ; les primo-arrivants (< 2 ans) n'ont pas de
+    # droits : correction négative
+    prest = (r.famille_Meur + r.logement_Meur + r.minima_Meur + r.pensions_Meur + 0.3 * r.asile_Meur
+             + r.prestations_conditions_Meur - r.get("chomeurs_sans_droits", 0.0) * ARE_MOYENNE / 1e3)
     return pd.DataFrame({"conso_publique_Meur": conso, "prestations_Meur": prest})
 
 
@@ -494,7 +560,9 @@ def gains_integration(sc: Scenario, env, ex) -> None:
     for t in pa.index:
         k = 0.0
         if ig and t >= ig.get("debut", 2028):
-            n_rec = ENTREES_2024 * sum(PARTS_MOTIF[m] for m in ig.get("motifs", MOTIFS)) * min(5, t - ig.get("debut", 2028) + 1)
+            # RT-10 : l'effet porte sur toutes les cohortes formées depuis le début de la politique (effet durable),
+            # retenue ≈ 80 % [H]
+            n_rec = ENTREES_2024 * sum(PARTS_MOTIF[m] for m in ig.get("motifs", MOTIFS)) * (t - ig.get("debut", 2028) + 1) * 0.8
             k += n_rec * 0.75 * ig.get("gain_emploi", 0.0)            # 75 % d'âge actif [H]
         if ta and t >= ta.get("debut", 2028):
             k += ENTREES_2024 * PARTS_MOTIF["humanitaire"] * 0.75 * ta.get("gain_emploi_d0", 0.0)
@@ -505,6 +573,7 @@ def gains_integration(sc: Scenario, env, ex) -> None:
 def programme(sc: Scenario, env, annees=None):
     """Programme M23 : applique l'écart de migrations aux exogènes de l'environnement."""
     import m23_regimes as G
+    import m8_modele as M8
     annees = annees or env.annees
     r = resultats(sc, range(min(annees) - 1, max(annees) + 1))
     dep = depenses_publiques(r)
@@ -527,13 +596,15 @@ def programme(sc: Scenario, env, annees=None):
             de = float(r.emplois[t])
             base_pa = float(pa[t])
             u_ref = float(cs.get(t, cs.iloc[-1]))
-            u_nouv = 100 * (1 - de / da) if da > 1e-9 else u_ref
+            u_nouv = 100 * (1 - de / da) if abs(da) > 1e-9 else u_ref
             pa[t] = base_pa + da
             cs[t] = (u_ref * base_pa + u_nouv * da) / (base_pa + da)
             # productivité moyenne par emploi (effet de composition) : log(1 + s·(eff − 1)), s = part des emplois
             emploi_ref = base_pa * (1 - u_ref / 100)
             s = de / (emploi_ref + de)
-            niveau = float(np.log(1 + s * (float(r.efficacite[t]) - 1)))
+            # RT-04 : effet de composition sur l'efficacité du travail ; M8 traite `productivite` comme une PGF ajoutée
+            # au potentiel puis amplifiée par l'ajustement du capital (×1/(1−α)) : on transmet (1 − α) × l'effet
+            niveau = (1 - M8.ALPHA_K) * float(np.log(1 + s * (float(r.efficacite[t]) - 1)))
             prod[t] = prod.get(t, 0.0) + (niveau - niveau_prec)
             niveau_prec = niveau
         ex.population_active, ex.chomage_structurel, ex.productivite = pa, cs, prod
@@ -590,7 +661,7 @@ def programme_demographique(solde_total: dict, env, nom: str | None = None):
         for t in range(min(ans), max(ans) + 1):
             out[t] = {s: P[s].copy() for s in P}
             cen = float(dem["smF"].get(t, dem["smF"].iloc[:, -1]).sum() + dem["smH"].get(t, dem["smH"].iloc[:, -1]).sum())
-            delta = (cible[t] - cen / 1e3) if t in cible.index else 0.0
+            delta = (cible[t] - cen) / 1e3 if t in cible.index else 0.0     # milliers (RT-01 : unités homogènes)
             c = t if t in dem["marg_F"].columns else max(dem["marg_F"].columns)
             m = {"F": dem["marg_F"][c].reindex(ages).fillna(0).to_numpy(), "H": dem["marg_H"][c].reindex(ages).fillna(0).to_numpy()}
             tot = m["F"].sum() + m["H"].sum()
@@ -619,7 +690,7 @@ def programme_demographique(solde_total: dict, env, nom: str | None = None):
         pa = ex.population_active.copy()
         for t in pa.index:
             if t in D:
-                pa[t] = pa[t] + (D[t]["F"] * taux("F", t)).sum() + (D[t]["H"] * taux("M", t)).sum()
+                pa[t] = pa[t] + (D[t]["F"] * taux("F", t)).sum() + (D[t]["H"] * taux("M", t)).sum()   # milliers
         ex.population_active = pa
 
     prog = G.Programme(nom or f"solde migratoire {solde_total}", appliquer, "variante démographique pure")
