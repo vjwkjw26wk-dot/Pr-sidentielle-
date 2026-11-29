@@ -129,7 +129,16 @@ def main():
             if not f.exists():
                 continue
             d = pickle.load(open(f, "rb"))
-            e = G.evaluer(env, reg, P.programme(d["traductions"]["A"]), ref=ref)
+            cache = R / "labo" / "banc" / "cache" / f"traduction_A_{c}_{env_h.empreinte()}.pkl"
+            if cache.exists():
+                trad = pickle.load(open(cache, "rb"))
+            else:      # traduction de la lecture A comme dans phase7/campagne.py (microsimulation OpenFisca calculée)
+                import m27_corpus as C
+                liste, _ = C.mesures(c, env.reference, "conforme")
+                trad = P.traduire([x[:3] for x in liste], env_h, f"{c}_A", microsimulation="calcul")
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                pickle.dump(trad, open(cache, "wb"))
+            e = G.evaluer(env, reg, P.programme(trad), ref=ref)
             annees = [DEBUT_PROG + h for h in HORIZONS_PROG]
             rc = {"effets": ecarts(e["variante"]["trajectoire"], b, annees)}
             enr = d["resultats"]["A"]

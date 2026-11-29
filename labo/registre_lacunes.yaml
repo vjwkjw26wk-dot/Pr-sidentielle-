@@ -475,3 +475,38 @@
     atteignable à droit constant, la borne levée seulement sous hypothèse juridique explicite.
   depend_de: [Veille]
   historique: ["2026-11-29 ouverture (Contradicteur)"]
+
+- id: MAC-03
+  titre: Absorption lente et incomplète des chocs d'offre de travail dans M8 (PIB trop rapide, chômage trop durable)
+  type: simplification
+  gravite: majeure
+  priorite: 1
+  statut: ouverte
+  description: "Test (labo/fiches/IMM/test_absorption.py) — choc permanent de −500 000 actifs en 2028 : chômage −1,2 pt
+    la 1re année, encore −0,32 pt après 18 ans (76 % du choc absorbé par l'emploi) ; PIB −0,67 % dès la 1re année.
+    Mésange (population active +1 %) : PIB +0,04 % à 1 an, +0,23 % à 5 ans, +0,88 % à long terme ; chômage +0,81 pt à
+    1 an puis retour à l'équilibre. M8 transmet donc le choc au PIB environ dix fois plus vite que Mésange et ne
+    l'absorbe pas entièrement en 20 ans. Insensible à la vitesse de fermeture (régimes lente / rapide / sur le
+    chômage). Effet sur le chantier immigration : la hausse du PIB par habitant après une baisse des entrées est
+    surestimée d'environ un facteur 2 à 20 ans (borne « absorption complète » publiée à côté)."
+  test_falsification: "Après correction, un choc de population active doit être absorbé à plus de 95 % à 15 ans et le
+    profil de PIB doit être dans l'intervalle Mésange (cible mesange2017_population_active de labo/confrontation/cibles.yaml)."
+  cible_externe: Mésange 2017, variante population active +1 %
+  historique: ["2026-11-29 ouverture (découverte en simulant les scénarios migratoires)"]
+
+- id: MAC-04
+  titre: Baisses du coût du travail sans effet durable sur l'activité (écart majeur à Mésange)
+  type: hypothese
+  gravite: majeure
+  priorite: 1
+  statut: ouverte
+  description: "Banc d'essai v1.0 : baisse des cotisations employeurs de 16 Md€ — multiplicateur 0,69 à 1 an, 0,56 à
+    5 ans, 0,30 à 10 ans, 0,10 à 19 ans. Mésange 2017 (1 pt de PIB) : 0,20 / 0,97 / 1,29 puis 1,73 à long terme (effet
+    d'offre durable par la boucle prix-salaires-chômage). Le modèle traite le choc surtout comme un choc de demande
+    transitoire ; l'effet de long terme sur l'emploi d'équilibre (chômage structurel, substitution capital-travail)
+    paraît absent ou très faible. Touche directement les programmes (cotisations, impôts de production : Horizons,
+    RN P15). Mésange documente lui-même une sensibilité forte (effet de long terme nul avec une courbe de Phillips)."
+  test_falsification: "Décomposer l'effet de long terme (σ, chômage structurel, prix) ; vérifier si le chômage
+    structurel réagit au coin socio-fiscal ; comparer à la variante Mésange « courbe de Phillips »."
+  cible_externe: mesange2017_cotisations_employeurs
+  historique: ["2026-11-29 ouverture (banc d'essai de la référence)"]

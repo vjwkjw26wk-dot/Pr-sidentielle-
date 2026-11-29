@@ -78,7 +78,7 @@ durée × âge), contre 5,0 points avant calage ; constante d'intégration τ = 
 |---|---|---|
 | Effets sur les salaires et l'emploi des natifs par qualification | estimations divergentes, identification locale, pas de marché du travail segmenté dans le modèle (v1.2 non reconstruite) | non représenté en v0.1 ; à ouvrir avec la segmentation du SMIC (V12-01) ; fourchette publiée [E] |
 | Logement : loyers, logement social, suroccupation | pas de bloc logement territorialisé ; élasticités françaises rares | mention qualitative ; données RP 2022 (HLM) à exploiter |
-| Réactions des flux aux conditions d'accueil (« aimant social ») | littérature fragile, résultats contradictoires | non représenté ; variante possible |
+| Réactions des flux aux conditions d'accueil (« aimant social ») | une étude bien identifiée (Danemark : Agersnap, Jensen et Kleven, 2020) trouve une réaction forte des entrées aux prestations ; transposabilité à la France inconnue | non représenté en v0.2 (la restriction des prestations est statique) ; variante à construire |
 | Prestations versées aux étrangers hors UE | pas de ventilation publique des montants CAF par nationalité | ordre de grandeur 11 % ± 3 points [H] ; part juridiquement protégée 35 % [H] |
 | Séjour irrégulier (stock, emploi non déclaré) | pas de mesure statistique directe ; l'AME en donne une borne | profil [H], signalé comme tel |
 | Capital humain des descendants, effets d'agglomération et d'innovation | horizon et identification | hors champ v0.1 |

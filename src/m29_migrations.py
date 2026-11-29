@@ -621,7 +621,8 @@ def programme(sc: Scenario, env, annees=None):
             # consommation publique en volume : M€ de 2024 → M€ courants (indexés sur le PIB nominal par habitant) →
             # volume aux prix de l'année de base (déflateur du PIB [H]) ; ajout absolu à l'indice (g_part = niveau de B)
             nominal = float(dep.conso_publique_Meur[t]) * float(idx.get(t, 1.0))
-            vol_B = nominal / (float(deflateur[t]) / float(deflateur[B]))
+            defl_B = float(mod.macro.pib_cp[B]) / float(mod.macro.pib[B])        # année de base (observée)
+            vol_B = nominal / (float(deflateur[t]) / defl_B)
             cp[t] = cp[t] + cp_B * vol_B / g_part
             aj[t] = aj.get(t, 0.0) + float(dep.prestations_Meur[t]) * float(idx.get(t, 1.0))
         ex.conso_publique, ex.ajust_prestations = cp, aj
