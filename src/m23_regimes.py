@@ -174,6 +174,13 @@ REGIME_PRINCIPAL = "R2"
 # long terme de la variante population active (0,89 contre 0,88) et la variante cotisations à 10 ans (1,30 contre 1,29).
 # La v0.8 estimait ρ = 0,2 pour la fermeture sur l'écart de PIB avec anticipation (θ) : concept différent.
 RHO_V2 = 0.10
+# refonte v2 (V2-02) : maintien dans l'emploi des seniors après un relèvement de l'âge (part k de M9, estimée) [E] ;
+# False = variante « absorption par le marché du travail » (comportement de la v1.2 et de la première version de p5)
+RETENTION_SENIORS_V2 = True
+# refonte v2 : progressivité de l'IR en écart à la référence dans les configurations p5 (False : élasticité unitaire, v1.2)
+PROGRESSIVITE_V2 = True
+# refonte v2 (V2-01) : fermeture explicite p5x
+P5X_ELAST_X, P5X_ELAST_M, P5X_MU_IMPORT = -1.0, 0.6, 1.0
 # refonte v2 : effet d'un point d'écart de chômage sur la croissance du salaire, recalibré pour que la semi-élasticité de
 # long terme implicite β = γ/λ (λ ré-estimé avec γ) égale celle de Mésange 2017 (0,018) [C/L] ; v1.2 : −0,004 (β = 0,044)
 PHILLIPS_V2 = -0.0019
@@ -197,7 +204,9 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                   "p4_prix_v09": lambda: M8.configurer_phase4(prix_va="v09", tension_prix="v09"),
                   # refonte v2 : marché du travail endogène ; β = γ/λ = 0,018 (Mésange 2017) au central, 0,044 (v1.2) en variante
                   "p5": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2)),
-                  "p5_beta044": lambda: M8.configurer_phase4(marche_travail="ws")}
+                  "p5_beta044": lambda: M8.configurer_phase4(marche_travail="ws"),
+                  "p5abs": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2)),
+                  "p5x": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2))}
 
 
 class Environnement:
@@ -220,11 +229,24 @@ class Environnement:
         mod = M8.Modele(base)
         R = RF.compte_reference(mod, range(base + 1, fin + 1), journal=lambda *a: None, convention=convention)
         env = cls(conf, convention, mod, R, fin)
-        if conf in ("p5", "p5_beta044"):
+        if conf in ("p5", "p5_beta044", "p5x", "p5abs"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)
             env.R["exogenes"].fermeture_ecart = RHO_V2
+            env.R["exogenes"].retention_seniors = RETENTION_SENIORS_V2 and conf != "p5abs"
+        if conf == "p5x":
+            # refonte v2 (V2-01) : fermeture EXPLICITE, sans supplément Z : élasticités-prix du commerce relevées
+            # (exportations −1,0 ; importations 0,6 à long terme) [L, sensibilité : estimations de M7 −0,59 et 0,16],
+            # effet des tensions sur les importations (μ = 1) [H] et pente des prix sur l'écart de production ×2 [H] ;
+            # à utiliser avec la règle de la BCE (regime(..., monetaire="bce")). Les équations modifiées s'appliquent dès
+            # 2026 : la trajectoire de référence diffère légèrement de p5 au-delà de l'horizon observé.
+            ex = env.R["exogenes"]
+            ex.fermeture_ecart = 0.0
+            pe = mod.eq["exportations"].res.params.copy(); pe["dlprel"] = P5X_ELAST_X
+            pm = mod.eq["importations"].res.params.copy(); pm["lprel_1"] = -P5X_ELAST_M * -pm["lm_1"]
+            ex.parametres_alternatifs = {"debut": 2026, "params": {"exportations": pe, "importations": pm}}
+            ex.mu_import, ex.kappa_prix = P5X_MU_IMPORT, 2 * M8.KAPPA_PRIX
         return env
 
     def reference_monetaire(self, taux_court_reference="observe") -> pd.DataFrame:
@@ -450,6 +472,8 @@ def simuler(env: Environnement, reg: Regime, prog: Programme = PROGRAMME_NUL, ef
         ex.ustar_reference = {int(t): float(cs0.get(t, cs0.iloc[-1])) for t in ref_traj.index}
         ex.u_reference[env.mod.B] = float(env.mod.macro.chomage[env.mod.B])
         ex.ustar_reference[env.mod.B] = float(cs0.get(env.mod.B, cs0.iloc[0]))
+        if PROGRESSIVITE_V2 and "fp_base_ir_reelle_actif" in ref_traj:
+            ex.base_ir_reference = ref_traj.fp_base_ir_reelle_actif.to_dict()
     comp = {k: v for k, v in reg.structurels.items() if STRUCTURELS[k][0] == "comportements"}
     if comp:
         ex.comportements = {**(ex.comportements or {}), **comp}

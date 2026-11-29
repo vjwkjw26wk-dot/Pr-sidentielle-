@@ -119,3 +119,46 @@ def test_critere_absorption_mac03(envs, refs):
     b = ref["trajectoire"]
     pa42 = float(p5.R["exogenes"].population_active[2042])
     assert (a.emploi[2042] - b.emploi[2042]) / (-0.01 * pa42) / (1 - b.chomage[2042] / 100) > 0.95
+
+
+def test_progressivite_ir(envs, refs):
+    """Une hausse du revenu réel par actif relève l'IR plus que proportionnellement (en écart à la référence)."""
+    p5, ref = envs[1], refs[1]
+
+    def coin(mod, ex):
+        ex.niveaux = {**(ex.niveaux or {}), "coin_socio_fiscal": pd.Series({t: (-0.016 if t >= 2028 else 0.0) for t in ex.population_active.index})}
+    a = G.evaluer(p5, G.regime("R2"), G.Programme("coin", coin), ref=ref)["variante"]["trajectoire"]
+    b = ref["trajectoire"]
+    t = 2037
+    sens = np.sign(np.log(a.fp_base_ir_reelle_actif[t] / b.fp_base_ir_reelle_actif[t]))
+    assert sens != 0 and np.sign(a.fp_progressivite_ir[t]) == sens
+    assert float(b.fp_progressivite_ir.abs().max()) == 0.0          # aucune correction dans la référence
+
+
+def test_p5x_sans_supplement_z():
+    """Fermeture explicite : aucun supplément Z en écart à la référence."""
+    env = G.Environnement.charger("p5x", "part_constante")
+    reg = G.regime("R2", monetaire="bce")
+    ref = G.simuler(env, reg)
+
+    def pa(mod, ex):
+        M30.poser(ex, "autres", {t: (-0.01 * float(ex.population_active[t]) if t >= 2028 else 0.0) for t in ex.population_active.index})
+    a = G.evaluer(env, reg, G.Programme("pa", pa), ref=ref)["variante"]["trajectoire"]
+    b = ref["trajectoire"]
+    assert float((a.supplement_demande_fermeture - b.supplement_demande_fermeture).abs().max()) < 1e-6
+    assert a.pib[2046] < b.pib[2046]
+
+
+def test_v202_maintien_seniors():
+    """V2-02 : en p5, les seniors maintenus en activité (part k de M9) sont comptés en emploi : le relèvement de l'âge
+    légal ne crée pas de chômage durable (< 0,3 point en 2046) ; en variante p5abs, il en crée (> 0,5 point)."""
+    import m25_programmes as P
+    eh = G.Environnement.charger("p5_beta044", "historique")
+    tr = P.traduire({"age_legal": 65}, eh, "age65_test", microsimulation="reprise", statique=None, debuts={"age_legal": 2028})
+    du = {}
+    for conf in ("p5", "p5abs"):
+        env = G.Environnement.charger(conf, "part_constante")
+        reg = G.regime("R2"); ref = G.simuler(env, reg)
+        a = G.evaluer(env, reg, P.programme(tr), ref=ref)["variante"]["trajectoire"]
+        du[conf] = float(a.chomage[2046] - ref["trajectoire"].chomage[2046])
+    assert abs(du["p5"]) < 0.3 and du["p5abs"] > 0.5, du

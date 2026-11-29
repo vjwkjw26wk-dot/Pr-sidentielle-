@@ -63,10 +63,10 @@ SCENARIOS["RN paquet (traduction hypothétique)"] = M.Scenario(
 ANNEES = (2031, 2036, 2046)
 
 
-def main(noms=None):
+def main(noms=None, conf="p4"):
     t0 = time.time()
-    env = G.Environnement.charger("p4", "part_constante")
-    reg = G.regime("R2")
+    env = G.Environnement.charger(conf, "part_constante")          # refonte v2 : p4 (v1.2), p5, p5x
+    reg = G.regime("R2", monetaire="bce") if conf == "p5x" else G.regime("R2")
     ref = G.simuler(env, reg)
     b = ref["trajectoire"]
     pop_ref = M._population_reference()
@@ -92,11 +92,15 @@ def main(noms=None):
                          "prestations_directes_Md24": float(dep.prestations_Meur[t] / 1e3)})
         print(f"{nom} {time.time() - t0:.0f} s", flush=True)
     df = pd.DataFrame(rows)
-    suffixe = "" if not noms else "_" + "_".join(noms)
+    suffixe = ("" if not noms else "_" + "_".join(noms)) + ("" if conf == "p4" else f"_{conf}")
     df.to_csv(OUT / f"scenarios{suffixe}.csv", index=False)
     print(df.round(2).to_string())
     return df
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or None)
+    a = sys.argv[1:]
+    conf = "p4"
+    if "--conf" in a:
+        i = a.index("--conf"); conf = a[i + 1]; a = a[:i] + a[i + 2:]
+    main(a or None, conf)

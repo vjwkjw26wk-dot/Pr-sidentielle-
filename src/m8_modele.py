@@ -39,6 +39,8 @@ PART_K_ANTICIPATION = 1.0  # v0.8 : part du capital dans l'écart de potentiel a
 THETA_ANTICIPATION = 0.75 # v0.8 : estimé par la durée des écarts de production (phase31/estimation_theta.py), plage 0,5-1,0 ; v0.7 : 1,5 v0.7 : demande alignée sur les révisions du PIB potentiel (revenu permanent) ; 1,5 ferme l'écart des chocs d'offre en rampe (tests 1,0 / 1,5 / 2,0, phase3/test_fermeture.py) [H]
 AMORTI_PRODUCTION = 0.0  # v0.8 (0,3 en v0.7, choix fondé sur un défaut de code) ; v0.7 : terme proportionnel de la fermeture sur l'écart de production (vérifié par simulation)
 AMORTI_FERMETURE = 0.0   # v0.8 : identique au terme proportionnel de la fermeture sur l'écart de production (0,3 avant) ; terme proportionnel du correcteur, limite les dépassements (calibré par simulation)
+PROG_IR_ELAST = 1.8   # refonte v2 : élasticité de l'IR à sa base (ordre de grandeur des estimations OCDE pour la France) [L]
+PROG_PART_IR = 0.35   # part de l'IR dans les impôts courants des ménages (2024 : ≈ 94 Md€ sur ≈ 270 Md€) [D, ordre de grandeur]
 SIGMA_W = 1.0   # refonte v2 : élasticité de long terme du coût salarial cible au coin socio-fiscal (Mésange 2017 : 1, imposé) [L]
 OKUN = 1.5      # points de PIB par point de chômage (ordre de grandeur des estimations françaises de la loi d'Okun)
 # ---- Version 0.7 (phase 3) : bloc d'offre et fermeture par l'écart de production -------------------------------------
@@ -235,6 +237,8 @@ class Exogenes:
     lpgf: pd.Series = None                 # v0.7 : log de la productivité globale des facteurs de la référence (bloc d'offre) ;
     #                                        None = fermeture sur l'écart de chômage (v0.6, utilisée pour caler la référence)
     fermeture_mode: str = "production"     # "production" (v0.7) ou "chomage" (v0.6)
+    base_ir_reference: dict = None         # refonte v2 : base réelle par actif de la référence (progressivité en écart)
+    retention_seniors: bool = False        # refonte v2 (V2-02) : voir Modele._extra
     fermeture_ecart: float = None          # refonte v2 (p5) : vitesse ρ de la fermeture EN ÉCART À LA RÉFÉRENCE. La trajectoire
     #                                        de référence garde sa fermeture calibrée (supplément Z de référence, exogène dans la
     #                                        variante) ; la variante ajoute ρ × Σ [(u − u*) − (u − u*)_réf] (u* endogène).
@@ -1301,8 +1305,11 @@ class Modele:
 
     @staticmethod
     def _extra(ex, nom, t):
-        if nom == "emploi_additionnel" and ex.fermeture_offre:
+        if nom == "emploi_additionnel" and ex.fermeture_offre and not getattr(ex, "retention_seniors", False):
             return 0.0      # avec fermeture d'offre, les actifs supplémentaires sont absorbés par la production
+        # refonte v2 (V2-02) : `retention_seniors` — la part k des actifs seniors supplémentaires reste dans son emploi
+        # (estimation sur le relèvement de 2010) ; elle est comptée en emploi et en masse salariale, la fermeture ne porte
+        # que sur la part restante. Limite : leur valeur ajoutée n'est pas ajoutée au PIB (PIB sous-estimé).
         v = getattr(ex, nom, None)
         return 0.0 if v is None else float(v.get(t, 0.0))
 
@@ -1369,6 +1376,15 @@ class Modele:
             soc_out = {k: v for k, v in soc_out.items()}
         mm = ex.mesure_menages or {}
         d5_men = (ab.d5rec - is0) * (mb.d1 * masse + A["ebe"][t] + A["d4"][t] + mb.d62 * prest) / (mb.d1 + mb.ebe + mb.d4 + mb.d62)
+        # refonte v2 : progressivité de l'impôt sur le revenu, en écart à la référence (barème indexé sur les prix : seule la
+        # croissance du revenu réel par actif relève le taux moyen). Élasticité de l'IR à sa base PROG_IR_ELAST [L],
+        # part de l'IR dans les impôts courants des ménages PROG_PART_IR [D].
+        base_nom = (mb.d1 * masse + A["ebe"][t] + A["d4"][t] + mb.d62 * prest)
+        base_reelle_actif = base_nom / pc / float(ex.population_active[t])
+        prog_ir = 0.0
+        if getattr(ex, "base_ir_reference", None) is not None and t in ex.base_ir_reference:
+            prog_ir = (PROG_IR_ELAST - 1) * PROG_PART_IR * d5_men * np.log(base_reelle_actif / float(ex.base_ir_reference[t]))
+            d5_men += prog_ir
         d5_men += mm.get("impots", 0.0) * self._idx_mesure(mm, pib_nom, t) + _niv(ex, "impots_menages_pib", t) / 100 * self.macro.pib_cp[self.B] * pib_nom
         d2 = ab.d2rec * cons_nom * (1 + _niv(ex, "impots_produits", t))
         d61 = ab.d61rec * masse * (1 if ex.taux_cotisations is None else float(ex.taux_cotisations.get(t, 1.0)))
@@ -1377,8 +1393,9 @@ class Modele:
         d1p = ab.d1pay * self._idx_w_public(A, t, w) * (n_nm / self.n_nm0) * (1 + _niv(ex, "salaire_public", t))
         g_vol = float(ex.conso_publique[t]) / float(ex.conso_publique[B])
         p3_autres = (ab.p3 - ab.d1pay) * g_vol * pc / A["pc"][B]
+        are_t = self._are(ex, t, niv, A, emploi_t)
         d62 = ab.d62pay * prest + self._extra(ex, "ajust_prestations", t) + mm.get("prestations", 0.0) * self._idx_mesure(mm, pib_nom, t) \
-            + self._are(ex, t, niv, A, emploi_t)
+            + are_t
         if SPEC["dette"] == "cohortes":
             d41 = self._charge_cohortes(t, niv, ex, pc, A)
             niv["taux_app"] = d41 / niv["dette"]
@@ -1411,7 +1428,12 @@ class Modele:
                     taux_apparent=niv["taux_app"] * 100,
                     # phase 4.2 : marges des branches marchandes (EBE approché = VA nominale − coût du travail employeur)
                     ebe_marchand=ebe_m, va_marchande_nom=sum(q_br[b] * pva[b] for b in self.BR),
-                    taux_marge=100 * ebe_m / sum(q_br[b] * pva[b] for b in self.BR), **soc_out)
+                    taux_marge=100 * ebe_m / sum(q_br[b] * pva[b] for b in self.BR),
+                    # refonte v2 (V2-02) : composantes publiées pour la décomposition des soldes
+                    fp_impots_menages=d5_men, fp_autres_recettes=autres_r, fp_remunerations_publiques=d1p,
+                    fp_conso_publique_hors_remun=p3_autres, fp_autres_depenses=autres_d, fp_are=are_t,
+                    fp_pensions_ajust=self._extra(ex, "ajust_prestations", t), fp_prestations_base=ab.d62pay * prest,
+                    fp_base_ir_reelle_actif=base_reelle_actif, fp_progressivite_ir=prog_ir, **soc_out)
 
 
 def exogenes_observes(mod: Modele, annees) -> Exogenes:

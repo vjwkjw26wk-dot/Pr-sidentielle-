@@ -126,6 +126,7 @@ def main():
     ap.add_argument("--option", default=None)
     ap.add_argument("--sans-programmes", action="store_true")
     ap.add_argument("--conf", default="p4", help="configuration de l'environnement : p4 (v1.2) ou p5 (refonte v2)")
+    ap.add_argument("--monetaire", default=None, help="régime monétaire (bce) ; p5x : bce par défaut")
     ap.add_argument("--etendu", action="store_true", help="chocs étendus (TVA, SMIC, âge, population active, migrations)")
     ap.add_argument("--version", default="v12", choices=["v10", "v12"],
                     help="traductions des programmes : v1.0 (AUDIT désactivé) ou v1.2 (AUDIT central)")
@@ -139,7 +140,7 @@ def main():
         opt = importlib.util.module_from_spec(spec); spec.loader.exec_module(opt)
         if hasattr(opt, "preparer"):
             opt.preparer(env, env_h)
-    reg = G.regime("R2")
+    reg = G.regime("R2", **({"monetaire": a.monetaire or "bce"} if (a.monetaire or a.conf == "p5x") else {}))
     res = {"etiquette": a.etiquette, "configuration": a.conf, "version_traductions": a.version, "empreintes": empreintes(), "environnement": env.empreinte(),
            "option": a.option, "regime": reg.description()}
     ref = G.simuler(env, reg)
