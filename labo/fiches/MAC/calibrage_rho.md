@@ -58,7 +58,7 @@ anticipation θ). À 0,2, l'économie dépasse le long terme de Mésange (1,09 p
   l'horizon de 20 ans. Dans le modèle, le chômage baisse de 0,68 point pour 16 Md€ (0,94 pour 1 pt de PIB, contre 1,51
   dans Mésange). β est le paramètre décisif : avec β = 0,044 (pente v1.2), l'effet de long terme est divisé par environ 2,4.
 
-**Critère de MAC-03 non atteint (« absorption > 95 % à 15 ans »).** L'absorption est de 70 % à 15 ans et de 77 % à 19 ans
+**Critère de MAC-03 non atteint (« absorption > 95 % à 15 ans »).** L'absorption est d'environ 70 % à 15 ans et de 73 % à 19 ans
 pour ρ = 0,10. Le critère est en tension avec le profil de Mésange lui-même : à 5 ans, Mésange n'atteint que 26 % de son
 effet de long terme. Le profil de Mésange est donc retenu comme critère principal, et le critère d'absorption est
 documenté comme non atteint.

@@ -275,15 +275,14 @@ def construire(scenario: dict, mod, central=None, journal=None):
         base9 = R9.liens_m8(mod, ans, "actuelle", "actuelle", act, pens, k)
         fact = (l9["population_active"] / base9["population_active"]).reindex(var.population_active.index).fillna(1.0)
         if M8.SPEC.get("marche_travail") == "ws":
-            # refonte v2 (M30, M31) : les actifs seniors supplémentaires entrent par la composante « retraites » de la
-            # population active ; leur emploi n'est plus imposé hors équations (emploi_additionnel) : il résulte du
-            # marché du travail. La part (1 − k) qui reste au chômage à l'état stationnaire (k estimé sur le relèvement
-            # de 2010, 60-64 ans) relève le chômage structurel de composition.
+            # refonte v2 (M30) : les actifs seniors supplémentaires entrent par la composante « retraites » de la population
+            # active. Une part k (0,89, estimée sur le relèvement de 2010 : Δ emploi / Δ activité des 60-64 ans, 2010-2019)
+            # reste dans son emploi : c'est un maintien dans l'emploi existant, non une offre de travail à absorber par les
+            # salaires ; elle est comptée en emploi (emploi_additionnel). La part (1 − k) rejoint le chômage et est absorbée
+            # par le marché du travail (pas de chômage structurel de composition permanent : hypothèse abandonnée, voir V2-02).
             import m30_population_active as M30
-            dpa = var.population_active * (fact - 1)
-            M30.poser(var, "retraites", dpa)
-            var.chomage_structurel = pd.Series({a: u + 100 * (1 - k) * float(dpa.get(a, 0.0)) / float(var.population_active[a])
-                                                for a, u in var.chomage_structurel.items()})
+            M30.poser(var, "retraites", var.population_active * (fact - 1))
+            var.emploi_additionnel = l9["emploi_additionnel"]
         else:
             var.population_active = var.population_active * fact
             var.emploi_additionnel = l9["emploi_additionnel"]
