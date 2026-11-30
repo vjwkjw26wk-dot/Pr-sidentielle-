@@ -595,3 +595,50 @@
     d'emplois en 2046 ; le reste est une baisse du chômage (−1,3 à −1,4 pt). Les gains de PIB par habitant et de solde
     des scénarios restrictifs reposent en partie sur cette absorption incomplète."
   historique: ["2026-11-29 ouverture (scénarios M29 en p5 et p5x)"]
+
+- id: V3-01
+  titre: Moteur macro-micro dynamique (population qui vieillit, OpenFisca annuel, boucle de consommation)
+  type: omission
+  gravite: majeure
+  priorite: 1
+  statut: integre
+  description: "M32 (démographie et ménages), M33 (statuts et revenus), M34 (OpenFisca annuel en législation indexée,
+    mesures des programmes, boucle de consommation). Remplace, pour les résultats distributifs et générationnels, la
+    distribution statique (M10) et hybride (M16) ; doc 36, rapport 37."
+  test_falsification: "année de base identique à M10 (< 1 %) ; décès et naissances avant calage à ±8 % de l'Insee ;
+    chômage micro = macro × rapport de base (±0,3 pt) ; revenu disponible micro et macro : écart de croissance < 3 % sur
+    douze ans ; boucle convergente (< 200 M€)"
+  historique: ["2026-11-30 intégration (branche moteur-dynamique)"]
+
+- id: V3-02
+  titre: Carrières sans historique et pensions liquidées sans durée d'assurance
+  type: simplification
+  gravite: moderee
+  priorite: 2
+  statut: ouverte
+  description: "La population de départ n'a pas d'historique de carrière (EIC, EIR non ouverts) : pension = 72 % du
+    dernier salaire de référence, sans décote, surcote ni minimum contributif individuels. Les effets d'une réforme des
+    retraites sur la pension individuelle passent seulement par la date de liquidation."
+  historique: ["2026-11-30 ouverture"]
+
+- id: V3-03
+  titre: Formation des couples et des ménages simplifiée
+  type: simplification
+  gravite: mineure
+  priorite: 3
+  statut: ouverte
+  description: "Mises en couple par appariement d'âge des personnes vivant seules, séparations à taux unique, pas de
+    mariage ni de Pacs simulés (nouveaux couples en foyers fiscaux distincts). Dérive mesurée : part des personnes seules
+    38 % → 43 % et taille moyenne des ménages 2,15 → 2,06 en dix ans (Insee : baisse plus lente)."
+  historique: ["2026-11-30 ouverture"]
+
+- id: V3-04
+  titre: Effets démographiques des programmes non chiffrés par le corpus
+  type: hypothese
+  gravite: moderee
+  priorite: 2
+  statut: variante
+  description: "Le moteur accepte des hypothèses démographiques par monde (solde migratoire, fécondité). Aucun
+    programme du corpus ne quantifie des flux ; aucune élasticité robuste de la fécondité aux prestations familiales
+    n'est retenue. Les effets démographiques sont publiés en variantes explicitement hypothétiques, jamais au central."
+  historique: ["2026-11-30 ouverture"]

@@ -58,6 +58,7 @@ ANNEES = tuple(range(2025, 2037))
 PRESTATIONS = ("rsa", "ppa", "af", "aide_logement")
 RECOURS = {"rsa": 0.68, "ppa": 0.66, "af": 1.0, "aide_logement": 1.0}      # M10 (recours apparent en masse)
 MOIS = "2024-10"
+PART_UE_ENTREES = 0.20
 COLS_OF = ["men", "foyer", "role", "LPRM", "NUMF", "LIENF", "age", "STAT_CONJ", "TACT", "STAT", "STOCD", "SURF",
            "DEPT", "EMPL", "salaires", "pensions", "per", "poids", "ETUD", "GS", "SEXE"]
 
@@ -122,7 +123,9 @@ def openfisca(P: pd.DataFrame, F: pd.DataFrame, deflateur: float, reforme: dict 
     env.pop("M4_REFORME", None)
     if reforme:
         f = TMP / f"reforme_{nom}.json"
-        f.write_text(json.dumps({"debut": "2024-01-01", "parametres": _reforme_2024(reforme["parametres"])}), encoding="utf-8")
+        deb = str(reforme.get("debut", "2024-01-01"))
+        deb = "2024-01-01" if deb[:4] > "2024" else deb
+        f.write_text(json.dumps({"debut": deb, "parametres": _reforme_2024(reforme["parametres"])}), encoding="utf-8")
         env["M4_REFORME"] = str(f)
     code = (f"import sys; sys.path[:0]=[{str(RACINE / 'src')!r},{str(RACINE / 'tests')!r}]; "
             f"import m34_moteur_dynamique as M; M._travailleur({str(e)!r}, {str(s)!r})")
@@ -137,12 +140,13 @@ def openfisca(P: pd.DataFrame, F: pd.DataFrame, deflateur: float, reforme: dict 
 
 
 def _reforme_2024(par: dict) -> dict:
-    """Les dates d'effet des paramètres sont ramenées au 1er janvier 2024 (législation 2024 réformée, appliquée aux
-    années où la mesure est en vigueur)."""
+    """Législation 2024 réformée : les dates d'effet postérieures à 2024 sont ramenées au 1er janvier 2024 (la réforme
+    est appliquée aux années où la mesure est en vigueur) ; les dates de 2024 (ex. RSA au 1er octobre, après la
+    revalorisation d'avril) sont conservées."""
     out = {}
     for k, v in par.items():
-        if isinstance(v, dict):
-            v = {kk: vv for kk, vv in v.items() if kk != "debut"}
+        if isinstance(v, dict) and "debut" in v and str(v["debut"])[:4] > "2024":
+            v = {**v, "debut": "2024-01-01"}
         out[k] = v
     return out
 
@@ -202,6 +206,13 @@ def niveau_de_vie(P: pd.DataFrame, F: pd.DataFrame, of: dict, mesures: dict, t: 
     rfr = ir.rfr.groupby(foy.reindex(ir.index)).sum()
     irn = ir.ir_net.groupby(foy.reindex(ir.index)).sum()
     pr = of["prest"].reindex(uc.index).fillna(0.0)
+    # condition de résidence (RSA et prime d'activité) : cinq ans de titre de séjour pour les ressortissants hors UE
+    # [D : CASF L262-4] ; les ménages d'immigrés arrivés depuis moins de cinq ans n'y ont droit que pour la part UE des
+    # entrées (20 %, M29)
+    rec = v[(v.origine == "migrant") & (v.entree > t - 5)].men.unique()
+    if len(rec):
+        for c in ("rsa", "ppa"):
+            pr.loc[pr.index.isin(rec), c] *= PART_UE_ENTREES
     if mesures.get("aides_logement") and t >= mesures["aides_logement"][1]:
         pr["aide_logement"] = pr["aide_logement"] * mesures["aides_logement"][0]
     M = pd.DataFrame(index=uc.index)
@@ -296,9 +307,13 @@ def simuler_monde(monde: Monde, etat0: dict, annees=ANNEES, journal=print, of_an
     etat["rapports"] = rapports
     decohab = M32.profil_decohabitation(P)
     union = M32.profil_union(P)
-    base_act = M33.base_activite(P)
-    mats = M33.matrice_annuelle()
     macro = preparer_macro(monde.macro)
+    # le recensement compte les chômeurs DÉCLARÉS (taux de 11 % parmi les 15-74 ans), la macro le chômage BIT (7,4 %) :
+    # le taux de l'échantillon suit le taux macroéconomique dans un rapport constant (celui de l'année de base), ce qui
+    # garde le concept du recensement, cohérent avec les revenus attribués aux chômeurs par M4
+    base_act = M33.base_activite(etat["P"])
+    etat["rapport_chomage"] = base_act["u_total"] / (float(macro.chomage[ANNEE_BASE]) / 100)
+    mats = M33.matrice_annuelle()
     res = {"menages": {}, "personnes": {}, "journal_demo": [], "journal_m33": [], "of_total": {}}
     of_annees = set(of_annees or annees) | {ANNEE_BASE}
     # année de base : niveau de vie statique (législation 2024, revenus 2024)
@@ -342,6 +357,7 @@ def simuler_monde(monde: Monde, etat0: dict, annees=ANNEES, journal=print, of_an
                 f"{time.time() - t0:.0f} s")
     res["journal_demo"] = etat["journal"]
     res["journal_m33"] = etat.get("journal_m33", [])
+    res["rapport_chomage"] = etat.get("rapport_chomage")
     res["etat_final"] = {"P": etat["P"][["id", "men", "age", "sexe", "generation", "etat", "origine", "vivant", "poids"]]}
     return res
 

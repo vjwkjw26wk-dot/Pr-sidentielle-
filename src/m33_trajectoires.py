@@ -14,15 +14,15 @@ l'âge d'ouverture des droits (moins deux ans de départs anticipés) liquident 
    - actifs par cellule = population de la cellule × taux d'activité de base de l'échantillon × évolution du taux
      d'activité par âge de M30/M9 sous la règle de retraite du monde (avec la transmission 0,6 de M31), puis mise à
      l'échelle pour que le total suive la population active du modèle macroéconomique du monde ;
-   - chômeurs = actifs × taux de chômage macroéconomique × risque relatif de la cellule (structure de l'échantillon
-     de base).
+   - chômeurs = actifs × taux de chômage macroéconomique × rapport chômage déclaré (recensement) / chômage BIT de
+     l'année de base × risque relatif de la cellule (structure de l'échantillon de base).
    L'alignement garantit la cohérence avec les agrégats ; il ne constitue pas une validation.
-3. Revenus d'activité : les salaires des personnes restées en emploi progressent avec un profil d'âge concave [L :
-   profils transversaux de salaire par âge, Insee, base Tous salariés] et un aléa individuel ; ceux des entrants en
+3. Revenus d'activité : les salaires des personnes restées en emploi progressent selon la pente du profil transversal
+   salaire-âge de l'échantillon de base (log du salaire moyen par âge, lissé) et un aléa individuel ; ceux des entrants en
    emploi valent 75 % du salaire moyen de leur cellule (M16) ; la masse salariale par personne en emploi est ensuite
    alignée sur le salaire moyen par tête du modèle macroéconomique (écart du monde compris).
 4. Revenus des chômeurs (allocations et revenus d'activité de l'année) : 64 % du dernier salaire la première année,
-   40 % ensuite (calé sur l'année de base ; L : Unédic pour la décroissance). Comme dans la microsimulation statique,
+   50 % ensuite (calé sur l'année de base ; L : Unédic pour la décroissance). Comme dans la microsimulation statique,
    ils sont comptés avec les salaires imposables (cases 1AP).
 5. Pensions : liquidation à 72 % du dernier salaire de référence revalorisé [L : DREES, taux de remplacement net
    médian ≈ 75 % pour la génération 1950] ; personnes sans salaire de référence : 70 % du minimum vieillesse [H].
@@ -41,18 +41,18 @@ from m32_population_dynamique import uniforme
 ETATS = ("E", "U", "I")
 GROUPES_ACT = [(15, 19), (20, 24), (25, 29), (30, 34), (35, 39), (40, 44), (45, 49), (50, 54), (55, 59), (60, 61),
                (62, 63), (64, 64), (65, 66), (67, 69), (70, 74)]
-SALAIRE_EMBAUCHE = 0.75
+SALAIRE_EMBAUCHE = 0.85         # relatif au salaire moyen de la cellule sexe × âge [L : écart des salaires d embauche aux salaires de même âge, Insee]
 TAUX_ARE = 0.57
 PART_INDEMNISEE = {1: 0.60, 2: 0.25}
 TAUX_REMPLACEMENT = 0.72
 ASPA_2024 = 1_012.02 * 12          # minimum vieillesse, personne seule (2024)
-SIGMA_SALAIRE = 0.10                # aléa annuel du salaire des personnes restées en emploi [H]
+SIGMA_SALAIRE = 0.05                # aléa annuel permanent du salaire des personnes restées en emploi [H : variance des chocs permanents ≈ 0,0025 par an, bas de la fourchette de la littérature]
 PERSISTANCE_EMPLOI = 0.95
 # Revenu de remplacement d'un chômeur (allocations et revenus d'activité de l'année, comptés comme salaires imposables
 # dans la microsimulation statique) en part du dernier salaire annuel : 1re année 0,64, ensuite 0,40. Calé pour que la
 # masse des revenus des chômeurs reste proche de celle de l'année de base (revenu moyen des chômeurs du recensement ≈
-# 0,64 du salaire moyen) avec une baisse de la part indemnisée avec l'ancienneté [calibré ; L : Unédic pour le sens].
-REMPLACEMENT_CHOMAGE = {1: 0.64, 2: 0.40}
+# 0,64 du salaire moyen) avec une baisse de la part indemnisée avec l'ancienneté (0,50 ensuite) [calibré ; L : Unédic pour le sens].
+REMPLACEMENT_CHOMAGE = {1: 0.64, 2: 0.50}
 
 
 def profil_age_salaire(age) -> np.ndarray:
@@ -173,7 +173,32 @@ def base_activite(P: pd.DataFrame) -> dict:
     for k in out:
         out[k]["risque"] = out[k]["chomage"] / u_tot
     out["u_total"] = u_tot
+    # profil de croissance du salaire avec l'âge = pente du profil transversal de l'échantillon de base (log du salaire
+    # moyen par âge, lissé) : en régime permanent, les personnes restées en emploi progressent de cette pente plus la
+    # croissance générale, et l'effet de composition (entrées de jeunes, sorties de seniors) reste celui de la base
+    e = v[(v.etat == "E") & v.age.between(16, 74)]
+    m = (e.salaires * e.poids).groupby(e.age).sum() / e.poids.groupby(e.age).sum()
+    lg = np.log(m.clip(lower=1.0)).rolling(9, center=True, min_periods=3).mean()
+    out["profil_salaire"] = lg.diff().shift(-1).reindex(range(15, 75)).fillna(0.0).clip(-0.02, 0.10)
     return out
+
+
+def reclasser_base(P: pd.DataFrame, u_cible: float, annee: int = 2024) -> dict:
+    """Le recensement compte 3,6 millions de chômeurs déclarés parmi les 15-74 ans, contre 2,3 à 2,4 millions au sens du
+    BIT : une partie des chômeurs déclarés appartient au « halo » du chômage (inactifs au sens du BIT). Avant toute
+    dynamique, une part tirée au hasard des chômeurs déclarés de chaque cellule est reclassée en inactivité pour que le
+    taux de chômage de l'échantillon égale le taux macroéconomique de l'année de base (la structure par âge et sexe du
+    chômage est conservée). Les revenus de l'année de base ne changent pas (identité avec la microsimulation
+    statique) ; le salaire de référence est conservé pour un retour à l'emploi."""
+    v = P.vivant & P.age.between(15, 74)
+    E = float(P.poids[v & (P.etat == "E")].sum())
+    U = float(P.poids[v & (P.etat == "U")].sum())
+    u0 = U / (E + U)
+    part = max(0.0, 1 - u_cible * E / ((1 - u_cible) * U))       # U' = u·E/(1 − u)
+    idx = P.index[v & (P.etat == "U")]
+    sel = idx[uniforme(P.id[idx], annee, "transition") < part]
+    P.loc[sel, "etat"] = "I"
+    return {"taux_recensement": u0, "taux_cible": u_cible, "part_reclassee": part, "reclasses_pondere": float(P.poids[sel].sum())}
 
 
 def annee(etat: dict, t: int, macro: pd.DataFrame, base_act: dict, matrices: dict, regle: str = "actuelle",
@@ -194,7 +219,7 @@ def annee(etat: dict, t: int, macro: pd.DataFrame, base_act: dict, matrices: dic
         p0[m] = matrices[sx][prev[m]]
     # cibles par cellule
     pa_ratio = float(macro.population_active[t] / macro.population_active[annee_base])
-    u_t = float(macro.chomage[t]) / 100
+    u_t = float(macro.chomage[t]) / 100 * etat.get("rapport_chomage", 1.0)
     g = groupe_act(age)
     w = P.poids[idx].to_numpy()
     cellules = {}
@@ -248,7 +273,9 @@ def annee(etat: dict, t: int, macro: pd.DataFrame, base_act: dict, matrices: dic
     from scipy.stats import norm
     eps = norm.ppf(np.clip(us, 1e-6, 1 - 1e-6)) * SIGMA_SALAIRE - SIGMA_SALAIRE ** 2 / 2
     reste_E = (ancien == "E") & (nouv == "E")
-    sal[reste_E] = sal_ref[reste_E] * np.exp(profil_age_salaire(age[reste_E]) + eps[reste_E])
+    prof = base_act["profil_salaire"].reindex(age[reste_E] - 1).fillna(0.0).to_numpy() if "profil_salaire" in base_act \
+        else profil_age_salaire(age[reste_E])
+    sal[reste_E] = sal_ref[reste_E] * np.exp(prof + eps[reste_E])
     entre_E = (ancien != "E") & (nouv == "E")
     # salaire moyen par cellule (sexe × groupe) des personnes restées en emploi
     df = pd.DataFrame({"s": sexe, "g": g, "sal": sal, "w": w, "m": reste_E})

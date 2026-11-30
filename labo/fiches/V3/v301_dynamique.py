@@ -76,7 +76,7 @@ def mesures_menages(mesures, info) -> tuple[dict | None, int, dict]:
         elif t == "minimum_vieillesse":
             mes["minimum_vieillesse"] = (float(p["hausse"]), int(p.get("debut", debut)))
     mes["transferts"] = list((info.get("m16") or {}).get("transferts", []))
-    return ({"parametres": reforme} if reforme else None), debut, mes
+    return (reforme or None), debut, mes
 
 
 def trad_avec_conso(trad, serie):
