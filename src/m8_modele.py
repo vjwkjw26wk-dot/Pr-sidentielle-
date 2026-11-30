@@ -1280,6 +1280,10 @@ class Modele:
         import m14_heterogeneite as H14
         pib_nom = self.A_courant["pib_nom_idx"][t]
         v = mm.get("conso", 0.0) * self._idx_mesure(mm, pib_nom, t)
+        if mm.get("conso_serie"):
+            # moteur dynamique (M34) : correction annuelle issue de la microsimulation dynamique (M€ courants), qui
+            # remplace la correction statique ci-dessus (mise à zéro par M34) ; absente par défaut (v1.2 inchangée)
+            v += float(mm["conso_serie"].get(t, 0.0))
         if self.soc is not None:
             # dividendes concentrés au sommet de la distribution : propension du dernier centile sur l'écart des dividendes
             # reçus par les ménages (compte des sociétés)

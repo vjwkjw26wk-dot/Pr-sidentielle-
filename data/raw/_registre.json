@@ -371,6 +371,12 @@
   "sha256": "e73dc13eea0487c3ac01e8726d6f961ae68eab0765dd1d18e16a460b5a872ff1",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/lfsi_emp_a?format=JSON&geo=FR&age=Y15-64&sex=T&indic_em=ACT&unit=THS_PER&sinceTimePeriod=1995"
  },
+ "eurostat_lfsi_long_q_FR.json": {
+  "date": "2026-11-30T08:20:36",
+  "octets": 56777,
+  "sha256": "cea7c88ede8e8053a3cebe426944bb3b49034e09ed3b14c82e83dad84cc59af9",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/lfsi_long_q?format=JSON&geo=FR&s_adj=SA&unit=PC_EMP&unit=PC_UNE&unit=PC_INAC&sex=F&sex=M&sinceTimePeriod=2010-Q1"
+ },
  "eurostat_naio_10_cp15_FR.json": {
   "date": "2026-11-23T18:51:45",
   "octets": 906201,
