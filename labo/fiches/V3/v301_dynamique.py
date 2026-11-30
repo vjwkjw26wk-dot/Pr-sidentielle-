@@ -76,7 +76,26 @@ def mesures_menages(mesures, info) -> tuple[dict | None, int, dict]:
         elif t == "minimum_vieillesse":
             mes["minimum_vieillesse"] = (float(p["hausse"]), int(p.get("debut", debut)))
     mes["transferts"] = list((info.get("m16") or {}).get("transferts", []))
+    # impôts sur le capital des ménages sans équivalent OpenFisca (PFU, ISF) : rendement net central de la traduction,
+    # réparti au prorata des revenus du patrimoine [H] ; les droits de succession restent hors revenu disponible (M16)
+    comp = info.get("comportements") or {}
+    for k in ("pfu", "isf"):
+        if k in comp:
+            net = comp[k].get("net_centrale_M€", comp[k].get("statique_M€", 0.0))
+            d0 = next((int(m["parametres"].get("debut", debut)) for m in mesures if m["type"] == k), debut)
+            mes["transferts"].append((-float(net), "patrimoine", d0))
     return (reforme or None), debut, mes
+
+
+def macro_menages(a, info):
+    """Trajectoire vue par les ménages : salaire par tête net de la variation des cotisations employeurs (comme M16 ;
+    le salaire macroéconomique est un coût salarial)."""
+    cot = (info.get("m16") or {}).get("cot_employeurs")
+    if cot is None or not len(cot):
+        return a
+    a = a.copy()
+    a["salaire"] = a.salaire * np.exp(-pd.Series(cot, dtype=float).reindex(a.index).fillna(0.0))
+    return a
 
 
 def trad_avec_conso(trad, serie):
@@ -88,7 +107,19 @@ def trad_avec_conso(trad, serie):
     return t
 
 
-def hybride_m16(etat0, res_ref, res_s, a, b, info, annees):
+def seniors_m16(trad, a, b):
+    """Canal de l'âge légal de M16 (comme labo/fiches/V2/v205_couplage.py) : actifs seniors, emploi maintenu, pensions."""
+    ec = trad.get("ecarts", {})
+    if "ajust_prestations" not in ec and "emploi_additionnel" not in ec:
+        return None
+    emploi_s = ec["emploi_additionnel"][1] if "emploi_additionnel" in ec else pd.Series(dtype=float)
+    pens = ec["ajust_prestations"][1] if "ajust_prestations" in ec else pd.Series(dtype=float)
+    actifs = ec["pa_composantes"][1]["retraites"] if "pa_composantes" in ec and "retraites" in ec["pa_composantes"][1] else \
+        (a.emploi / (1 - a.chomage / 100) - b.emploi / (1 - b.chomage / 100))
+    return {"actifs": actifs, "emploi": emploi_s, "pensions_M": pens}
+
+
+def hybride_m16(etat0, res_ref, res_s, a, b, info, annees, seniors=None):
     """Lecture H : M16 sur la population figée de 2024 (même sous-échantillon), effet direct = lecture S."""
     import m16_distribution_dynamique as M16
     import m10_couplage as C
@@ -100,9 +131,11 @@ def hybride_m16(etat0, res_ref, res_s, a, b, info, annees):
     S = res_s["menages"][M34.ANNEE_BASE]
     m["delta"] = ((S.revenu - M0.revenu) / M0.uc).reindex(m.index).fillna(0.0)
     m16 = info.get("m16") or {}
-    return M16.calculer(m, b, a, prix_fiscal=m16.get("prix_fiscal"), cot_employeurs=m16.get("cot_employeurs"),
-                        energie=m16.get("energie"), debut=m16.get("debut", 2027), horizons=annees,
-                        transferts=m16.get("transferts"))
+    # l'effet direct S comprend déjà les transferts et exclut les taxes sur la consommation (qui passent par les prix) :
+    # pas de transferts M16 ni de retrait de la composante fiscale du déflateur (sinon double compte ou omission)
+    return M16.calculer(m, b, a, prix_fiscal=None, cot_employeurs=m16.get("cot_employeurs"),
+                        energie=m16.get("energie"), debut=m16.get("debut", 2027), horizons=annees, transferts=None,
+                        seniors=seniors)
 
 
 def main():
@@ -149,7 +182,8 @@ def main():
         e = G.evaluer(env, reg, P.programme(trad), ref=ref)
         a0 = e["variante"]["trajectoire"]
         iters = []
-        res_D0 = M34.simuler_monde(M34.Monde(f"{c}_D0", a0, demo, regle, reforme, debut, mes), etat0, journal=log, of_annees=ofa)
+        res_D0 = M34.simuler_monde(M34.Monde(f"{c}_D0", macro_menages(a0, capt["info"]), demo, regle, reforme, debut, mes,
+                                             pensions_cible=M34.cible_pensions(res_ref, b, a0)), etat0, journal=log, of_annees=ofa)
         corr = M34.correction_conso(res_ref, res_D0, M34.ANNEES)
         iters.append({"correction": corr, "conso_statique_M€": (trad["mesure_menages"] or {}).get("conso", 0.0)})
         log(c, "correction dynamique (M€) :", {k: round(v) for k, v in corr.items()})
@@ -160,7 +194,8 @@ def main():
             trad_k = trad_avec_conso(trad, s.to_dict())
             ek = G.evaluer(env, reg, P.programme(trad_k), ref=ref)
             aD = ek["variante"]["trajectoire"]
-            res_D = M34.simuler_monde(M34.Monde(f"{c}_D{k + 1}", aD, demo, regle, reforme, debut, mes), etat0, journal=log, of_annees=ofa)
+            res_D = M34.simuler_monde(M34.Monde(f"{c}_D{k + 1}", macro_menages(aD, capt["info"]), demo, regle, reforme, debut, mes,
+                                                pensions_cible=M34.cible_pensions(res_ref, b, aD)), etat0, journal=log, of_annees=ofa)
             corr_new = M34.correction_conso(res_ref, res_D, M34.ANNEES)
             ecart = max(abs(corr_new[t] - corr[t]) for t in corr)
             iters.append({"correction": corr_new, "ecart_max_M€": ecart,
@@ -169,10 +204,11 @@ def main():
             corr = corr_new
             if ecart < 200:
                 break
-        H = hybride_m16(etat0, res_ref, res_S, a0, b, capt["info"], [t for t in M34.ANNEES if t in res_ref["menages"]])
+        H = hybride_m16(etat0, res_ref, res_S, a0, b, capt["info"], [t for t in M34.ANNEES if t in res_ref["menages"]],
+                        seniors_m16(trad, a0, b))
         sortie = {"traduction": {k: trad.get(k) for k in ("nom", "curseurs", "statique", "distribution")},
                   "mesures": capt["mesures"], "reforme": reforme, "debut": debut, "regle": regle, "mesures_m34": mes,
-                  "macro_D0": a0, "macro_D": aD, "iterations": iters, "S": res_S["menages"], "H": H,
+                  "macro_D0": a0, "macro_D": aD, "info": capt["info"], "iterations": iters, "S": res_S["menages"], "H": H,
                   "D0": res_D0, "D": res_D}
         pickle.dump(sortie, open(OUT / f"v301_{c}_{a.conf}.pkl", "wb"))
         synth[c] = {"iterations": iters}

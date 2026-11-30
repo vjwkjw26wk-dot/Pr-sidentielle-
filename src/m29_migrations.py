@@ -698,4 +698,5 @@ def programme_demographique(solde_total: dict, env, nom: str | None = None):
 
     prog = G.Programme(nom or f"solde migratoire {solde_total}", appliquer, "variante démographique pure")
     prog.delta_population = {t: float(D[t]["F"].sum() + D[t]["H"].sum()) for t in D}
+    prog.delta_population_age = D          # moteur dynamique (M34) : écart par sexe et âge (milliers, 1er janvier)
     return prog

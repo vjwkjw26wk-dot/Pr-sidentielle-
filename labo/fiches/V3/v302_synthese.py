@@ -6,7 +6,7 @@ Sortie : labo/fiches/V3/resultats/v302_synthese_<conf>.json et v302_tableaux_<co
 """
 import argparse, json, pathlib, pickle, sys, warnings
 warnings.filterwarnings("ignore")
-R = pathlib.Path(__file__).resolve().parents[3]; sys.path[:0] = [str(R / "src"), str(R), str(R / "tests")]
+R = pathlib.Path(__file__).resolve().parents[3]; sys.path[:0] = [str(R / "src"), str(R), str(R / "tests"), str(R / "labo" / "banc"), str(pathlib.Path(__file__).parent)]
 import numpy as np, pandas as pd
 import m32_population_dynamique as M32, m34_moteur_dynamique as M34
 
@@ -62,6 +62,12 @@ def main():
         S0, M0 = s["S"][2024], ref["menages"][2024]
         o["S"] = dict(zip(("moyen_pct", "deciles_pct"), pct_nv(S0, M0)))
         o["H"], o["D0"], o["D"] = {}, {}, {}
+        # lecture hybride recalculée (convention corrigée de v301.hybride_m16) ; informations M16 de la traduction
+        import v301_dynamique as V
+        import m23_regimes as G
+        trad, capt = V.traduire_capture(c, G.Environnement.charger(a.conf, "part_constante"), G.Environnement.charger(a.conf, "historique"))
+        s["H"] = V.hybride_m16(None, ref, {"menages": s["S"]}, s["macro_D0"], ref["macro"], capt["info"],
+                               [t for t in HOR if t in ref["menages"]], V.seniors_m16(trad, s["macro_D0"], ref["macro"]))
         for t in HOR:
             h = s["H"].get(t) or s["H"].get(str(t))
             if h:
@@ -73,6 +79,22 @@ def main():
                 if t in s[cle]["menages"] and t in ref["menages"]:
                     o[cle][t] = M34.comparer(ref, s[cle], t)
         aD0, aD = s["macro_D0"], s["macro_D"]
+        # cohérence micro-macro (comme le résiduel C1 de M16) : Δ revenu disponible réel des ménages (micro, euros
+        # constants de chaque monde) contre Δ revenu disponible brut réel macroéconomique, et décomposition micro
+        o["coherence"] = {}
+        for t in HOR:
+            if t not in s["D"]["menages"]:
+                continue
+            A, B = ref["menages"][t], s["D"]["menages"][t]
+            R0 = float((A.revenu * A.poids).sum())
+            pr = float(np.log(aD.pc[t] / ref["macro"].pc[t]))
+            mic = float(np.log((B.revenu * B.poids).sum() / R0) - pr)
+            mac = float(np.log(aD.rdb[t] / aD.pc[t] / (ref["macro"].rdb[t] / ref["macro"].pc[t])))
+            o["coherence"][t] = {"micro_reel_pct": 100 * mic, "macro_reel_pct": 100 * mac, "residuel_pt": 100 * (mac - mic),
+                                 "prix_pct": 100 * pr,
+                                 "composantes_pct": {k: 100 * float((B[k] * B.poids).sum() - (A[k] * A.poids).sum()) / R0
+                                                     for k in ("salaires", "chomage", "pensions", "patrimoine", "prest", "ir", "csg", "transferts")},
+                                 "alignement_pensions": s["D"].get("alignement_pensions", {}).get(t)}
         o["macro"] = {t: {"pib_D0": float(100 * np.log(aD0.pib[t] / ref["macro"].pib[t])), "pib_D": float(100 * np.log(aD.pib[t] / ref["macro"].pib[t])),
                           "conso_D0": float(100 * np.log(aD0.c[t] / ref["macro"].c[t])), "conso_D": float(100 * np.log(aD.c[t] / ref["macro"].c[t])),
                           "chomage_D0": float(aD0.chomage[t] - ref["macro"].chomage[t]), "chomage_D": float(aD.chomage[t] - ref["macro"].chomage[t]),
@@ -90,7 +112,9 @@ def main():
             lignes.append({"programme": nom, "annee": t, "S_moyen": o["S"]["moyen_pct"],
                            "H_moyen": (o["H"].get(t) or {}).get("moyen_pct"), "D0_moyen": (o["D0"].get(t) or {}).get("global", {}).get("pct"),
                            "D_moyen": (o["D"].get(t) or {}).get("global", {}).get("pct"),
-                           "PIB_D0": o["macro"][t]["pib_D0"], "PIB_D": o["macro"][t]["pib_D"]})
+                           "PIB_D0": o["macro"][t]["pib_D0"], "PIB_D": o["macro"][t]["pib_D"],
+                           "RDB_reel_macro": (o["coherence"].get(t) or {}).get("macro_reel_pct"),
+                           "residuel_pt": (o["coherence"].get(t) or {}).get("residuel_pt")})
     (RES / f"v302_synthese_{a.conf}.json").write_text(json.dumps(out, indent=1, default=float, ensure_ascii=False))
     if lignes:
         T = pd.DataFrame(lignes)

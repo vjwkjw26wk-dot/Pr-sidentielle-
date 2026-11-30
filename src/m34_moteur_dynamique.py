@@ -129,7 +129,13 @@ def openfisca(P: pd.DataFrame, F: pd.DataFrame, deflateur: float, reforme: dict 
         env["M4_REFORME"] = str(f)
     code = (f"import sys; sys.path[:0]=[{str(RACINE / 'src')!r},{str(RACINE / 'tests')!r}]; "
             f"import m34_moteur_dynamique as M; M._travailleur({str(e)!r}, {str(s)!r})")
-    subprocess.run([sys.executable, "-c", code], check=True, env=env)
+    for essai in range(3):                 # un processus concurrent peut saturer la mémoire : nouvel essai
+        r_ = subprocess.run([sys.executable, "-c", code], env=env)
+        if r_.returncode == 0:
+            break
+        time.sleep(30)
+    else:
+        raise RuntimeError(f"OpenFisca : échec répété ({nom})")
     out = pd.read_pickle(s)
     if "ir" in out:
         out["ir"] = out["ir"] * deflateur
@@ -246,7 +252,7 @@ def niveau_de_vie(P: pd.DataFrame, F: pd.DataFrame, of: dict, mesures: dict, t: 
         if t < deb or not montant:
             continue
         k_ = {"chomeurs": v.etat.eq("U").groupby(v.men).sum(), "prestations": M.prest,
-              "salaires": M.salaires}[cle].reindex(M.index).fillna(0.0)
+              "salaires": M.salaires, "patrimoine": M.patrimoine}[cle].reindex(M.index).fillna(0.0)
         tot = float((k_ * M.poids).sum())
         if tot > 0:
             # montant (M€ 2025, part de la population couverte par l'échantillon) × indice du PIB nominal
@@ -277,11 +283,27 @@ def deciles(x: pd.Series, w: pd.Series) -> pd.Series:
 class Monde:
     def __init__(self, nom: str, macro: pd.DataFrame, demo: "M32.Demographie", regle: str = "actuelle",
                  reforme: dict | None = None, debut: int = 9999, mesures: dict | None = None,
-                 migrants: dict | None = None):
+                 migrants: dict | None = None, pensions_cible: dict | None = None):
         self.nom, self.macro, self.demo, self.regle = nom, macro, demo, regle
+        self.pensions_cible = pensions_cible          # {année: masse des pensions visée (euros), monde du programme}
         self.reforme, self.debut = reforme, debut
         self.mesures = mesures or {}
         self.migrants = migrants or {}
+
+
+def cible_pensions(res_ref: dict, macro_ref: pd.DataFrame, macro_prog: pd.DataFrame) -> dict:
+    """Masse des pensions visée dans le monde du programme : masse de la microsimulation de référence + écart
+    macroéconomique (ajustement des pensions de M9/M31 — âge légal avec transmission 0,6, coefficient marginal 0,55,
+    revalorisations — et effet de l'indexation sur les prix). Sans cet alignement, les pensions individuelles (72 % du
+    dernier salaire, sans décote ni durée d'assurance : lacune V3-02) surestiment l'effet d'un abaissement de l'âge."""
+    out = {}
+    for t, pers in res_ref["personnes"].items():
+        if t not in macro_prog.index or t == ANNEE_BASE:
+            continue
+        m_ref = float((pers.pensions * pers.poids).sum())
+        prix = float(macro_prog.fp_prestations_base[t] / macro_ref.fp_prestations_base[t])
+        out[t] = m_ref * prix + float(macro_prog.fp_pensions_ajust[t] - macro_ref.fp_pensions_ajust[t]) * 1e6
+    return out
 
 
 def preparer_macro(tr: pd.DataFrame) -> pd.DataFrame:
@@ -333,6 +355,18 @@ def simuler_monde(monde: Monde, etat0: dict, annees=ANNEES, journal=print, of_an
             F = pd.concat([F, pd.DataFrame(0.0, index=nouveaux, columns=[c for c in F.columns if F[c].dtype != object])])
             etat["F"] = F
         etat = M33.annee(etat, t, macro, base_act, mats, monde.regle if t >= monde.debut else "actuelle")
+        if monde.pensions_cible and t in monde.pensions_cible and t >= monde.debut:
+            # cohérence micro-macro des pensions en écart à la référence (voir `cible_pensions`) : l'écart porte sur les
+            # pensions liquidées depuis l'entrée en vigueur du programme (cohortes touchées par la règle d'âge) ; les
+            # pensions plus anciennes ne sont pas modifiées (elles suivent déjà les prix du monde)
+            Pp = etat["P"]
+            rec = Pp.vivant & (Pp.etat == "R") & (Pp.annee_liquidation >= monde.debut)
+            m_rec = float((Pp.pensions * Pp.poids)[rec].sum())
+            m_old = float((Pp.pensions * Pp.poids)[Pp.vivant & ~rec].sum())
+            if m_rec > 0:
+                kp = float(np.clip((monde.pensions_cible[t] - m_old) / m_rec, 0.5, 1.5))
+                Pp.loc[rec, "pensions"] = Pp.loc[rec, "pensions"] * kp
+                etat.setdefault("alignement_pensions", {})[t] = kp
         cap = macro.revenus_patrimoine_menages + macro.ebe_menages if "revenus_patrimoine_menages" in macro else macro.pib_nominal
         k_cap = float(cap[t] / cap[ANNEE_BASE])
         etat["F"]["reste_of"] = etat["F"]["reste_base"] * k_cap
@@ -348,7 +382,8 @@ def simuler_monde(monde: Monde, etat0: dict, annees=ANNEES, journal=print, of_an
             for c in [c for c in Fo.columns if c.startswith("dep_")] + ["f8tk"]:
                 Fo[c] = Fo[c] * defl
             ref = monde.reforme if (monde.reforme and t >= monde.debut) else None
-            Pt = pensions_programme(etat["P"], monde.mesures, t, defl)
+            Pt = pensions_programme(etat["P"], {k: v for k, v in monde.mesures.items()
+                                                if not (monde.pensions_cible and k == "indexation_pensions")}, t, defl)
             of = openfisca(Pt, Fo, defl, ref, f"{monde.nom}_{t}")
             res["menages"][t] = niveau_de_vie(Pt, Fo, of, monde.mesures if t >= monde.debut else {}, t, macro)
             res["of_total"][t] = {"ir_net_M": float((of["ir"].ir_net * Fo.poids.reindex(of["ir"].index).fillna(0)).sum()) / 1e6,
@@ -359,6 +394,7 @@ def simuler_monde(monde: Monde, etat0: dict, annees=ANNEES, journal=print, of_an
     res["journal_demo"] = etat["journal"]
     res["journal_m33"] = etat.get("journal_m33", [])
     res["ecart_chomage"] = etat.get("ecart_chomage")
+    res["alignement_pensions"] = etat.get("alignement_pensions", {})
     res["etat_final"] = {"P": etat["P"][["id", "men", "age", "sexe", "generation", "etat", "origine", "vivant", "poids"]]}
     return res
 

@@ -189,14 +189,32 @@ def test_boucle_converge_et_reste_moderee(c):
 
 @pytest.mark.parametrize("c", ["melenchon", "le_pen", "philippe"])
 def test_lecture_statique_retrouvee_a_l_entree_en_vigueur(c):
-    """Sans macro ni dynamique (lecture S), l'effet moyen sur le niveau de vie est du même signe que l'incidence
-    statique enregistrée de la campagne v1.2 (déciles M10)."""
+    """Lecture S, part OpenFisca (impôt sur le revenu) : même signe que l'incidence statique enregistrée de la campagne
+    v1.2 (déciles M10, qui ne couvrent que les mesures microsimulées). Les autres composantes de S (transferts, impôts
+    sur le capital) n'ont pas d'équivalent dans la distribution enregistrée : périmètres différents, pas de test."""
     s = _charger(f"v301_{c}_p5.pkl")
+    if not s.get("reforme"):
+        pytest.skip("pas de réforme OpenFisca")
     ref_ = _charger("v301_reference_p5.pkl")["menages"][2024]
     S = s["S"][2024]
-    d = float(((S.revenu - ref_.revenu.reindex(S.index)) * S.poids).sum())
+    d_ir = -float(((S.ir - ref_.ir.reindex(S.index)) * S.poids).sum())
     dist = (s["traduction"] or {}).get("distribution")
     if not dist:
         pytest.skip("pas de distribution statique enregistrée")
     d_v12 = sum(x["masse_M€"] for x in dist)
-    assert np.sign(d) == np.sign(d_v12) or abs(d_v12) < 500
+    assert np.sign(d_ir) == np.sign(d_v12)
+
+
+@pytest.mark.parametrize("c", ["melenchon", "le_pen", "philippe"])
+def test_coherence_micro_macro_programmes(c):
+    """Écart entre la variation du revenu disponible réel des ménages (micro) et celle du RDB réel macroéconomique,
+    en écart à la référence : moins de 1,5 point à 10 ans (le résiduel publié est la part non expliquée)."""
+    f = RES / "v302_synthese_p5.json"
+    if not f.exists():
+        pytest.skip("synthèse V3 non produite")
+    import json
+    co = json.loads(f.read_text())["programmes"].get(c, {}).get("coherence", {})
+    if not co:
+        pytest.skip("programme absent")
+    for t, v in co.items():
+        assert abs(v["residuel_pt"]) < 1.5, (t, v)
