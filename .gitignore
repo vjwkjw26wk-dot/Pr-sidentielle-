@@ -6,3 +6,6 @@ data/raw/*.parquet
 data/raw/dgfip_ir_declarations_2042_nat.csv
 outputs/
 __pycache__/
+# résultats volumineux régénérables (V3-V6)
+labo/fiches/V*/resultats/**/*.pkl
+rapport_v30/build/

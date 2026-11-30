@@ -1,0 +1,36 @@
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small\thepage}
+\fancyhead[RE]{\small\nouppercase{\leftmark}}
+\fancyhead[LO]{\small\nouppercase{\rightmark}}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\emergencystretch}{3em}
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\small}
+\renewcommand{\arraystretch}{1.15}
+\usepackage{microtype}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{encadre}[1]{colback=blue!3!white,colframe=blue!45!black,fonttitle=\bfseries\small,title={#1},breakable,before upper=\small}
+\newtcolorbox{hypothese}[1]{colback=orange!4!white,colframe=orange!60!black,fonttitle=\bfseries\small,title={#1},breakable,before upper=\small}
+\newtcolorbox{resultat}[1]{colback=green!3!white,colframe=green!40!black,fonttitle=\bfseries\small,title={#1},breakable,before upper=\small}
+\newcommand{\tobs}{\textsf{\scriptsize[OBS]}}
+\newcommand{\test}{\textsf{\scriptsize[EST]}}
+\newcommand{\tcal}{\textsf{\scriptsize[CAL]}}
+\newcommand{\thyp}{\textsf{\scriptsize[HYP]}}
+\newcommand{\tsim}{\textsf{\scriptsize[SIM]}}
+\usepackage{pdflscape}
+\newcommand{\paysage}{\begin{landscape}}
+\newcommand{\finpaysage}{\end{landscape}}
+\newcommand{\petit}{\begingroup\footnotesize\setlength{\tabcolsep}{3pt}}
+\newcommand{\finpetit}{\endgroup}
