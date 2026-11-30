@@ -30,7 +30,39 @@ def md(df, nom, fmt="{:.2f}"):
     for c in d.columns:
         if pd.api.types.is_float_dtype(d[c]):
             d[c] = d[c].map(lambda x: "" if pd.isna(x) else fmt.format(x).replace(".", ",").replace("-", "−"))
-    (T / f"{nom}.md").write_text(d.to_markdown(index=False))
+    # libellés regroupés : évite les colonnes étroites qui se chevauchent dans les tableaux larges
+    if "Programme" in d.columns and "Bloc de mesures" in d.columns:
+        d["Bloc de mesures"] = d["Programme"].astype(str) + " — " + d["Bloc de mesures"].astype(str)
+        d = d.drop(columns="Programme")
+    for k in ("Programme", "Combinaison"):
+        if k in d.columns and "Année" in d.columns:
+            d[k] = d[k].astype(str) + " " + d["Année"].astype(str)
+            d = d.drop(columns="Année")
+    # colonnes de texte : en-tête élargi (espaces insécables) pour que pandoc leur donne une largeur suffisante
+    ren = {}
+    for c in d.columns:
+        if d[c].dtype == object:
+            L = int(d[c].astype(str).map(len).max()) if len(d) else 0
+            L = min(L, 26)
+            if len(str(c)) < L + 7:
+                ren[c] = str(c) + "\u00a0" * (L + 7 - len(str(c)))
+    d = d.rename(columns=ren)
+    (T / f"{nom}.md").write_text(latex_table(d))
+
+
+def latex_table(d):
+    """Tableau LaTeX (longtable) à largeurs explicites : colonnes de texte larges, colonnes numériques alignées à droite."""
+    esc = lambda x: str(x).replace("\u00a0", " ").strip().replace("&", "\\&").replace("%", "\\%").replace("_", "\\_").replace("#", "\\#")
+    txt = [d[c].astype(str).str.contains(r"[A-Za-zéèàç]", regex=True).any() for c in d.columns]
+    poids = [min(max(d[c].astype(str).map(len).max(), 8), 30) if t else 8 for c, t in zip(d.columns, txt)]
+    tot = sum(poids); n = len(poids)
+    spec = "".join((">{\\raggedright\\arraybackslash}" if t else ">{\\raggedleft\\arraybackslash}") +
+                   f"p{{\\dimexpr {p / tot:.3f}\\linewidth-2\\tabcolsep\\relax}}" for p, t in zip(poids, txt))
+    tete = " & ".join("\\textbf{" + esc(c) + "}" for c in d.columns) + " \\\\"
+    lignes = [" & ".join(esc(v) for v in r) + " \\\\" for r in d.itertuples(index=False)]
+    corps = "\n".join(lignes)
+    return ("```{=latex}\n{\\small\\setlength{\\tabcolsep}{3pt}\n\\begin{longtable}{" + spec + "}\n\\toprule\n" + tete +
+            "\n\\midrule\n\\endhead\n" + corps + "\n\\bottomrule\n\\end{longtable}}\n```\n")
 
 
 ref = pickle.load(open(V3 / "v301_reference_p5.pkl", "rb"))
@@ -318,7 +350,7 @@ md(m36[["libelle", "famille", "PIB_pct", "emploi_k", "dette_pt", "rdb_reel_pct",
    "t12_mesures_isolees", "{:.2f}")
 
 # ------------------------------------------------------------------ F14 combinaisons
-cb = {n: pickle.load(open(V6 / f"v602_{n}.pkl", "rb")) for n in ("C1", "C2", "C3") if (V6 / f"v602_{n}.pkl").exists()}
+cb = {n: pickle.load(open(V6 / f"v602_{n}.pkl", "rb")) for n in ("C1", "C2", "C3", "C3b") if (V6 / f"v602_{n}.pkl").exists()}
 if cb:
     rows = []
     for n, o in cb.items():

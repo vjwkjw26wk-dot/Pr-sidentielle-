@@ -14,10 +14,11 @@ def tab(m):
         d = pd.read_csv(pathlib.Path("tableaux") / f"{n}.csv")
         return d.to_markdown(index=False, floatfmt=".2f").replace(".", ",")
     return f.read_text() if f.exists() else f"*Tableau {n} indisponible.*"
-s = re.sub(r"\{\{TABLE:([\w]+)\}\}", tab, s)
 for k in ("COMBINAISONS", "CONCLUSIONS"):
     f = pathlib.Path(f"{k.lower()}.md")
     s = s.replace("{{%s}}" % k, f.read_text() if f.exists() else "*Section en cours de rédaction.*")
+s = re.sub(r"\{\{TABLE:([\w]+)\}\}", tab, s)
+assert "{{" not in s, "marqueur non remplacé"
 pathlib.Path("build/rapport_complet.md").write_text(s)
 P
 pandoc --columns=50 build/rapport_complet.md -o build/rapport_v3.0.pdf --pdf-engine=xelatex --resource-path=.:figures \

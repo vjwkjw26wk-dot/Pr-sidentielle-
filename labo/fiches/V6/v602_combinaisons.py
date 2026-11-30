@@ -90,7 +90,8 @@ def main():
     etat0 = M34.etat_de_base()
     demo = M32.Demographie.insee()
     ofa = (2025, 2027, 2029, 2031, 2033, 2036)
-    rob = []
+    fr = OUT / "v602_robustesse.csv"
+    rob = [r for r in pd.read_csv(fr).to_dict("records") if r["combinaison"] not in noms] if fr.exists() else []
     for n in noms:
         cb = combos[n]
         trad, capt, S = traduire(cb["curseurs"], env_h, n)

@@ -53,7 +53,7 @@ def main(quoi):
     if "combinaisons" in quoi:
         import v602_combinaisons as C6
         env_h = G.Environnement.charger("p5", "historique")
-        for n in ("C1", "C2", "C3"):
+        for n in ("C1", "C2", "C3", "C3b"):
             trad, _, _ = C6.traduire(C6.definir()[n]["curseurs"], env_h, n)
             cas.append(("combinaison", n, trad))
     rows = [r for r in rows if (r["type"], r["nom"]) not in {(a, b) for a, b, _ in cas}]

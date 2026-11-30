@@ -55,7 +55,15 @@ publiques), quel que soit le programme. **Il serait faux de lire les écarts de 
 niveau de vie** : ils sont deux conséquences des mêmes mesures.
 
 **6. Quelles combinaisons maximisent le niveau de vie sans dégrader la dette ?**
-{{RESUME_COMBINAISONS}}
+Dans le modèle, les leviers les plus efficaces pour le niveau de vie médian, à coût budgétaire donné, sont ceux qui
+augmentent le revenu des actifs modestes et moyens : prime d'activité, première tranche de l'impôt sur le revenu, CSG
+des revenus d'activité, complétés par le RSA et les allocations familiales pour le premier décile. Financés par le
+patrimoine (droits de succession, ISF) ou par l'IS, des économies de fonctionnement et un peu de TVA, ils donnent un
+gain de niveau de vie médian de 1,3 à 2,6 % à dette égale ou inférieure, avec 70 à 80 % de gagnants et moins de 5 % de
+perdants (C1, C3, C3b). La combinaison orientée vers l'emploi et le capital humain (C2) crée davantage d'emplois
+(+210 000) mais améliore peu le revenu monétaire, car les services rendus n'y sont pas comptés. Ces résultats sont
+robustes aux hypothèses macroéconomiques ; ils dépendent de la convention qui exclut les successions du revenu et de la
+définition monétaire du niveau de vie.
 
 **7. Qu'est-ce qui est robuste, qu'est-ce qui est incertain ?**
 

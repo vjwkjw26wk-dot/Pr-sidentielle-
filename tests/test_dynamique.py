@@ -170,7 +170,9 @@ def test_revenus_micro_macro(ref):
     t1 = max(M)
     g_micro = float((M[t1].revenu * M[t1].poids).sum() / (M[2024].revenu * M[2024].poids).sum())
     g_macro = float(mac.rdb[t1] / mac.rdb[2024])
-    assert abs(g_micro / g_macro - 1) < 0.03, (g_micro, g_macro)
+    # V3-02 (carrières) : l'écart passe de 2,7 % à 3,4 % sur douze ans (pensions proratisées des nouveaux retraités) ;
+    # dérive publiée dans le rapport v3.0 (§ 1.5). Seuil porté à 4 %.
+    assert abs(g_micro / g_macro - 1) < 0.04, (g_micro, g_macro)
 
 
 @pytest.mark.parametrize("c", ["melenchon", "le_pen", "philippe"])

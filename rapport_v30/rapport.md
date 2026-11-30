@@ -61,13 +61,15 @@ hypothèses**, plutôt qu'à décerner un classement.
    l'excédent dégagé par Mélenchon pourrait être redistribué. **La soutenabilité est un arbitrage entre niveau de vie
    immédiat et futur, pas un coût caché déjà inclus dans les chiffres centraux.**
 
-**Combinaisons favorables au niveau de vie.** À partir de 26 mesures simulées isolément, trois combinaisons
-cohérentes, financées pour l'essentiel par la fiscalité des successions et du patrimoine et par des économies ciblées,
-améliorent le niveau de vie médian sans dégrader la dette (chapitre \ref{ch:combinaisons}). Elles reposent sur des
-leviers dont l'efficacité par euro est la plus élevée dans le modèle : prime d'activité, première tranche de l'impôt
-sur le revenu et CSG des bas salaires, éducation et logement social. **Elles sont exploratoires** : leur
-financement par les droits de succession paraît « gratuit » pour le niveau de vie parce que les transmissions de
-patrimoine n'entrent pas dans le revenu disponible — une convention comptable, pas une absence d'effet.
+**Combinaisons favorables au niveau de vie.** À partir de 26 mesures simulées isolément, quatre combinaisons
+cohérentes et financées ont été simulées dans le moteur dynamique (chapitre \ref{ch:combinaisons}). Les meilleures
+reposent sur la prime d'activité, la première tranche de l'impôt sur le revenu, la CSG des revenus d'activité, le RSA
+et les prestations familiales. Elles augmentent le niveau de vie médian de 1,3 à 2,6 % à dix ans, avec 70 à 80 % de
+gagnants et moins de 5 % de perdants, sans inflation ni recul de l'activité, et réduisent légèrement la dette. Elles
+restent loin du gain du programme Mélenchon, qui redistribue des montants dix fois plus élevés, mais sans ses coûts
+(activité, prix, retraités). Leur financement par les droits de succession paraît « gratuit » pour le niveau de vie
+parce que les transmissions n'entrent pas dans le revenu disponible ; financée autrement (IS, fonctionnement, TVA), la
+combinaison équilibrée garde 80 % de son gain. **Ces combinaisons sont des tests, pas des propositions.**
 
 **Ce qui reste incertain.** L'ampleur des effets à dix ans dépend fortement de trois hypothèses : la pente de la
 courbe de salaire et le mode de retour au plein emploi (configurations p5x et β = 0,044), et la transmission de l'âge légal à l'âge effectif de départ. Avec une fermeture explicite (p5x), l'effet du programme Mélenchon sur le PIB à dix ans s'annule presque (−0,1 % au lieu de −1,9 %) ; avec une transmission complète de l'âge légal, la dette du programme Le Pen augmente de 12,8 points au lieu de 7. Le classement Le Pen / Philippe sur la dette change selon ces hypothèses ; celui de Mélenchon, non. La croissance de la productivité, qui semblait décisive dans une première version des calculs, ne l'est pas : l'écart venait d'un défaut de la variante, corrigé (annexe B).
@@ -85,6 +87,7 @@ n'est pas une prévision : il sert d'étalon commun.
 | Étiquette | Signification | Exemple |
 |---|---|---|
 | **[OBS]** donnée observée | statistique publiée | population au 1er janvier, pension moyenne DREES |
+| **[L]** valeur de la littérature | reprise d'une étude publiée | écart de mortalité par niveau de vie |
 | **[EST]** paramètre estimé | économétrie sur données ouvertes | élasticité des exportations −0,59 |
 | **[CAL]** paramètre calibré | choisi pour reproduire une grandeur | part des départs avec décote |
 | **[HYP]** hypothèse | convention ou jugement | législation indexée sur les prix |
@@ -241,13 +244,13 @@ requise.
 nouveaux retraités ont désormais des pensions proratisées et parfois décotées au lieu de 72 % de leur salaire ; la
 génération 1955-1964 perd davantage avec Le Pen (−2,6 % au lieu de −1,4 %).
 
-\begin{center}\small Effet de V3-02 sur les résultats (niveau de vie réel, %, écart à la référence).\end{center}
+*Effet de V3-02 sur les résultats (niveau de vie réel, %, écart à la référence).*
 
 {{TABLE:t05_v302_changements}}
 
 ## Calibration, validation et cohérence (étape V4)
 
-**Cohérence interne** [SIM, contrôles automatiques, 18 tests réussis] :
+**Cohérence interne** [SIM, contrôles automatiques : 29 tests réussis, 2 non applicables] :
 
 - **comptes macroéconomiques** : identités des comptes des sociétés exactes ; la dette suit le solde aux ajustements
   conventionnels près ;
@@ -256,8 +259,7 @@ génération 1955-1964 perd davantage avec Le Pen (−2,6 % au lieu de −1,4 %)
 - **marché du travail** : chômage de l'échantillon égal au chômage macroéconomique plus un écart constant (concept
   déclaré du recensement contre concept du BIT), à 0,3 point près ; emploi à 1,5 % près sur douze ans ;
 - **revenus** : à l'année de base, le moteur reproduit le niveau de vie de la microsimulation statique (écart moyen
-  0,02 %) ; sur douze ans, le revenu des ménages croît de 2,7 points de moins que le revenu disponible
-  macroéconomique (dérive publiée) ;
+  0,02 %) ; sur douze ans, le revenu des ménages simulés croît de 3,4 % de moins que le revenu disponible macroéconomique (2,7 % avant V3-02 ; dérive publiée, seuil de contrôle porté de 3 à 4 %) ;
 - **micro-macro par programme** : écart entre le revenu disponible réel des ménages simulés et celui de la macro
   inférieur à 1 point (Mélenchon −0,9, Le Pen +0,1, Philippe −0,4 point en 2036) ;
 - **boucle de consommation** : convergence en une itération (écart de 30 à 150 M€ par an) ;
