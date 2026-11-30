@@ -14,8 +14,9 @@ l'âge d'ouverture des droits (moins deux ans de départs anticipés) liquident 
    - actifs par cellule = population de la cellule × taux d'activité de base de l'échantillon × évolution du taux
      d'activité par âge de M30/M9 sous la règle de retraite du monde (avec la transmission 0,6 de M31), puis mise à
      l'échelle pour que le total suive la population active du modèle macroéconomique du monde ;
-   - chômeurs = actifs × taux de chômage macroéconomique × rapport chômage déclaré (recensement) / chômage BIT de
-     l'année de base × risque relatif de la cellule (structure de l'échantillon de base).
+   - chômeurs = actifs × (taux de chômage macroéconomique + écart, constant, entre le chômage déclaré du recensement
+     et le chômage BIT de l'année de base) × risque relatif de la cellule (structure de l'échantillon de base) : les
+     variations du nombre de chômeurs suivent celles de la macro.
    L'alignement garantit la cohérence avec les agrégats ; il ne constitue pas une validation.
 3. Revenus d'activité : les salaires des personnes restées en emploi progressent selon la pente du profil transversal
    salaire-âge de l'échantillon de base (log du salaire moyen par âge, lissé) et un aléa individuel ; ceux des entrants en
@@ -219,7 +220,7 @@ def annee(etat: dict, t: int, macro: pd.DataFrame, base_act: dict, matrices: dic
         p0[m] = matrices[sx][prev[m]]
     # cibles par cellule
     pa_ratio = float(macro.population_active[t] / macro.population_active[annee_base])
-    u_t = float(macro.chomage[t]) / 100 * etat.get("rapport_chomage", 1.0)
+    u_t = float(macro.chomage[t]) / 100 + etat.get("ecart_chomage", 0.0)
     g = groupe_act(age)
     w = P.poids[idx].to_numpy()
     cellules = {}

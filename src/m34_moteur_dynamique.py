@@ -309,10 +309,11 @@ def simuler_monde(monde: Monde, etat0: dict, annees=ANNEES, journal=print, of_an
     union = M32.profil_union(P)
     macro = preparer_macro(monde.macro)
     # le recensement compte les chômeurs DÉCLARÉS (taux de 11 % parmi les 15-74 ans), la macro le chômage BIT (7,4 %) :
-    # le taux de l'échantillon suit le taux macroéconomique dans un rapport constant (celui de l'année de base), ce qui
-    # garde le concept du recensement, cohérent avec les revenus attribués aux chômeurs par M4
+    # le taux de l'échantillon suit le taux macroéconomique à écart constant (celui de l'année de base) : le concept du
+    # recensement est gardé (cohérent avec les revenus attribués aux chômeurs par M4) et les variations sont celles de
+    # la macro
     base_act = M33.base_activite(etat["P"])
-    etat["rapport_chomage"] = base_act["u_total"] / (float(macro.chomage[ANNEE_BASE]) / 100)
+    etat["ecart_chomage"] = base_act["u_total"] - float(macro.chomage[ANNEE_BASE]) / 100
     mats = M33.matrice_annuelle()
     res = {"menages": {}, "personnes": {}, "journal_demo": [], "journal_m33": [], "of_total": {}}
     of_annees = set(of_annees or annees) | {ANNEE_BASE}
@@ -357,7 +358,7 @@ def simuler_monde(monde: Monde, etat0: dict, annees=ANNEES, journal=print, of_an
                 f"{time.time() - t0:.0f} s")
     res["journal_demo"] = etat["journal"]
     res["journal_m33"] = etat.get("journal_m33", [])
-    res["rapport_chomage"] = etat.get("rapport_chomage")
+    res["ecart_chomage"] = etat.get("ecart_chomage")
     res["etat_final"] = {"P": etat["P"][["id", "men", "age", "sexe", "generation", "etat", "origine", "vivant", "poids"]]}
     return res
 

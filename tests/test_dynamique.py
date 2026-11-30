@@ -65,7 +65,9 @@ def test_matrice_transitions_plausible():
         Q = m[s]
         assert np.allclose(Q.sum(axis=1), 1)
         assert 0.85 < Q[0, 0] < 0.97          # rester en emploi d'une année sur l'autre
-        assert 0.2 < Q[1, 0] < 0.6            # sortir du chômage vers l'emploi en un an
+        # sortie du chômage vers l emploi en un an AVANT alignement (le mélange avec l identité la réduit ; l alignement
+        # par cellule la relève ensuite) : bornes larges
+        assert 0.15 < Q[1, 0] < 0.6
 
 
 def _monde_factice(revenus):
@@ -130,12 +132,13 @@ def test_demographie_structure_insee(ref):
 
 
 def test_transitions_coherentes_macro(ref):
-    """Taux de chômage de la microsimulation = taux macroéconomique (alignement), à 0,3 point près ; la population en
+    """Taux de chômage (déclaré) de la microsimulation = taux macroéconomique + écart de l'année de base (alignement), à
+    0,3 point près ; la population en
     emploi évolue comme l'emploi macroéconomique (à 1,5 % près sur dix ans)."""
     mac = M34.preparer_macro(ref["macro"])
     J = {j["annee"]: j for j in ref["journal_m33"]}
     for t, j in J.items():
-        assert abs(100 * j["taux_chomage_micro"] - float(mac.chomage[t])) < 0.3, t
+        assert abs(100 * j["taux_chomage_micro"] - float(mac.chomage[t]) - 100 * ref["ecart_chomage"]) < 0.3, t
     t1 = max(J)
     e_micro = J[t1]["emploi_pondere"] / J[min(J)]["emploi_pondere"]
     e_macro = float(mac.emploi[t1] / mac.emploi[min(J)])

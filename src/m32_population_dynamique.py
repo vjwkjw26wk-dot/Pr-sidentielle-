@@ -253,7 +253,7 @@ def caler(P: pd.DataFrame, cib: pd.DataFrame, iterations: int = 50, borne: float
     avant = X.T @ w0
     diag = {"ecart_relatif_max_avant": float(np.max(np.abs(avant - T) / np.maximum(T, 1.0))),
             "ecart_relatif_max_apres": float(np.max(np.abs(X.T @ w - T) / np.maximum(T, 1.0))),
-            "facteur_min": float((w / w0).min()), "facteur_max": float((w / w0).max())}
+            "facteur_min": float((w / w0)[w0 > 0].min()), "facteur_max": float((w / w0)[w0 > 0].max())}
     wm = pd.Series(w, index=men_codes)
     return P.men.map(wm).fillna(P.poids), diag
 
