@@ -13,23 +13,29 @@ Chiffres : `labo/fiches/V3/resultats/v302_synthese_p5.json` (référence et prog
   année. La consommation des ménages ainsi simulés est réinjectée dans le modèle macroéconomique.
 - **Classement et signe des effets moyens.** Ils sont les mêmes qu'avec la méthode hybride de la v1.2 (M16) : gain
   pour Mélenchon, perte pour Le Pen, effet proche de zéro pour Philippe.
-- **Ampleur de l'effet moyen.** Elle change peu pour Mélenchon (+3,9 % contre +4,0 % en 2036). La perte de Le Pen
-  baisse d'un quart (−1,2 % contre −1,7 %).
+- **Ampleur de l'effet moyen.** Elle baisse :
+  - Mélenchon : +3,7 % en 2036, contre +4,0 % ;
+  - Le Pen : −1,2 %, contre −1,7 %.
 - **Répartition des gains et des pertes.** C'est elle qui change le plus :
-  - pour Philippe, la part de ménages gagnants passe de 32 % à 84 % ;
-  - pour Mélenchon, la part de perdants passe de 7 % à 23 %, concentrés sur les générations nées avant 1965.
+  - Philippe : 68 % de ménages gagnants au lieu de 32 % ;
+  - Mélenchon : 15 % de perdants au lieu de 7 % ;
+  - Mélenchon, premier décile : +6,6 % au lieu de +10,9 %.
 - **Générations.** C'est l'apport le plus net de la dynamique.
-  - Pour Mélenchon, les générations nées avant 1955 perdent environ 4 % de niveau de vie réel en 2036, alors que les
-    générations nées après 1985 gagnent 5 à 10 %. La méthode hybride ne voyait qu'un dégradé par âge, positif
-    partout.
-  - Pour Le Pen, les enfants nés après 2010 (leurs ménages) perdent le plus (−3,7 %, −7 % en 2031).
-- **Boucle de consommation.** Elle est de second ordre pour le PIB (0,06 point au plus). Elle change le signe de la
-  correction de consommation de Le Pen (−3 Md€ par an au lieu de +0,1 Md€) et ajoute jusqu'à 0,6 point de dette à
-  dix ans.
-- **Fiabilité.** Ces résultats restent ceux d'un prototype. Les alignements imposent la cohérence avec les agrégats,
-  ils ne valident rien. L'écart entre micro et macro sur le revenu disponible réel atteint 1,1 point pour Mélenchon.
-  Le niveau de vie de référence dérive de quelques points en dix ans (ménages plus petits). Les effets se lisent en
-  écart à la référence, pas en niveau.
+  - Mélenchon : les personnes nées entre 1955 et 1964 perdent 1,3 à 1,9 %. Ces générations sont déjà retraitées en
+    2027 ; elles subissent l'inflation sur des pensions revalorisées avec retard et la fiscalité du capital. Les
+    personnes nées après 1985 gagnent 5 à 9 %.
+  - Le Pen : les ménages d'enfants nés après 2010 perdent le plus (−7 % en 2031, −3,4 % en 2036), par les économies
+    sur les prestations.
+  - La méthode hybride ne voyait que des effets par âge à l'horizon.
+- **Boucle de consommation.** Elle est de second ordre pour le PIB (0,06 point au plus). Elle inverse la correction
+  de consommation de Le Pen : −2,7 à −3,2 Md€ par an au lieu de +0,1 Md€. Elle ajoute 0,6 point de dette à dix ans
+  pour Le Pen et 0,3 pour Philippe.
+- **Fiabilité.** Ces résultats restent ceux d'un prototype :
+  - les alignements imposent la cohérence avec les agrégats, ils ne valident rien ;
+  - l'écart micro-macro sur le revenu disponible réel atteint 0,9 point pour Mélenchon ;
+  - le niveau de vie de référence dérive (ménages qui rétrécissent trop vite).
+
+  Les effets se lisent en écart à la référence, pas en niveau.
 
 ## 1. L'ancienne version : une photographie de 2024, déplacée par la macro
 
@@ -115,7 +121,10 @@ pas. Les taxes sur la consommation passent, elles, par les prix.
    année après année, et non réparti « en espérance » sur des ménages figés.
 2. **Inflation et indexation.** La v1.2 voyait les retraités au travers d'un canal moyen. Le moteur suit leur pension
    revalorisée avec un an de retard et leur patrimoine. Un programme qui augmente les prix (Mélenchon : +4,8 % en 2036)
-   ou taxe le capital touche d'abord les générations âgées.
+   ou taxe le capital touche d'abord les générations déjà retraitées. L'écart de pensions qu'impose la macro (âge
+   légal, revalorisations) n'est appliqué qu'aux pensions liquidées depuis l'entrée en vigueur du programme. Une
+   première version l'appliquait à toutes les pensions, ce qui exagérait les pertes des plus âgés : corrigé avant
+   publication, et documenté.
 3. **Progressivité à froid et prestations sous condition de ressources.** La législation suit les prix. Quand les
    salaires réels montent, l'impôt monte plus vite que le revenu et les prestations sous condition de ressources
    baissent. Dans la référence, l'IR croît de 31 % en nominal de 2024 à 2036, pour un revenu en hausse de 29 %.
@@ -125,7 +134,7 @@ pas. Les taxes sur la consommation passent, elles, par les prix.
    - Un programme qui modifie la démographie change la population elle-même (variante du § 6).
 5. **Mobilité dans la distribution.** On peut comparer l'effet par décile de 2024 (là où étaient les ménages au
    départ) et par décile courant (là où ils sont en 2036). Pour Philippe, l'effet sur le premier décile vaut −0,5 % au
-   sens du décile de 2024 et +4,7 % au sens du décile courant. L'écart vient des ménages qui entrent dans le bas de la
+   sens du décile de 2024 et +5,2 % au sens du décile courant. L'écart vient des ménages qui entrent dans le bas de la
    distribution en cours de période : chômage, séparation, départ du foyer parental.
 6. **Rétroaction de la distribution sur la consommation, année par année** (§ 5.3).
 
@@ -135,81 +144,85 @@ pas. Les taxes sur la consommation passent, elles, par les prix.
 
 | Programme | Année | S statique | H hybride | D0 dynamique | D dynamique + boucle | PIB (D) | RDB réel macro | Résiduel micro-macro (pt) |
 |---|---|---|---|---|---|---|---|---|
-| Mélenchon | 2027 | +1,04 | +3,11 | +3,01 | +3,01 | +1,22 | +2,16 | −0,63 |
-| | 2031 | | +3,66 | +3,58 | +3,59 | +0,13 | +2,35 | −0,92 |
-| | 2036 | | +4,02 | +3,93 | +3,91 | −1,87 | +2,36 | −1,07 |
-| Le Pen | 2027 | −0,61 | −1,01 | −1,02 | −1,05 | −1,05 | −0,63 | +0,42 |
-| | 2031 | | −1,61 | −1,27 | −1,29 | −2,13 | −1,20 | +0,12 |
-| | 2036 | | −1,69 | −1,22 | −1,22 | −2,35 | −1,26 | −0,01 |
-| Philippe | 2027 | 0,00 | −0,01 | −0,02 | −0,02 | −0,41 | −0,04 | +0,03 |
+| Mélenchon | 2027 | +1,04 | +3,11 | +3,01 | +3,01 | +1,22 | +2,16 | −0,62 |
+| | 2031 | | +3,66 | +3,40 | +3,41 | +0,13 | +2,36 | −0,77 |
+| | 2036 | | +4,02 | +3,68 | +3,67 | −1,87 | +2,36 | −0,88 |
+| Le Pen | 2027 | −0,61 | −1,01 | −1,01 | −1,04 | −1,05 | −0,63 | +0,40 |
+| | 2031 | | −1,61 | −1,27 | −1,29 | −2,13 | −1,20 | +0,11 |
+| | 2036 | | −1,69 | −1,21 | −1,22 | −2,35 | −1,26 | −0,02 |
+| Philippe | 2027 | 0,00 | −0,01 | +0,05 | +0,05 | −0,41 | −0,04 | −0,05 |
 | | 2031 | | −0,10 | −0,24 | −0,25 | −0,35 | −0,66 | −0,35 |
-| | 2036 | | +0,30 | +0,24 | +0,22 | +1,43 | −0,14 | −0,33 |
+| | 2036 | | +0,30 | +0,25 | +0,22 | +1,43 | −0,14 | −0,33 |
 
-*Moyennes pondérées par personne, ménages présents dans les deux mondes (couverture > 99,7 %). Résiduel = Δ RDB réel
-macro − Δ revenu disponible réel micro ; un résiduel négatif signifie que la micro est plus favorable que la macro.*
+*Moyennes pondérées par personne, ménages présents dans les deux mondes (couverture > 99,7 %). La lecture S est
+calculée une fois, en 2024 ; elle ne dépend pas de l'horizon. Résiduel = Δ RDB réel macro − Δ revenu disponible réel
+micro ; un résiduel négatif signifie que la micro est plus favorable que la macro.*
 
 Lecture :
 - **Signe et ordre des effets moyens.** Ils ne dépendent pas de la méthode.
-- **Mélenchon.** Le passage à la dynamique change peu la moyenne (−0,1 point). La micro reste plus favorable que la
-  macro d'environ un point. Deux raisons : les revenus du patrimoine sont indexés en bloc, et les prélèvements
-  sociaux sur les salaires plus élevés sont absents de la micro.
-- **Le Pen.** La perte est plus faible en dynamique qu'en hybride (−1,2 contre −1,7 % en 2036). Les départs à 62 ans
+- **Mélenchon.** Le passage à la dynamique réduit l'effet moyen de 0,3 point en 2036. La micro reste plus favorable
+  que la macro de 0,6 à 0,9 point. Deux raisons : les revenus du patrimoine sont indexés en bloc, et les prélèvements
+  sociaux liés aux salaires plus élevés sont incomplets dans la micro.
+- **Le Pen.** La perte est plus faible en dynamique qu'en hybride : −1,2 contre −1,7 % en 2036. Les départs à 62 ans
   sont représentés par des pensions effectivement versées à des personnes identifiées, au lieu d'une perte d'emploi
   répartie en espérance. Le résiduel micro-macro est nul en 2036.
+- **Philippe.** L'effet moyen reste faible. Il est négatif en 2031, pendant la montée de l'âge à 65 ans, puis positif
+  en 2036.
 
-### 5.2 Gagnants, perdants, déciles, générations (2036)
+### 5.2 Gagnants, perdants, déciles, générations
 
-| | Mélenchon | Le Pen | Philippe |
+| 2036 (sauf mention) | Mélenchon | Le Pen | Philippe |
 |---|---|---|---|
 | Gagnants / perdants (H) | 87 % / 7 % | 7 % / 63 % | 32 % / 24 % |
-| Gagnants / perdants (D) | 74 % / 23 % | 7 % / 56 % | 84 % / 9 % |
-| D1 → D10 (décile 2024, D) | +6,0 → −1,0 | −2,7 → −1,0 | −0,5 → +0,5 |
-| D1 → D10 (H) | +10,9 → +0,9 | −6,4 → −2,3 | −0,8 → +1,1 |
-| Génération 1945-1954 (D) | −4,0 | −1,7 | +0,9 |
-| Génération 1985-1994 (D) | +5,3 | −1,2 | +0,3 |
-| Ménages d'enfants nés après 2010 (D) | +9,8 | −3,7 | −1,2 |
-| Pauvreté (pt, D) | −2,0 | +1,1 | +0,5 |
-| Gini (D) | −0,009 | +0,004 | +0,003 |
+| Gagnants / perdants (D) | 77 % / 15 % | 12 % / 44 % | 68 % / 12 % |
+| D1 / D10, décile de 2024 (D) | +6,6 / −1,5 | −2,6 / −1,2 | −0,5 / +0,5 |
+| D1 / D10 (H) | +10,9 / +0,9 | −6,4 / −2,3 | −0,8 / +1,0 |
+| Génération 1955-1964 (D), 2031 → 2036 | −1,3 → −1,9 | −1,9 → −1,8 | −1,1 → +0,6 |
+| Génération 1985-1994 (D), 2031 → 2036 | +5,2 → +5,3 | −1,2 → −1,1 | 0,0 → +0,2 |
+| Ménages des enfants nés après 2010 (D), 2031 → 2036 | +12,5 → +9,5 | −7,0 → −3,4 | −2,0 → −1,2 |
+| Taux de pauvreté (pt, D) | −2,1 | +1,1 | +0,5 |
+| Gini (D) | −0,011 | +0,004 | +0,003 |
 
-**Mélenchon.** Le profil reste fortement progressif, mais moins que dans la lecture hybride (D1 +6 % au lieu de
-+11 %). Le contraste entre générations est nouveau.
-- Les générations nées avant 1965 perdent, et 85 à 90 % des personnes nées avant 1955 sont perdantes.
-- Les causes : les pensions sont revalorisées avec retard sous une inflation plus forte, la fiscalité du capital et
-  de la succession pèse sur les patrimoines âgés, et ces générations, déjà retraitées, ne profitent pas de la
-  retraite à 62 ans.
-- Les générations nées après 1985 gagnent par les salaires et les transferts. Leur écart se creuse avec le temps :
-  +4,0 % en 2027, +5,0 % en 2036 pour 1985-1994.
+**Mélenchon.** Le profil reste nettement progressif, mais moins que dans la lecture hybride : +6,6 % pour le premier
+décile au lieu de +10,9 %.
 
-**Le Pen.** La perte est concentrée sur :
-- les ménages avec enfants : les mesures d'économies sur les prestations sont réparties au prorata des prestations ;
-- les chômeurs ;
-- les deux premiers déciles.
+Le contraste entre générations est nouveau.
+- **Génération 1955-1964 : perte.** Elle est déjà retraitée en 2027 et ne profite donc pas de la retraite à 62 ans.
+  Elle subit une inflation plus forte (+4,8 % de prix en 2036) sur des pensions revalorisées avec un an de retard, et
+  la fiscalité du capital. Un tiers de ces personnes sont perdantes en 2036.
+- **Générations plus âgées : effet nul.** Pour les personnes nées avant 1955, la revalorisation finit par rattraper
+  l'inflation.
+- **Générations nées après 1975 : gain de 4 à 9 %.** Il passe par les salaires, les transferts et l'emploi.
 
-Les générations proches de la retraite (1955-1974) perdent moins, grâce au départ à 62 ans.
+**Le Pen.** La perte se concentre sur :
+- les ménages avec enfants, surtout les familles monoparentales (−2,9 %) et les familles nombreuses (−2,1 %), car
+  les économies sur les prestations sont réparties au prorata des prestations perçues ;
+- les chômeurs (−3,6 %) ;
+- le premier décile (−2,6 %).
 
-**Philippe.** L'effet moyen est faible, mais 84 % des personnes gagnent légèrement en 2036, par la baisse relative
-des prix. Les perdants sont :
-- les jeunes de moins de 30 ans (−1,4 %) ;
-- les générations nées avant 1965 en 2031 (−0,8 à −1,5 %), qui subissent le relèvement progressif de l'âge à 65 ans
-  avant de toucher leur pension, puis gagnent en 2036.
+Les générations nées avant 1955 ne perdent rien. Celles qui sont en âge de travailler perdent 1 à 2 %, par l'emploi
+et les salaires.
 
-Cette séquence temporelle par génération n'existait pas en v1.2.
+**Philippe.** La perte de 2031 sur les générations 1955-1974 et sur les 60-74 ans (−1,0 %) correspond au relèvement
+progressif de l'âge à 65 ans, avant la liquidation. Elle devient un léger gain en 2036. 68 % des personnes gagnent
+légèrement en 2036, par la baisse relative des prix. Les moins de 30 ans restent perdants (−1,4 %). Cette séquence
+temporelle par génération n'existait pas en v1.2.
 
 ### 5.3 Boucle de consommation
 
 | Correction du revenu « effectif » de la consommation (Md€) | statique M14 (v1.2) | dynamique, 2027 | 2031 | 2036 |
 |---|---|---|---|---|
-| Mélenchon | +5,3 | +5,4 | +6,2 | +5,6 |
-| Le Pen | +0,1 | −2,7 | −2,9 | −3,1 |
+| Mélenchon | +5,3 | +5,4 | +6,4 | +5,8 |
+| Le Pen | +0,1 | −2,7 | −2,9 | −3,2 |
 | Philippe | 0 | −0,5 | −1,7 | −2,0 |
 
 - **Correction statique.** Elle ne couvrait que les mesures microsimulées. Elle ignorait donc les économies sur les
   prestations de Le Pen, et la redistribution liée à l'âge légal et à l'emploi de Philippe.
 - **Correction dynamique.** Elle couvre tous les canaux qui atteignent les ménages.
 - **Effet sur la macro.**
-  - Il est faible sur le PIB (−0,06 point au plus) et la consommation (−0,16 point au plus).
-  - Il est sensible sur la dette de Le Pen à dix ans : +7,2 points au lieu de +6,5.
-- **Convergence.** Elle est rapide : moins de 30 M€ d'écart après une itération.
+  - Il est faible sur le PIB (0,06 point au plus) et sur la consommation (0,16 point au plus).
+  - Il est sensible sur la dette à dix ans : Le Pen +7,2 points au lieu de +6,5 ; Philippe +7,8 au lieu de +7,4.
+- **Convergence.** L'écart de la correction est inférieur à 70 M€ par an après une itération.
 
 ## 6. Démographie différenciée : une variante, pas un résultat central
 
@@ -220,7 +233,7 @@ quand la population elle-même diffère : programme Le Pen avec un solde migrato
 
 **Micro.**
 - Par rapport au programme central, le niveau de vie des ménages présents dans les deux mondes est supérieur de 0,6 %
-  en 2031 et de 1,0 % en 2036 (+2,2 % pour la génération 1995-2009).
+  en 2031 et de 1,0 % en 2036 (+2,0 à +2,2 % pour la génération 1995-2009).
 - La raison : la population active est plus faible pour des agrégats macroéconomiques voisins.
 
 **Macro.** Le résultat n'est pas interprétable en l'état. Le PIB est moins dégradé qu'au central (−1,3 % contre
@@ -230,14 +243,16 @@ démographique de M30 et la règle d'âge du programme. Il est publié pour mont
 
 ## 7. Limites, hypothèses structurantes, incertitudes
 
-**Contrôles réussis (tests, 18 réussis, 2 sans objet)**
+**Contrôles réussis (`tests/test_dynamique.py` : 18 réussis, 2 sans objet)**
 - Année de base identique à la microsimulation statique : 0,02 % d'écart moyen, 99 % des ménages à moins de 1 %.
 - Démographie avant calage : décès à ±4 % de l'Insee, naissances à ±5 %. L'écart maximal avant calage dans une
   cellule âge × sexe atteint 23 % (cellules minces) ; les poids restent entre 0,5 et 1,7 fois leur valeur.
 - Chômage de la microsimulation égal au chômage macroéconomique plus l'écart constant de l'année de base, à
   0,3 point près.
 - Emploi à 1,5 % près sur douze ans.
-- Boucle neutre pour un choc proportionnel au revenu. Convergence.
+- Boucle neutre pour un choc proportionnel au revenu. Convergence. Résiduel micro-macro inférieur à 1,5 point pour
+  chaque programme. Non-régression : v1.2 (11 tests sur 11) et refonte v2 (13 tests sur 13, plus MAC-03 en échec
+  attendu).
 
 **Écarts et dérives publiés (non corrigés)**
 - **Niveau de vie de référence.** Il baisse de 3 % en euros constants de 2024 à 2036 (26 900 → 26 000 € par UC),
@@ -247,11 +262,11 @@ démographique de M30 et la règle d'âge du programme. Il est publié pour mont
     formation des couples est simplifiée (V3-03).
   - **Les niveaux de la référence par génération ne sont donc pas des prévisions** ; seuls les écarts entre mondes
     sont interprétés.
-- **Résiduel micro-macro des programmes.** Il atteint 1,1 point (Mélenchon). La micro indexe les revenus du
+- **Résiduel micro-macro des programmes.** Il atteint 0,9 point (Mélenchon). La micro indexe les revenus du
   patrimoine en bloc et n'applique pas tous les prélèvements que la macro calcule.
-- **Masse des pensions.** Elle est alignée en écart sur la macro. Sans cet alignement, les pensions individuelles
-  (72 % du dernier salaire, sans décote ni durée d'assurance) surestiment de moitié l'effet d'un abaissement de l'âge
-  légal (V3-02).
+- **Masse des pensions.** Elle est alignée en écart sur la macro, et l'écart ne porte que sur les nouvelles
+  liquidations. Sans cet alignement, les pensions individuelles (72 % du dernier salaire, sans décote ni durée
+  d'assurance) surestiment de moitié l'effet d'un abaissement de l'âge légal (V3-02).
 
 **Hypothèses structurantes**
 - Alignements et calage : ils imposent la cohérence, ils ne la démontrent pas.

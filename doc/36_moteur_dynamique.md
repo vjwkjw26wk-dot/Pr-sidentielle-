@@ -62,6 +62,8 @@ démographiques sont des scénarios explicitement hypothétiques (§ 6).
 | Revenus des chômeurs | 64 % du dernier salaire la 1re année, 40 % ensuite | [C] sur l'année de base |
 | Pension à la liquidation | 72 % du dernier salaire revalorisé ; sans salaire : 70 % de l'ASPA | [L] DREES (taux de remplacement), [H] |
 | Pensions en cours | revalorisées sur les prix de l'année précédente | [D] règle |
+| Pensions, monde d'un programme | écart de masse à la référence aligné sur l'écart macro (ajustement M9/M31 + prix des prestations), appliqué aux seules pensions liquidées depuis l'entrée en vigueur | [C] |
+| Salaire vu par les ménages | salaire par tête macro net de la variation des cotisations employeurs (comme M16) | [D] |
 | Autres revenus (patrimoine, indépendants) | indexés sur revenus de la propriété + EBE des ménages (macro du monde) | [H] |
 
 ## 4. Revenus disponibles et mesures des programmes (M34)
@@ -83,6 +85,8 @@ le résidu des réductions et crédits d'impôt).
 - indexation des pensions, minimum vieillesse : sur les pensions individuelles ;
 - âge légal : règle de liquidation et cibles d'activité du monde ;
 - transferts sans équivalent dans la microsimulation : clés de M16 (chômeurs, prestations, salaires) ;
+- impôts sur le capital sans équivalent OpenFisca (PFU, ISF) : rendement net central de la traduction, au prorata des
+  revenus du patrimoine [H] ; droits de succession hors revenu disponible (comme M16) ;
 - taxes sur la consommation : par le prix de la consommation du monde (pas d'ajout direct).
 
 ## 5. Boucle macro-micro par la consommation
@@ -117,4 +121,17 @@ le résidu des réductions et crédits d'impôt).
 - Années OpenFisca : la campagne calcule 2024, 2025, 2027, 2029, 2031, 2033 et 2036 (coût : environ une minute par
   année et par monde) ; la correction de consommation est interpolée entre ces années.
 - Les effets démographiques des programmes (immigration, natalité) ne sont pas dans le corpus chiffré : ils sont
-  traités en variantes, jamais au central.
+  traités en variantes, jamais au central (`v303_variante_demographique.py`).
+- Chômage : le recensement compte les chômeurs déclarés (11 % des actifs de 15-74 ans) ; l'échantillon suit le taux
+  BIT de la macro à écart constant (celui de 2024).
+- Mesures sans représentation individuelle : RSA « par les effectifs », temps de travail (par le salaire moyen
+  seulement), taxes sur la consommation (par les prix).
+
+## 7. Exécution et tests
+
+- Données : `python3 src/restaurer_donnees.py` (fichiers absents du dépôt, empreintes vérifiées).
+- Environnements macro : calibrage initial ≈ 50 min par configuration (`outputs/`, non versionné).
+- Campagne : `python3 labo/fiches/V3/v301_dynamique.py <candidat> --annees-of rapide` (≈ 25 min par programme, un
+  processus à la fois : chaque calcul OpenFisca occupe 1 à 2 Go) ; synthèse `v302_synthese.py` ; variante `v303`.
+- Tests : `tests/test_dynamique.py` (unitaires + cohérence de la campagne), `tests/test_v12.py`,
+  `tests/test_refonte_v2.py` (non-régression).
