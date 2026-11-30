@@ -59,6 +59,7 @@ PRESTATIONS = ("rsa", "ppa", "af", "aide_logement")
 RECOURS = {"rsa": 0.68, "ppa": 0.66, "af": 1.0, "aide_logement": 1.0}      # M10 (recours apparent en masse)
 MOIS = "2024-10"
 PART_UE_ENTREES = 0.20
+CARRIERES = True          # V3-02 : carrières et pensions individuelles (M35) ; False = moteur v0.1 (pension = 72 % du salaire)
 COLS_OF = ["men", "foyer", "role", "LPRM", "NUMF", "LIENF", "age", "STAT_CONJ", "TACT", "STAT", "STOCD", "SURF",
            "DEPT", "EMPL", "salaires", "pensions", "per", "poids", "ETUD", "GS", "SEXE"]
 
@@ -335,6 +336,12 @@ def simuler_monde(monde: Monde, etat0: dict, annees=ANNEES, journal=print, of_an
     # recensement est gardé (cohérent avec les revenus attribués aux chômeurs par M4) et les variations sont celles de
     # la macro
     base_act = M33.base_activite(etat["P"])
+    if CARRIERES:
+        # V3-02 : carrières imputées (M35) ; τ calé sur la population de base (commun à tous les mondes)
+        import m35_carrieres as M35
+        res_carr = M35.initialiser(etat["P"], ANNEE_BASE)
+        etat["tau"] = M35.calibrer_tau(etat["P"])
+        etat["imputation_carrieres"] = {**res_carr, "tau": etat["tau"]}
     etat["ecart_chomage"] = base_act["u_total"] - float(macro.chomage[ANNEE_BASE]) / 100
     mats = M33.matrice_annuelle()
     res = {"menages": {}, "personnes": {}, "journal_demo": [], "journal_m33": [], "of_total": {}}
@@ -348,6 +355,9 @@ def simuler_monde(monde: Monde, etat0: dict, annees=ANNEES, journal=print, of_an
         etat["indice_prix"] = float(macro.pc[t] / macro.pc[ANNEE_BASE])
         etat["nv_menage"] = res["menages"][max(res["menages"])].nv
         etat = M32.evoluer(etat, monde.demo, t - 1, rapports, decohab, monde.migrants, union=union)
+        if CARRIERES and len(etat.get("meres_annee", [])):
+            import m35_carrieres as M35
+            M35.naissances(etat["P"], etat["meres_annee"])
         # nouveaux foyers (départs, immigrés) : variables fiscales nulles
         F = etat["F"]
         nouveaux = pd.Index(etat["P"].foyer[etat["P"].vivant].unique()).difference(F.index)
@@ -395,6 +405,7 @@ def simuler_monde(monde: Monde, etat0: dict, annees=ANNEES, journal=print, of_an
     res["journal_m33"] = etat.get("journal_m33", [])
     res["ecart_chomage"] = etat.get("ecart_chomage")
     res["alignement_pensions"] = etat.get("alignement_pensions", {})
+    res["imputation_carrieres"] = etat.get("imputation_carrieres")
     res["etat_final"] = {"P": etat["P"][["id", "men", "age", "sexe", "generation", "etat", "origine", "vivant", "poids"]]}
     return res
 
@@ -418,7 +429,8 @@ def pensions_programme(P: pd.DataFrame, mesures: dict, t: int, defl: float) -> p
 
 
 def _instantane(P: pd.DataFrame) -> pd.DataFrame:
-    c = ["id", "men", "age", "sexe", "generation", "etat", "origine", "poids", "salaires", "pensions", "LPRM"]
+    c = ["id", "men", "age", "sexe", "generation", "etat", "origine", "poids", "salaires", "pensions", "LPRM", "GS"] + \
+        [x for x in ("trim", "annee_liquidation", "decote_trim", "surcote_trim") if x in P.columns]
     return P.loc[P.vivant, c].copy()
 
 

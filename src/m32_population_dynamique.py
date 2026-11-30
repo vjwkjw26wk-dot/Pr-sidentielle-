@@ -463,6 +463,7 @@ def evoluer(etat: dict, demo: Demographie, t: int, rapports: pd.DataFrame, decoh
     nait = un < pnais
     meres = P[femmes][nait]
     J["naissances_pondere"] = float(meres.poids.sum())
+    etat["meres_annee"] = meres.id.to_numpy()
     J["naissances_attendues"] = float((f0 * w).sum())
     if len(meres):
         bebes = meres.copy()
@@ -483,8 +484,12 @@ def evoluer(etat: dict, demo: Demographie, t: int, rapports: pd.DataFrame, decoh
         bebes["etat"] = "I"
         bebes["role"] = "pac"
         bebes["NUMF"] = np.where(meres.NUMF.astype(str) == "Z", "1", meres.NUMF.astype(str))
-        for c in ("salaires", "pensions", "sal_ref", "hs", "sal_etranger", "per", "duree_chomage", "annee_liquidation"):
-            bebes[c] = 0.0 if c not in ("duree_chomage", "annee_liquidation") else 0
+        for c in ("salaires", "pensions", "sal_ref", "hs", "sal_etranger", "per", "duree_chomage", "annee_liquidation",
+                  "trim", "sam", "n_enfants", "decote_trim", "surcote_trim"):
+            if c in bebes.columns or c in ("salaires", "pensions", "sal_ref", "hs", "sal_etranger", "per", "duree_chomage", "annee_liquidation"):
+                bebes[c] = 0.0 if c not in ("duree_chomage", "annee_liquidation") else 0
+        if "a0" in bebes.columns:
+            bebes["a0"] = 20.0
         bebes["id_src"] = "naissance"
         P = pd.concat([P, bebes], ignore_index=True)
     # ---------------------------------------------------------------- 3. départs du foyer parental
@@ -615,6 +620,10 @@ def migrations(P: pd.DataFrame, demo: Demographie, t: int, rapports: pd.DataFram
         for c in ("hs", "sal_etranger", "per"):
             N[c] = 0.0
         N["id_src"] = "migrant"
+        if "trim" in N.columns:              # V3-02 : la carrière française commence à l'arrivée
+            N["trim"] = 0.0
+            N["sam"] = 0.0
+            N["n_enfants"] = 0
         J["entrees_pondere"] = float(N.poids.sum())
         J["entrees_n"] = int(len(N))
         P = pd.concat([P, N], ignore_index=True)

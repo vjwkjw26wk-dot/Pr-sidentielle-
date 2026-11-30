@@ -247,6 +247,16 @@ def annee(etat: dict, t: int, macro: pd.DataFrame, base_act: dict, matrices: dic
     uu = uniforme(P.id[idx], t, "transition")
     retraites = np.zeros(len(idx), dtype=bool)
     a_ouv = aod(P.generation[idx].to_numpy(), regle) - 2.0          # départs anticipés (carrières longues) [H]
+    if "trim" in P.columns and etat.get("tau") is not None:
+        # V3-02 : après 55 ans, la sortie d'activité dépend du droit au taux plein (choix du moment du départ)
+        import m35_carrieres as M35
+        sen = np.where(age >= 55)[0]
+        if len(sen):
+            peut, _, dreq_s = M35.droit_de_liquider(P, idx[sen], regle, t)
+            plein = peut & (P.trim[idx[sen]].to_numpy() >= dreq_s)
+            f = np.where(plein, M35.FACTEUR_SORTIE, np.where(peut, 1.0, 1 / M35.FACTEUR_SORTIE))
+            p0[sen, 2] = p0[sen, 2] * f
+            p0[sen] = p0[sen] / p0[sen].sum(axis=1, keepdims=True)
     for (sx, gi), A in cellules.items():
         m = (sexe == sx) & (g == gi)
         if not m.any():
@@ -263,7 +273,26 @@ def annee(etat: dict, t: int, macro: pd.DataFrame, base_act: dict, matrices: dic
                               "actifs": float(w[m][etat_c != "I"].sum()), "chomeurs": float(w[m][etat_c == "U"].sum())}
     nouv[nouv == None] = "I"  # noqa: E711
     # liquidation : sortie d'activité (ou inactivité) au-delà de l'âge d'ouverture anticipée
-    retraites = (nouv == "I") & (age >= a_ouv) & (age >= 55)
+    carrieres = "trim" in P.columns and etat.get("tau") is not None
+    if carrieres:
+        # V3-02 (M35) : liquidation selon l'AOD, la durée requise et les carrières longues de la génération
+        import m35_carrieres as M35
+        cand = np.where((nouv == "I") & (age >= 55))[0]
+        retraites = np.zeros(len(idx), dtype=bool)
+        if len(cand):
+            peut, aod_c, dreq_c = M35.droit_de_liquider(P, idx[cand], regle, t)
+            u_r = uniforme(P.id[idx[cand]], t, "retraite")
+            plein = P.trim[idx[cand]].to_numpy() >= dreq_c
+            ancien_c = P.etat[idx[cand]].to_numpy()
+            # sortie d'activité de l'année : liquidation si possible ; inactif déjà présent : liquidation s'il a la durée
+            # requise, sinon une chance sur deux par an, d'office à l'âge d'annulation de la décote
+            retraites[cand] = peut
+            # sans le taux plein, une personne inactive ou au chômage de longue durée liquide au taux plein au titre de
+            # l'inaptitude ou de l'ex-invalidité avec la probabilité P_INAPTE (sans décote)
+            inapte = (ancien_c == "I") & ~plein & (u_r < M35.P_INAPTE)
+            P.loc[idx[cand][peut & inapte], "inapte"] = True
+    else:
+        retraites = (nouv == "I") & (age >= a_ouv) & (age >= 55)
     nouv = np.where(retraites, "R", nouv)
     ancien = P.etat[idx].to_numpy()
     # ------------------------------------------------------------------------------------------- revenus d'activité
@@ -306,7 +335,10 @@ def annee(etat: dict, t: int, macro: pd.DataFrame, base_act: dict, matrices: dic
     pens = P.pensions[idx].to_numpy().copy()
     liq = nouv == "R"
     pc_ratio = float(macro.pc[t] / macro.pc[annee_base])
-    pens[liq] = np.where(sal_ref[liq] > 0, TAUX_REMPLACEMENT * sal_ref[liq], 0.7 * ASPA_2024 * pc_ratio) + pens[liq]
+    if carrieres and liq.any():
+        pens[liq] = M35.liquider(P, idx[liq], regle, t, etat["tau"], pc_ratio) + pens[liq]
+    else:
+        pens[liq] = np.where(sal_ref[liq] > 0, TAUX_REMPLACEMENT * sal_ref[liq], 0.7 * ASPA_2024 * pc_ratio) + pens[liq]
     sal[liq] = 0.0
     # heures supplémentaires et salaires de source étrangère : suivent le salaire des personnes restées en emploi
     ratio = np.where(reste_E & (P.salaires[idx].to_numpy() > 0), sal / np.maximum(P.salaires[idx].to_numpy(), 1e-9), 0.0)
@@ -322,10 +354,26 @@ def annee(etat: dict, t: int, macro: pd.DataFrame, base_act: dict, matrices: dic
     P.loc[idx[nouv == "I"], "TACT"] = np.where(age[nouv == "I"] < 26, "22", "24")
     # personnes hors 15-74 ans : les 75 ans et plus encore actifs partent à la retraite ; les moins de 15 ans restent I
     vieux = P.vivant & (P.age >= 75) & P.etat.isin(["E", "U", "I"])
-    P.loc[vieux & (P.etat != "I"), "pensions"] += TAUX_REMPLACEMENT * P.loc[vieux & (P.etat != "I"), "sal_ref"]
+    if carrieres and vieux.any():
+        P.loc[vieux, "pensions"] += M35.liquider(P, P.index[vieux], regle, t, etat["tau"], pc_ratio) * (P.trim[vieux] > 0)
+        P.loc[vieux, "annee_liquidation"] = t
+    else:
+        P.loc[vieux & (P.etat != "I"), "pensions"] += TAUX_REMPLACEMENT * P.loc[vieux & (P.etat != "I"), "sal_ref"]
     P.loc[vieux, "etat"] = "R"
     P.loc[vieux, "salaires"] = 0.0
     P.loc[vieux, "TACT"] = "21"
+    if carrieres:
+        M35.prolonger(P, t, float(macro.pc[t] / macro.pc[t - 1]))
+        nl = P.vivant & (P.annee_liquidation == t) & (P.age < 75)
+        J["liquidants"] = {"age_moyen_H": float(np.average(P.age[nl & (P.sexe == "H")], weights=P.poids[nl & (P.sexe == "H")])) if (nl & (P.sexe == "H")).any() else None,
+                           "age_moyen_F": float(np.average(P.age[nl & (P.sexe == "F")], weights=P.poids[nl & (P.sexe == "F")])) if (nl & (P.sexe == "F")).any() else None,
+                           "part_decote": float(np.average(P.decote_trim[nl] > 0, weights=P.poids[nl])) if nl.any() else None,
+                           "part_surcote": float(np.average(P.surcote_trim[nl] > 0, weights=P.poids[nl])) if nl.any() else None,
+                           "pension_F_sur_H": float(np.average(P.pensions[nl & (P.sexe == "F")], weights=P.poids[nl & (P.sexe == "F")]) /
+                                                    np.average(P.pensions[nl & (P.sexe == "H")], weights=P.poids[nl & (P.sexe == "H")]))
+                           if (nl & (P.sexe == "F")).any() and (nl & (P.sexe == "H")).any() else None,
+                           "trim_moyen": float(np.average(P.trim[nl], weights=P.poids[nl])) if nl.any() else None,
+                           "nombre_pondere": float(P.poids[nl].sum())}
     # ------------------------------------------------------------------------------------------- pensions en cours
     # revalorisation sur les prix (pensions déjà en cours au 1er janvier), puis alignement de la masse sur la macro
     deja = P.vivant & (P.etat == "R") & (P.annee_liquidation < t)
