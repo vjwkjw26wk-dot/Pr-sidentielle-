@@ -375,6 +375,10 @@ def construire(scenario: dict, mod, central=None, journal=None):
             base_r = var.autres_depenses_pib
             var.autres_depenses_pib = pd.Series({a: float(base_r.get(a, ratio0)) + md * 1e3 / pib0 * rp.get(a, 0.0)
                                                  for a in var.population_active.index})
+            # lot 1 : investissement public additionnel en points de PIB de base, lu par la règle d'or D (FBCF des APU)
+            sup0 = getattr(var, "fbcf_apu_pib_supplement", None)
+            var.fbcf_apu_pib_supplement = pd.Series({a: (float(sup0.get(a, 0.0)) if sup0 is not None else 0.0)
+                                                     + 100 * md * 1e3 / pib0 * rp.get(a, 0.0) for a in var.population_active.index})
         elif t == "recherche":
             # v0.7 : aide publique à la R&D des entreprises (Md€ de 2025 par an) : dépense publique (subvention), R&D privée
             # additionnelle comptée en investissement, productivité par le stock de R&D (délai DELAI_RD)

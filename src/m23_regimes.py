@@ -37,6 +37,10 @@ import m8_modele as M8
 import m8_reference as RF
 
 INSTRUMENTS = ("conso_publique", "prestations", "impots_menages", "impots_produits")
+# règle d'or D : clés de répartition de l'effort [H] (rapport v4.0, chap. 7)
+CLES_REGLE_D = {"central": {"conso_publique": 0.32, "prestations": 0.28, "impots_menages": 0.25, "impots_produits": 0.15},
+                "cle_depenses": {"conso_publique": 0.53, "prestations": 0.47},
+                "cle_prelevements": {"impots_menages": 0.60, "impots_produits": 0.40}}
 
 
 # ------------------------------------------------------------------------------------------------------------- régimes
@@ -54,9 +58,22 @@ class RegleBudgetaire:
     parts: dict = field(default_factory=lambda: {"conso_publique": 0.30, "prestations": 0.20,
                                                  "impots_menages": 0.30, "impots_produits": 0.20})
     mode: str = "figee"                    # "figee" | "active" (pour l'évaluation des programmes)
+    # ---- règle d'or D (lot 1, réimplémentation de la v4.0 d'après la spécification du rapport v4.0, chap. 7) ----------
+    d_plafond_effort: float = 0.8          # variation maximale de l'effort, point de PIB par an
+    d_effort_max: float | None = None      # effort cumulé maximal (point de PIB) : borne de faisabilité politique [H]
+    d_reaction: float = 0.8                # part de l'écart de l'année précédente comblée [H]
+    d_amelioration: float = 0.5            # amélioration annuelle exigée du solde courant net ajusté (C2) [H, note doc.]
+    d_frein: float = 0.25                  # relèvement de la cible C2 par le frein à la dette (C3), plafonné à 1 point
+    d_frein_max: float = 1.0
+    d_plafonds_ue: dict = field(default_factory=lambda: {2027: 1.2, 2028: 1.2, 2029: 1.1, 2030: 1.1, 2031: 1.1})
+    d_marge_dette: float = 0.5             # après 2031 : croissance potentielle nominale − 0,5 pt si dette > 90 % [H]
+    d_delta_kg: float = 0.06               # dépréciation du capital public [H] ; K initial tel que CCF/FBCF = 0,86 [F indirect]
+    d_ccf_fbcf: float = 0.86
+    d_fbcf_pib: float = 4.4                # FBCF des APU, % du PIB [F 2025] (+ investissement additionnel des programmes)
+    d_recettes_ref: dict | None = None     # taux de prélèvement de la référence sans règle (C1 : mesures en recettes)
 
     def __post_init__(self):
-        assert self.type in ("aucune", "stabilisation", "ajustement"), self.type
+        assert self.type in ("aucune", "stabilisation", "ajustement", "regle_or_D"), self.type
         assert self.mode in ("figee", "active"), self.mode
         assert abs(sum(self.parts.values()) - 1) < 1e-9 and set(self.parts) <= set(INSTRUMENTS)
 
@@ -157,7 +174,8 @@ def regime(code: str, monetaire: dict | str | None = None, structurels: dict | N
     `monetaire` : "exogene" (défaut), "bce" (règle de la BCE, prime souveraine estimée en écart à la référence), ou dict
     d'arguments de RegimeMonetaire."""
     base = {"R0": dict(type="aucune"), "R1": dict(type="stabilisation"), "R2": dict(type="ajustement"),
-            "R2_actif": dict(type="ajustement", mode="active"), "R2_sym": dict(type="ajustement", symetrique=True)}[code]
+            "R2_actif": dict(type="ajustement", mode="active"), "R2_sym": dict(type="ajustement", symetrique=True),
+            "RD": dict(type="regle_or_D", parts=dict(CLES_REGLE_D["central"]))}[code]
     par = kw.pop("parametres", "central")
     if monetaire is None or monetaire == "exogene":
         mon = ReglesMonetaire()
@@ -323,10 +341,71 @@ class AppliqueurBudgetaire:
         self.part_c = float(mod.macro.c_cp[B] / mod.macro.pib_cp[B])
         self._g0 = None
 
+    def _regle_or_D(self, t, res):
+        """Règle d'or D : C1 plafond européen de dépenses nettes, C2 solde courant net ajusté du cycle, C3 frein à la
+        dette. Réaction : Δe = d_reaction × écart de la contrainte la plus serrée (année t − 1), borné à ±d_plafond_effort,
+        effort ≥ 0 ; pas de durcissement en récession (PIB réel en baisse ou écart de production dégradé de plus d'un
+        point). Informations de l'année t − 1 uniquement."""
+        r = self.r
+        h = pd.DataFrame(res).set_index("annee")
+        e_prec = self.e.get(t - 1, 0.0)
+        if t - 2 not in h.index:
+            return e_prec, {}
+        st = self.__dict__.setdefault("_rd", {"K": None, "DN0": None, "F": 0.0, "plafond": None})
+        a = t - 1
+        y = h.loc[a]
+        pibn = float(y.pib_nominal)
+        sup = getattr(self, "_fbcf_sup", None)
+        fbcf = (r.d_fbcf_pib + float(sup.get(a, 0.0) if sup is not None else 0.0)) / 100 * pibn
+        p_idx = float(y.pc)
+        if st["K"] is None:                                  # K initial (année de base des écarts) : CCF/FBCF = 0,86
+            st["K"] = r.d_ccf_fbcf * fbcf / r.d_delta_kg / p_idx
+        ccf = r.d_delta_kg * st["K"] * p_idx
+        st["K"] = (1 - r.d_delta_kg) * st["K"] + fbcf / p_idx
+        scn = float(y.solde_pib) + 100 * (fbcf - ccf) / pibn
+        scn_aj = scn - r.epsilon * float(y.ecart_production)
+        # C1 : dépenses nettes = dépenses hors intérêts − mesures nouvelles en recettes (écart du taux de prélèvement à
+        # celui de la référence sans règle) [H]
+        tp = 100 * float(y.recettes) / pibn
+        tp_ref = float((r.d_recettes_ref or {}).get(a, tp)) if r.d_recettes_ref is not None else tp
+        dn = float(y.depenses - y.interets) - (tp - tp_ref) / 100 * pibn
+        if st["DN0"] is None:
+            st["DN0"] = (a, dn)
+            st["plafond"] = dn
+        else:
+            if a <= 2031:
+                c = r.d_plafonds_ue.get(a, 1.1) / 100
+            else:
+                g_pot = np.log(h.pib_potentiel[a] / h.pib_potentiel[a - 1]) + np.log(h.pc[a] / h.pc[a - 1])
+                c = float(np.exp(g_pot) - 1) - (r.d_marge_dette / 100 if float(y.dette_pib) > 90 else 0.0)
+            st["plafond"] *= (1 + c)
+        ecart_c1 = 100 * (dn - st["plafond"]) / pibn          # > 0 : dépassement (points de PIB)
+        # C3 : frein (à partir de 2031)
+        if a >= 2031 and a - 3 in h.index and float(h.dette_pib[a]) >= float(h.dette_pib[a - 3]):
+            st["F"] = min(st["F"] + r.d_frein, r.d_frein_max)
+        cible = st.setdefault("scn0", scn_aj)
+        cible_c2 = min(st["scn0"] + r.d_amelioration * (a - (r.debut - 1)), 0.0) + st["F"]
+        ecart_c2 = cible_c2 - scn_aj
+        active = "C1" if ecart_c1 >= ecart_c2 else ("C3 frein" if st["F"] > 0 else "C2")
+        ecart = max(ecart_c1, ecart_c2)
+        de = float(np.clip(r.d_reaction * ecart, -r.d_plafond_effort, r.d_plafond_effort))
+        recession = (a - 1 in h.index) and (float(h.pib[a]) < float(h.pib[a - 1]) or
+                                            float(h.ecart_production[a]) - float(h.ecart_production[a - 1]) < -1.0)
+        if recession and de > 0:
+            de = 0.0
+        e = max(e_prec + de, 0.0)
+        if r.d_effort_max is not None:
+            e = min(e, r.d_effort_max)
+        return e, {"contrainte_active": active, "ecart_c1": ecart_c1, "ecart_c2": ecart_c2, "scn_ajuste": scn_aj,
+                   "cible_c2": cible_c2, "frein": st["F"], "ccf_pib": 100 * ccf / pibn, "recession": recession,
+                   "delta_effort": e - e_prec}
+
     def _calculer(self, t, res):
         r = self.r
         if r.type == "aucune" or t < r.debut:
             return 0.0, {}
+        if r.type == "regle_or_D":
+            return self._regle_or_D(t, res)
         h = pd.DataFrame(res).set_index("annee")
         if t - 1 not in h.index or t - 3 not in h.index:
             return self.e.get(t - 1, 0.0), {}
@@ -366,6 +445,7 @@ class AppliqueurBudgetaire:
     def __call__(self, mod, ex, t, res):
         if self._g0 is None:
             self._g0 = ex.conso_publique.copy()
+            self._fbcf_sup = getattr(ex, "fbcf_apu_pib_supplement", None)   # investissement public additionnel (pt PIB)
         if self.effort_impose is not None:
             e, info = float(self.effort_impose.get(t, 0.0)), {"impose": True}
         else:
