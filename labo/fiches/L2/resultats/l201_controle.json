@@ -1,0 +1,22 @@
+{
+ "travail": {
+  "ecart_moyen_pt": 0.012293238057141203,
+  "ecart_p95_pt": 3.846528730943455e-06,
+  "ecart_total_economie_moyen_pt": 0.0020479563022701894
+ },
+ "capital": {
+  "ecart_moyen_pt": 0.0006724778557818115,
+  "ecart_p95_pt": 0.002782917415579112,
+  "ecart_total_economie_moyen_pt": 1.782712625035908e-05
+ },
+ "pgf": {
+  "ecart_moyen_pt": 0.0129479784445718,
+  "ecart_p95_pt": 0.011511248794847584,
+  "ecart_total_economie_moyen_pt": 0.002064543303832641
+ },
+ "va": {
+  "ecart_moyen_pt": 1.0513557314633854e-07,
+  "ecart_p95_pt": 3.691656011994837e-07,
+  "ecart_total_economie_moyen_pt": 5.609190261111433e-08
+ }
+}

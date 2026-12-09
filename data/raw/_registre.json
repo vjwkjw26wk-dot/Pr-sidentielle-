@@ -257,6 +257,36 @@
   "sha256": "2300a2a009f8ea39b588614297abf274f00d99c84d12ec974124eb151489542d",
   "url": "https://data-api.ecb.europa.eu/service/data/MIR/M.FR.B.A2I.AM.R.A.2240.EUR.N?format=csvdata&startPeriod=2003-01"
  },
+ "euklems2025_FR_capital_accounts.xlsx": {
+  "date": "2026-12-09T21:56:26",
+  "octets": 943598,
+  "sha256": "4de151736ffe7710ea80905b7193758245a36d76ae1f7cbaca2613ce0395d675",
+  "url": "https://www.dropbox.com/s/rmk4kufl9o7truj/FR_capital%20accounts.xlsx?dl=1"
+ },
+ "euklems2025_FR_growth_accounts.xlsx": {
+  "date": "2026-12-09T21:56:27",
+  "octets": 631661,
+  "sha256": "10a42ca57eea1be0946f4f77a5a5361f559bb257d35a18b35d2146fda969c6c1",
+  "url": "https://www.dropbox.com/s/9nboo27zfp89lia/FR_growth%20accounts.xlsx?dl=1"
+ },
+ "euklems2025_FR_intangibles.xlsx": {
+  "date": "2026-12-09T21:56:30",
+  "octets": 2207472,
+  "sha256": "50c552d726346708e5141bda57e9e5ac6c1b1dc77db85d4a80fd4cd79eec8dae",
+  "url": "https://www.dropbox.com/s/69k4wilmcl3zqdt/FR_intangible%20analytical.xlsx?dl=1"
+ },
+ "euklems2025_FR_labour_accounts.xlsx": {
+  "date": "2026-12-09T21:56:22",
+  "octets": 288397,
+  "sha256": "7287c5ee640b1d6eaf848df1e7558e7ff5ffd1e81089ff84d38d899eaa882931",
+  "url": "https://www.dropbox.com/s/yn7pbrgyo3rgu8z/FR_labour%20accounts.xlsx?dl=1"
+ },
+ "euklems2025_FR_national_accounts.xlsx": {
+  "date": "2026-12-09T21:56:20",
+  "octets": 281813,
+  "sha256": "bb69eb12d819d82de21b9a82dd2f3adad2ed4918620ac81dab41b1f3cb0bf9d4",
+  "url": "https://www.dropbox.com/s/6yj0d4qzvzp46hl/FR_national%20accounts.xlsx?dl=1"
+ },
  "eurostat_demo_pjan_FR.json": {
   "date": "2026-11-23T18:51:37",
   "octets": 65557,

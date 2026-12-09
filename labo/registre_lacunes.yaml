@@ -732,4 +732,4 @@
     (recettes nominales plus faibles). Prérequis du lot 2 : un choc d'offre favorable doit améliorer le solde à dépenses
     réelles par usager inchangées.
   test_falsification: "productivité +0,1 pt/an, dépenses en volume par usager inchangées : solde public amélioré à 10 ans."
-  historique: ["2026-12-09 ouverture (diagnostic L1-02)"]
+  historique: ["2026-12-09 ouverture (diagnostic L1-02)", "2026-12-09 diagnostic : à 10 ans, productivité par tête +0,9 %, PIB +0,46 %, emploi −232 000, prix −1,0 %, salaire nominal −0,7 % (réel +0,3 %), PIB nominal −1,2 % ; recettes −1,3 % en euros, dépenses −0,5 % (prestations indexées sur les prix, allocations chômage), intérêts +1 %. Cause : le gain passe d'abord par les prix (coût salarial unitaire) et non par le revenu ; la demande ne suit le potentiel que par la fermeture lente (V2-07, MAC-03). Ce n'est pas la convention de dépense (résultat identique en convention historique). Correction à concevoir au lot 2 : transmission du potentiel à la demande (revenu permanent, investissement anticipé) et vérification de la cible salariale."]
