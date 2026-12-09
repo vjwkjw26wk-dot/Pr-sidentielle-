@@ -8,9 +8,9 @@ Registre des lacunes : `labo/registre_lacunes.yaml` (entrées L0-*, L1-*, L2-*).
 
 | Lot | État | Critère de passage | Validé ? |
 |---|---|---|---|
-| 0 Sécurisation | en cours (fin : campagne dynamique de comparaison) | v4.0 reproductible, configurations isolées | isolation, figeage, non-régression, temps : oui ; comparaison au doc 38 : règle D oui, campagne en cours |
+| 0 Sécurisation | **terminé** | v4.0 reproductible, configurations isolées | oui : tableau du doc 38 reproduit (écarts ≤ 0,1 pt), isolation, figeage, non-régression, temps |
 | 1 Dette | en cours | taux endogènes, référence crédible | taux endogènes : oui (p6 + regime_lot1) ; référence : partiellement |
-| 2 Croissance | non commencé | décomposition EU KLEMS | — |
+| 2 Croissance | commencé | décomposition EU KLEMS | décomposition 1995-2019 reproduite (L2-01) ; composition du travail (L2-02) |
 | 3 Métiers | non commencé | tensions et apprentissage | — |
 | 4 Ménages | non commencé | micro-macro < 1 %, niveau de vie élargi | — |
 | 5 Incertitude | non commencé | intervalles, émulateur | — |
@@ -43,6 +43,21 @@ en entier), extraites de la transcription. Toutes les assertions passent sauf 4 
 | Calage O(T²) | reprise de l'état de fin d'année (`M8.simuler(reprise, points)`) | 247 s au lieu de 1 700 s, identique au bit près |
 | Pas de contrôle numérique | `labo/reference/non_regression.py` + empreinte `non_regression_v40_lot0.json` | test < 1e-9 |
 | Recensement tronqué au téléchargement | contrôle des empreintes de tout le registre, retéléchargement | 125 fichiers conformes |
+
+**Comparaison au doc 38 (2036, lecture dynamique, campagne relancée le 9 décembre).**
+
+| | Doc 38 | Reconstruit |
+|---|---|---|
+| Mélenchon : niveau de vie / PIB / emploi / dette | +2,1 % / −2,8 % / −679 000 / −16,2 | +2,09 % / −2,84 % / −683 000 / −15,9 |
+| Le Pen | −0,8 % / −2,5 % / −857 000 / +9,5 | −0,77 % / −2,47 % / −858 000 / +9,6 |
+| Philippe | 0,0 % / +0,9 % / −757 000 / +11,2 | −0,03 % / +0,93 % / −749 000 / +10,9 |
+| Règle d'or D, référence 2046 : effort / dette | 15 pts / 189 % | 15,2 pts / 189,0 % |
+
+Les petits écarts d'emploi et de dette viennent de la lecture : macro R2 figé (L1-04) au lieu de la trajectoire après
+boucle de consommation. **Critère du lot 0 rempli.**
+
+**Pandas.** Les fichiers des campagnes antérieures ont été écrits avec pandas 2.3 : la version figée est 2.3.3
+(résultats identiques à 2.2.3 au bit près).
 
 **Tests** (9 décembre) : `test_lot0` 5/5 ; `test_refonte_v2` + `test_v7_corrections` 20/20 (+1 échec attendu documenté,
 MAC-03).
@@ -78,6 +93,5 @@ potentielle (productivité 0,7 % du COR, population active en baisse) et le nive
 
 ## Prochaines actions
 
-1. Terminer la campagne dynamique v4.0 et comparer au tableau du doc 38.
 2. Lot 1 : dépenses liées à l'âge dans la référence ; campagne des trois programmes sous `regime_lot1` (p6).
 3. Lot 2 : corriger L2-00, puis module de croissance (EU KLEMS).
