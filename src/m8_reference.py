@@ -256,6 +256,12 @@ def _cibles(mod, H, fin=2035):
     return c
 
 
+# Lot 0 (déc. 2026) : le calage de l'année t ne resimule plus les années antérieures (dont les termes de calage sont
+# déjà fixés) ; il reprend l'état de fin de t − 1. Résultat identique à la version complète (contrôle :
+# labo/reference/l0_reprise_calage.py), temps de calcul divisé par l'ordre du nombre d'années. False : version complète.
+REPRISE_CALAGE = True
+
+
 def caler(mod, ex, annees, H, iterations=7, journal=print):
     """Termes de calage année par année (toutes les années de `_cibles`). Renvoie une copie de ex et le diagnostic.
     Les termes des recettes et des dépenses restent à leur valeur de 2026 ; les termes en niveau à leur valeur de 2025."""
@@ -265,6 +271,7 @@ def caler(mod, ex, annees, H, iterations=7, journal=print):
     ex.calage = cal
     cibles = _cibles(mod, H, max(annees))
     diag = {}
+    etat_prec = None                     # lot 0 : état de fin de l'année t − 1 (reprise de la simulation)
     for t in sorted(cibles):
         if t > max(annees):
             break
@@ -272,7 +279,7 @@ def caler(mod, ex, annees, H, iterations=7, journal=print):
         for k in cal:
             cal[k][t] = cal[k].get(t - 1, 0.0) if ((t > ANNEE_FMI and k in ("recettes", "depenses")) or (t > FIN_OBSERVE and k in CLES_NIVEAU)) else 0.0
         for it in range(iterations + (8 if t <= FIN_OBSERVE else 4)):
-            r = mod.simuler(range(mod.B + 1, t + 1), ex)
+            r = mod.simuler(range(mod.B + 1, t + 1), ex, reprise=etat_prec)
             s = r.loc[t]
             if t <= FIN_OBSERVE:
                 ec = {"c": np.log(ci["c"] / s.c), "investissement": np.log(ci["investissement"] / s.fbcf), "x": np.log(ci["x"] / s.x),
@@ -301,7 +308,9 @@ def caler(mod, ex, annees, H, iterations=7, journal=print):
                 cal["prix"][t] += 0.8 * (ci["inflation"] - inf) / 100
                 if ci["solde"] is not None:
                     cal["recettes"][t] += 0.8 * (ci["solde"] - s.solde_pib)
-        r = mod.simuler(range(mod.B + 1, t + 1), ex)
+        pts = {t: None}
+        r = mod.simuler(range(mod.B + 1, t + 1), ex, reprise=etat_prec, points=pts)
+        etat_prec = pts[t] if REPRISE_CALAGE else None
         s = r.loc[t]
         p1 = r.pib[t - 1] if t - 1 in r.index else mod.macro.pib[t - 1]
         c1 = r.pc[t - 1] if t - 1 in r.index else mod.macro.p_c[t - 1]

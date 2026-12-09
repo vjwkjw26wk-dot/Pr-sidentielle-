@@ -1,0 +1,21 @@
+{
+ "configuration": "p5",
+ "convention": "part_constante",
+ "duree_calage_reprise_s": 247.3,
+ "calage": {
+  "c": 0.0,
+  "investissement": 0.0,
+  "x": 0.0,
+  "m": 0.0,
+  "emploi": 0.0,
+  "prix": 0.0,
+  "salaire": 0.0,
+  "stocks": 0.0,
+  "pib_nominal": 0.0,
+  "recettes": 0.0,
+  "depenses": 0.0,
+  "dette": 0.0
+ },
+ "trajectoire_controle": 0.0,
+ "ecart_max": 0.0
+}

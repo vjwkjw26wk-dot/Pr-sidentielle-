@@ -581,6 +581,12 @@
   "sha256": "64750e28d568d7cac5eb4e43e683e2e80608225d2b53239e75a7cda9a803fe47",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_aind?format=JSON&geo=EA&geo=FR&coicop=CP00&unit=RCH_A_AVG&sinceTimePeriod=1996"
  },
+ "eurostat_prc_hicp_aind_panel_ZE.json": {
+  "date": "2026-12-09T20:02:22",
+  "octets": 8164,
+  "sha256": "5e9bf4ff5e5ece426d0d4455ee6e573dc8f7dad0cbd180fa6f9d43d7a7d452e2",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_aind?format=JSON&lang=en&unit=RCH_A_AVG&coicop=CP00&geo=DE&geo=EA20&geo=FR&geo=IT&geo=ES&geo=BE&geo=NL&geo=AT&geo=PT&geo=IE&geo=FI"
+ },
  "eurostat_spr_exp_pens_FR.json": {
   "date": "2026-11-23T18:52:23",
   "octets": 12050,

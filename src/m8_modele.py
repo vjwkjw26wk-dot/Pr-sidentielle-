@@ -166,6 +166,17 @@ PRODUITS_NM = ["CPA_L68A", "CPA_L68B", "CPA_O", "CPA_P", "CPA_Q86", "CPA_Q87_88"
 NON_CONCURRENTS = ("CPA_B", "CPA_C19", "CPA_D")
 DELAI_CAPACITES = 2      # années entre la décision d'investir et la mise en service d'une capacité industrielle (hypothèse D,
 #                          ordre de grandeur des projets industriels : 18 mois à 4 ans)
+# Lot 0 (déc. 2026) : reprise d'une simulation à partir de l'état de fin d'une année (accélération du calage, qui
+# resimulait toutes les années antérieures à chaque itération). Variables locales de `simuler` qui constituent l'état
+# (générées par analyse syntaxique de la fonction ; les grandes tables statiques, recalculées à l'identique par
+# l'initialisation, et les fonctions locales sont exclues) et attributs du modèle modifiés pendant la simulation.
+_NOMS_REPRISE = ('A', 'Ad', 'Am', 'C', 'C_cn', 'D', 'G_idx', 'H', 'IND', 'I_autres0', 'I_autres_B', 'I_br', 'I_cap', 'I_cap_br', 'I_cap_prod', 'I_men_B', 'I_new', 'I_tot', 'Imen', 'L_', 'M_B', 'M_cible', 'M_cn', 'Mtot', 'R', 'X', 'X_cn', 'Z_dem', '_', 'a', 'a_', 'a_ferm', 'alt', 'b', 'b_', 'b_pc', 'base_f', 'c_log', 'c_nom', 'ces_ref', 'cible_k', 'clu', 'clu1', 'cn', 'cn_1', 'conv_I', 'cout_usage0', 'croiss_m', 'cum_prod', 'dC', 'dIm', 'dM', 'dX', 'defl_nm', 'delta', 'delta_k', 'di', 'dk_t', 'dkq', 'dlpc_1', 'dlsmic', 'dlw', 'dlw_1', 'dn', 'dp', 'dpot_hist', 'e', 'e_B', 'e_rel', 'ecart', 'emploi', 'eps_cu', 'erel_hist', 'etat', 'ext', 'fact_eff', 'fact_imp', 'fbcf_br', 'fbcf_br_B', 'fp', 'fva', 'g1', 'g2', 'g_b', 'gap_hist', 'gap_t', 'gel', 'h', 'hb', 'hi', 'hist_idx', 'hist_vol', 'i_cap_vol', 'i_men_nom', 'idx', 'idx_ei', 'idx_en', 'idx_nom', 'idx_vol', 'imp_prod0', 'ind_B', 'ind_nom', 'it', 'k', 'k_agg', 'kappa', 'kappa_p', 'lam_w', 'lcible1', 'lcu', 'lo', 'loy', 'lpm_eff', 'lprel', 'lprel1', 'lq', 'lq1', 'lq2', 'lrc1', 'lsm', 'ly', 'm_cu', 'm_cu1', 'mk', 'mk_1', 'mk_t', 'mu_imp', 'n_br', 'n_new', 'n_nm', 'n_star', 'niv', 'nm', 'offre', 'p', 'p_', 'pa', 'part_ind', 'pc', 'pc_2', 'pc_idx', 'pci_b', 'phi', 'phi_', 'pi_idx', 'pib_n0', 'pib_vol', 'pm', 'pm_agg', 'pm_brut', 'pm_nc', 'pn', 'poste', 'pp', 'ppib_est', 'prev', 'prod_m', 'prog', 'pva', 'pva_m', 'pva_new', 'pva_prev', 'pva_prod', 'pw', 'px', 'px_idx', 'q_br', 'q_new', 'q_nm', 'q_nm_c', 'qm', 'r', 'rc', 'rdb', 'rdb_c', 'rdbr', 'rdbr1', 're', 'res', 'res_', 'res_l', 'rev_prim', 'rho', 'ri', 'rl', 'rm', 'rp', 'rr', 'rr0', 'rr_', 'rr_1', 'rr_t', 'rw', 'rx', 's_l', 's_m', 'sh', 'surcout_prod', 't', 'tau', 'tau0', 'th_', 'theta', 'theta_c', 'tuc_m', 'tucd_b', 'u_cur', 'u_new', 'u_prev', 'ugap', 'v', 'va_cap', 'va_cap_prec', 'va_cap_t', 'va_fut', 'va_fut_prec', 'va_prod', 'vam', 'vm', 'vm0', 'vol_m', 'w', 'w_', 'w_idx', 'w_new', 'wp_', 'wpub_t', 'x', 'x_B', 'y', 'z_ff', 'z_h')
+_NOMS_REPRISE_SET = frozenset(_NOMS_REPRISE)
+_ATTRS_REPRISE = ("A", "A_courant", "H", "_Z_hist", "_ecm_B", "_ecm_ref", "_hstar_B", "_pf_etat", "_rp0", "c_rev", "dem",
+                  "gap_hist", "soc")
+_ABSENT = object()
+
+
 CAT = {"C": ["P3_S14"], "G": ["P3_S13", "P3_S15"], "I": ["P51G"], "S": ["P52", "P53"], "X": ["P6"]}
 
 
@@ -685,7 +696,10 @@ class Modele:
         return np.linalg.solve((np.eye(n) - self.Ad0 - np.diag(self.at)).T, cout)
 
     # ---------------------------------------------------------------------------------------------------------------
-    def simuler(self, annees, ex: Exogenes, iterations=60, amorti=0.5, observe_jusqu_a=None):
+    def simuler(self, annees, ex: Exogenes, iterations=60, amorti=0.5, observe_jusqu_a=None, reprise=None, points=None):
+        """Simule les années `annees` (consécutives à partir de B + 1). Lot 0 : `reprise` = état de fin d'une année t0
+        (capturé par `points`) ; seules les années > t0 sont alors simulées, les lignes antérieures venant de l'état.
+        `points` : dict {année: None} rempli par l'état de fin de chacune de ces années (copie profonde)."""
         B, P, BR = self.B, self.P, self.BR
         self._pf_etat = {}                           # v0.9 : portefeuille de dette par année (cohortes)
         self.soc = None
@@ -807,6 +821,30 @@ class Modele:
         erel_hist = dict(erel_hist)
         r_central = r
         theta_c = theta
+        annees = list(annees)
+        if reprise is not None:
+            import copy as _copy
+            _S = _copy.deepcopy(reprise)
+            for _k, _v in _S["self"].items():
+                setattr(self, _k, _v)
+            _L = _S["locaux"]
+            (A, Ad, Am, C, C_cn, D, G_idx, H, IND, I_autres0, I_autres_B, I_br, I_cap, I_cap_br, I_cap_prod,
+             I_men_B, I_new, I_tot, Imen, L_, M_B, M_cible, M_cn, Mtot, R, X, X_cn, Z_dem, _, a, a_, a_ferm, alt, b,
+             b_, b_pc, base_f, c_log, c_nom, ces_ref, cible_k, clu, clu1, cn, cn_1, conv_I, cout_usage0, croiss_m,
+             cum_prod, dC, dIm, dM, dX, defl_nm, delta, delta_k, di, dk_t, dkq, dlpc_1, dlsmic, dlw, dlw_1, dn, dp,
+             dpot_hist, e, e_B, e_rel, ecart, emploi, eps_cu, erel_hist, etat, ext, fact_eff, fact_imp, fbcf_br,
+             fbcf_br_B, fp, fva, g1, g2, g_b, gap_hist, gap_t, gel, h, hb, hi, hist_idx, hist_vol, i_cap_vol,
+             i_men_nom, idx, idx_ei, idx_en, idx_nom, idx_vol, imp_prod0, ind_B, ind_nom, it, k, k_agg, kappa,
+             kappa_p, lam_w, lcible1, lcu, lo, loy, lpm_eff, lprel, lprel1, lq, lq1, lq2, lrc1, lsm, ly, m_cu,
+             m_cu1, mk, mk_1, mk_t, mu_imp, n_br, n_new, n_nm, n_star, niv, nm, offre, p, p_, pa, part_ind, pc,
+             pc_2, pc_idx, pci_b, phi, phi_, pi_idx, pib_n0, pib_vol, pm, pm_agg, pm_brut, pm_nc, pn, poste, pp,
+             ppib_est, prev, prod_m, prog, pva, pva_m, pva_new, pva_prev, pva_prod, pw, px, px_idx, q_br, q_new,
+             q_nm, q_nm_c, qm, r, rc, rdb, rdb_c, rdbr, rdbr1, re, res, res_, res_l, rev_prim, rho, ri, rl, rm, rp,
+             rr, rr0, rr_, rr_1, rr_t, rw, rx, s_l, s_m, sh, surcout_prod, t, tau, tau0, th_, theta, theta_c, tuc_m,
+             tucd_b, u_cur, u_new, u_prev, ugap, v, va_cap, va_cap_prec, va_cap_t, va_fut, va_fut_prec, va_prod,
+             vam, vm, vm0, vol_m, w, w_, w_idx, w_new, wp_, wpub_t, x, x_B, y, z_ff, z_h) = \
+                tuple(_L.get(_n, _ABSENT) for _n in _NOMS_REPRISE)
+            annees = [a_ for a_ in annees if a_ > _S["annee"]]
         for t in annees:
             if ex.regime_hook is not None:
                 # phase 5 : règle de réaction (régime de politique économique) ; n'utilise que les années < t
@@ -1213,6 +1251,13 @@ class Modele:
             res.append(dict(annee=t, **ext, **offre, part_industrie=part_ind, emploi_industrie=sum(n_br[b] for b in IND),
                             vol_industrie=sum(q_br[b] for b in IND) / sum(H[b]["q"][B] for b in IND), supplement_demande_fermeture=Z_dem, tuc_industrie=tuc_m, revenus_patrimoine_menages=A["d4"][t], ebe_menages=A["ebe"][t], pib=A["pib"][t], c=C_cn, x=X_cn, m=M_cn, fbcf=m.fbcf[B] * I_tot / dem0["I"], emploi=emploi, chomage=u_cur,
                             salaire=w, pc=pc, pva_m=pva_m, px=px, rdb=rdb, phi=phi, **fp))
+            if points is not None and t in points:
+                import copy as _copy
+                import types as _types
+                _loc = {_n: _v for _n, _v in locals().items() if _n in _NOMS_REPRISE_SET and _v is not _ABSENT
+                        and not isinstance(_v, _types.FunctionType)}
+                points[t] = _copy.deepcopy({"annee": t, "locaux": _loc,
+                                            "self": {_k: getattr(self, _k) for _k in _ATTRS_REPRISE if hasattr(self, _k)}})
         self.H, self.A = H, A
         E.SIGMA_TRAVAIL, E.PHILLIPS = sauv_glob
         return pd.DataFrame(res).set_index("annee")
