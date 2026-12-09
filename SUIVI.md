@@ -1,0 +1,83 @@
+# Suivi de la feuille de route post-audit (décembre 2026)
+
+Fichier de suivi centralisé demandé par le mandat du 9 décembre 2026. Mis à jour à chaque étape.
+Branches : `v40-reconstruction` (point de restauration v4.0), `lot0` (travail courant, lots 0 et 1).
+Registre des lacunes : `labo/registre_lacunes.yaml` (entrées L0-*, L1-*, L2-*).
+
+## Tableau de bord
+
+| Lot | État | Critère de passage | Validé ? |
+|---|---|---|---|
+| 0 Sécurisation | en cours (fin : campagne dynamique de comparaison) | v4.0 reproductible, configurations isolées | isolation, figeage, non-régression, temps : oui ; comparaison au doc 38 : règle D oui, campagne en cours |
+| 1 Dette | en cours | taux endogènes, référence crédible | taux endogènes : oui (p6 + regime_lot1) ; référence : partiellement |
+| 2 Croissance | non commencé | décomposition EU KLEMS | — |
+| 3 Métiers | non commencé | tensions et apprentissage | — |
+| 4 Ménages | non commencé | micro-macro < 1 %, niveau de vie élargi | — |
+| 5 Incertitude | non commencé | intervalles, émulateur | — |
+| 6 Optimisation | non commencé | MVPF, Pareto | — |
+| 7 Interface | non commencé | trois niveaux | — |
+
+## Lot 0 — sécurisation (9 décembre 2026)
+
+**État réel du dépôt.** Dernier commit poussé avant le lot 0 : `cf2b18b` (v3.0, 30 novembre). Les commits de la v4.0
+(`6093b15`, `c276473`, `f338c43`) n'ont jamais atteint GitHub : la commande d'envoi de la session du 1er décembre
+masquait sa sortie (`| tail`) et l'échec est passé inaperçu.
+
+**Reconstruction (branche `v40-reconstruction`, commit `1427459`).** Rejeu, dans l'ordre et à l'identique, des
+39 opérations de modification écrites par la session principale (scripts de remplacement avec assertions, fichiers écrits
+en entier), extraites de la transcription. Toutes les assertions passent sauf 4 (fichiers écrits par des agents absents).
+- Retrouvé : corrections micro (point d'indice, pensions, SMIC par rang), macro (`patch_m8_v7.py` : D2, u*, point
+  d'indice dans le PIB, variante loyers), traduction (productivité en écart, consommation publique, impôts de production,
+  logements sociaux, successions, population active par composantes, RSA, paquet migratoire M29, 37 h, R&D), scripts V8,
+  tests V7, textes des chapitres du rapport v4.0 (premier jet).
+- Perdu : règle d'or D (code des agents) → réimplémentée (L1-03) ; audits V7 détaillés ; entrées V7 du registre
+  (synthèse conservée : `labo/fiches/V7/registre_v7_synthese.md`).
+- Contrôle : la règle D réimplémentée redonne exactement les chiffres du doc 38 (effort 15,2 pts, dette 189,0 % en 2046).
+
+**Corrections.**
+
+| Problème | Correction | Résultat |
+|---|---|---|
+| Dépendances libres (pandas 3) | `requirements-lock.txt` | simulation 4,9 s (pandas 2.2) contre 6,9 s (pandas 3), résultats identiques |
+| État global partagé | `m23.configuration_active` (restauration même en cas d'erreur) | tests d'isolation, d'exception, de déterminisme |
+| Calage O(T²) | reprise de l'état de fin d'année (`M8.simuler(reprise, points)`) | 247 s au lieu de 1 700 s, identique au bit près |
+| Pas de contrôle numérique | `labo/reference/non_regression.py` + empreinte `non_regression_v40_lot0.json` | test < 1e-9 |
+| Recensement tronqué au téléchargement | contrôle des empreintes de tout le registre, retéléchargement | 125 fichiers conformes |
+
+**Tests** (9 décembre) : `test_lot0` 5/5 ; `test_refonte_v2` + `test_v7_corrections` 20/20 (+1 échec attendu documenté,
+MAC-03).
+
+**Décision technique.** Les globales de configuration restent lues par M7/M8 : les retirer imposerait de réécrire le
+cœur (1 500 lignes) sans gain de résultat. L'isolation est garantie au niveau de la simulation, seule porte d'entrée
+des campagnes.
+
+## Lot 1 — dette endogène (en cours)
+
+| Tâche | État | Résultat |
+|---|---|---|
+| Prime souveraine (L1-01) | fait | +3,1 pb/pt au-delà de 90 % ; solde −4 pb ; inflation relative : 0 |
+| Trajectoire de référence des taux | fait (p6) | OAT 4,4-5,0 % en 2028-2036 au lieu de 4,89 % gelé ; dette R2 2036 : 151 % au lieu de 156 % |
+| Régime central proposé | fait (`regime_lot1`) | BCE + prime ; Fisher en contrôle |
+| Test de l'inflation mondiale | fait (L1-02) | la dette réelle ne baisse plus : −164 Md€ (p5) → −29 Md€ (2036), +337 Md€ (2046) |
+| Règle d'or D | réimplémentée (L1-03) | concordance doc 38 |
+| Indicateurs de restitution | partiel | dette nominale et réelle, intérêts % PIB et € par ménage ; par génération : lot 4 |
+| Référence « vieillissement » (dépenses par usager) | à faire | IMM-03 |
+| Confrontation de la référence aux projections externes | partielle | voir ci-dessous |
+
+Confrontation de la référence (non forcée) : la dette R2 du modèle (151 % en 2036, p6) est au-dessus des projections
+centrales publiées (Oxford Economics ≈ 125 % en 2035 ; Scope ≈ 129 % en 2031) et proche des scénarios défavorables
+(ABN AMRO ≈ 150-160 % au milieu des années 2030). Décomposition : croissance nominale ≈ 2 % (volume 0,2-0,7 %,
+inflation 1,8 %), taux apparent 4,2 % en 2036, déficit primaire ≈ 2 points. Les leviers d'écart sont la croissance
+potentielle (productivité 0,7 % du COR, population active en baisse) et le niveau des taux.
+
+## Difficultés
+
+- Les calculs longs n'avancent que pendant les commandes en cours : les campagnes dynamiques (plusieurs heures) sont
+  lancées en arrière-plan et suivies par des commandes d'attente.
+- Le gain de productivité augmente la dette (L2-00) : à traiter au début du lot 2.
+
+## Prochaines actions
+
+1. Terminer la campagne dynamique v4.0 et comparer au tableau du doc 38.
+2. Lot 1 : dépenses liées à l'âge dans la référence ; campagne des trois programmes sous `regime_lot1` (p6).
+3. Lot 2 : corriger L2-00, puis module de croissance (EU KLEMS).

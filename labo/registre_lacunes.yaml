@@ -642,3 +642,94 @@
     programme du corpus ne quantifie des flux ; aucune élasticité robuste de la fécondité aux prestations familiales
     n'est retenue. Les effets démographiques sont publiés en variantes explicitement hypothétiques, jamais au central."
   historique: ["2026-11-30 ouverture"]
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Lot 0 et lot 1 (feuille de route post-audit, 9 décembre 2026). Les entrées V7-* de la v4.0 n'ont pas été conservées
+# dans ce fichier (perte des commits) : leur synthèse est dans labo/fiches/V7/registre_v7_synthese.md.
+- id: L0-01
+  titre: Version 4.0 absente du dépôt (commits 6093b15, c276473, f338c43 jamais poussés)
+  type: infrastructure
+  gravite: majeure
+  priorite: 1
+  statut: integre
+  description: >
+    Reconstruction depuis la transcription de la session du 1er décembre : rejeu à l'identique des correctifs de la
+    session principale (branche v40-reconstruction). Perdus : implémentation de la règle d'or D (réimplémentée, L1-03),
+    fichiers d'audit V7 détaillés, entrées V7 du registre (synthèse conservée).
+  test_falsification: la règle D réimplémentée doit redonner l'effort (15 pts) et la dette de référence (189 %) de 2046 du doc 38.
+  historique: ["2026-12-09 ouverture et reconstruction ; règle D : 15,2 pts et 189,0 % (concordance)", "2026-12-09 campagne dynamique v4.0 relancée pour comparaison au tableau du doc 38"]
+
+- id: L0-02
+  titre: Dépendances non figées (pandas 3 installé par défaut)
+  type: infrastructure
+  gravite: moderee
+  priorite: 1
+  statut: integre
+  description: "requirements-lock.txt (pandas 2.2.3 et versions exactes). Mesure : simulation p5 4,9 s (pandas 2.2) contre 6,9 s (pandas 3), résultat identique."
+  historique: ["2026-12-09 intégré"]
+
+- id: L0-03
+  titre: État global mutable (SPEC, σ, pente de Phillips) partagé entre configurations
+  type: infrastructure
+  gravite: moderee
+  priorite: 1
+  statut: integre
+  description: >
+    m23.simuler active la configuration de l'environnement dans un gestionnaire de contexte qui restaure l'état antérieur,
+    même en cas d'exception. Les globales restent lues par M7/M8 (réécriture complète jugée trop risquée pour le socle) ;
+    l'isolation est garantie au niveau de la simulation et testée (tests/test_lot0.py).
+  historique: ["2026-12-09 intégré, 5 tests"]
+
+- id: L0-04
+  titre: Calage de la référence en O(T²) (1 700 s par environnement)
+  type: infrastructure
+  gravite: moderee
+  priorite: 1
+  statut: integre
+  description: "Reprise de la simulation à l'état de fin de l'année précédente (M8.simuler(reprise, points)). Identique au bit près (labo/reference/l0_reprise_calage_p5_part_constante.json), 247 s."
+  historique: ["2026-12-09 intégré"]
+
+- id: L1-01
+  titre: Taux souverains exogènes au central ; prime seulement en variante, linéaire
+  type: hypothese
+  gravite: majeure
+  priorite: 1
+  statut: teste
+  description: >
+    Prime estimée (panel 9 pays, 2000-2025, hors crise) : +3,1 pb par point de dette au-delà de 90 % du PIB, nulle en
+    deçà, −4 pb par point de solde ; l'inflation relative n'a pas d'effet sur l'écart (pas de Fisher dans les écarts).
+    Régime regime_lot1 : règle de la BCE + cette prime ; variante Fisher de contrôle. Configuration p6.
+  test_falsification: "inflation mondiale +1 pt/an : la dette en euros constants ne doit plus baisser (p5 : −164 Md€ en 2036 ; lot 1 : −29 Md€ en 2036, +337 Md€ en 2046)."
+  historique: ["2026-12-09 estimation L1-01, diagnostic L1-02"]
+
+- id: L1-02
+  titre: Référence de taux gelée au pic d'octobre 2026 (OAT 4,89 %, écart au Bund 147 pb)
+  type: hypothese
+  gravite: moderee
+  priorite: 1
+  statut: teste
+  description: "p6 : Bund au dernier niveau observé, écart structurel 2025 (≈ 76 pb), écart excédentaire résorbé de moitié par an [H]. Dette de référence (R2) 151 % en 2036 au lieu de 156 %."
+  historique: ["2026-12-09 ouverture"]
+
+- id: L1-03
+  titre: Règle d'or D perdue avec la v4.0
+  type: infrastructure
+  gravite: moderee
+  priorite: 1
+  statut: integre
+  description: "Réimplémentée dans m23 (type regle_or_D, régime RD) d'après le chapitre 7 du rapport v4.0 ; reproduit le doc 38 (effort 15,2 pts, dette 189,0 % en 2046, p5)."
+  historique: ["2026-12-09 intégrée"]
+
+- id: L2-00
+  titre: Un gain de productivité augmente la dette publique
+  type: erreur
+  gravite: majeure
+  priorite: 1
+  statut: ouverte
+  description: >
+    Productivité +0,1 pt/an : PIB +0,46 % mais dette +3,8 pts de PIB en 2036 (+115 Md€ constants). Hypothèse : convention
+    « part constante du PIB potentiel » (les dépenses suivent le potentiel en volume) combinée à la baisse des prix
+    (recettes nominales plus faibles). Prérequis du lot 2 : un choc d'offre favorable doit améliorer le solde à dépenses
+    réelles par usager inchangées.
+  test_falsification: "productivité +0,1 pt/an, dépenses en volume par usager inchangées : solde public amélioré à 10 ans."
+  historique: ["2026-12-09 ouverture (diagnostic L1-02)"]
