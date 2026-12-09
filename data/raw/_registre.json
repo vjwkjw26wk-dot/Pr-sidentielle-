@@ -725,6 +725,18 @@
   "sha256": "89a92c60a6394875259b61ddb4dbbeaa3773047f1c6b53df8c94df15ed34adb0",
   "url": "https://www.bdm.insee.fr/series/sdmx/data/SERIES_BDM/001763852"
  },
+ "insee_eec2024_fd.parquet": {
+  "date": "2026-12-09T22:02:40",
+  "octets": 11664752,
+  "sha256": "d8d865004ece040c82c8919dcfeb5f51f3b7979705ed50379842a5c7c6201520",
+  "url": "https://www.insee.fr/fr/statistiques/fichier/8632441/FD_EEC_2024.parquet"
+ },
+ "insee_eec2024_varmod.csv": {
+  "date": "2026-12-09T22:02:41",
+  "octets": 214939,
+  "sha256": "d802c4b8d7ceb464301d66e3156f8d182979896e62a313bb834489af9e8c8816",
+  "url": "https://www.insee.fr/fr/statistiques/fichier/8632441/Varmod_EEC_2024.csv"
+ },
  "insee_ip2108.xlsx": {
   "date": "2026-11-23T18:52:29",
   "octets": 71728,
