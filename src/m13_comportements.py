@@ -37,7 +37,10 @@ ELASTICITE_CAPITAL = {"basse": 0.2, "centrale": 0.5, "haute": 1.0}
 TAUX_PFU = 0.30
 ISF = {"basse": 0.10, "centrale": 0.25, "haute": 0.50}
 ISF_AN5 = {"basse": 0.15, "centrale": 0.35, "haute": 0.50}
-SUCCESSIONS = {"basse": 0.0, "centrale": 0.10, "haute": 0.25}
+# V7-11 (audit V7) : érosion relevée — une hausse de rendement de +50 % passe par des taux marginaux de 60-67 % sur les
+# grosses successions, hors du champ des élasticités observées (assurance vie, démembrement, pacte Dutreil, donations
+# anticipées) [H, Goupille-Lebret et Infante 2018 ; Kopczuk et Slemrod 2001] : 10 % (réforme d'assiette) / 25 % / 40 %
+SUCCESSIONS = {"basse": 0.10, "centrale": 0.25, "haute": 0.40}
 ELASTICITE_MOBILITE = {"basse": 0.1, "centrale": 0.15, "haute": 0.25}
 FOYERS_HAUTS_REVENUS = {3: 1_700_000, 4: 200_000}       # foyers dont le revenu atteint la tranche (ordre de grandeur)
 

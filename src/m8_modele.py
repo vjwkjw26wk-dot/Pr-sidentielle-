@@ -146,6 +146,7 @@ MU_IMPORT = 0.0         # élasticité des importations à la variation de l'éc
 # ---- Version 0.7 : comportements (phase 3). Valeurs centrales ; plages et sources dans phase3/PARAMETRES (doc 15) ----
 PSI_CHOMAGE = 0.3       # épargne de précaution : baisse de la consommation (%) par point de hausse du chômage [H/L]
 PSI_TAUX = 0.2          # baisse de la consommation (%) par point de hausse du taux d'intérêt réel (l'année même) [L]
+PART_D2_CONSO = 0.41    # V7-03 : part de D2 assise sur la consommation des ménages (0,13 / 0,319) [H]
 ASYM_SALAIRES = 0.5     # rigidité salariale à la baisse : effet du chômage sur les salaires réduit de moitié quand le
 #                         chômage est au-dessus du structurel (rigidité nominale à la baisse documentée en France) [L]
 SEMI_ELAST_IS, PART_IS_MULTINAT = 0.8, 0.5   # transfert de bénéfices : semi-élasticité de la base de l'IS au taux (0,2-1,5,
@@ -640,7 +641,10 @@ class Modele:
 
     def decalage_ustar(self, ex, t) -> float:
         """Refonte v2 : écart du chômage structurel (points) dû aux déterminants WS : Σ/β."""
-        return self._deplacement_ws(ex, t) / self.beta_ws()
+        # V7-PA-04 (audit V7) : au-dessus du chômage structurel, l'équation de salaire réduit l'effet du chômage
+        # (ASYM_SALAIRES) ; la pente effective est β × ASYM, cohérente avec la cible de la fermeture
+        b_eff = self.beta_ws() * (_par(ex, "ASYM_SALAIRES") if SPEC.get("ustar_asymetrie", True) else 1.0)
+        return self._deplacement_ws(ex, t) / b_eff
 
     def _ecart_initial(self, theta, recul=4):
         T, B = self.tables, self.B
@@ -913,8 +917,11 @@ class Modele:
                 w_idx = w / A["w"][B]
                 if SPEC["salaire_public"] == "instrument":
                     # v0.9 : O, P, Q valorisés au coût salarial public ; L (loyers) indexés sur les prix de l'année précédente
-                    loy = A["pc"][t - 1] / A["pc"][B]
-                    pva_prod = np.array([pva[b] / H[b]["pva"][B] if b in pva else (loy if p_.startswith("CPA_L") else A["wpub"][t])
+                    # V7-PA-05 (variante) : loyers indexés sur les prix de l'année précédente (central) ou sur le salaire
+                    # par tête de l'année précédente (SPEC["loyers"] = "salaires", loyers de marché)
+                    loy = (A["w"][t - 1] / A["w"][B]) if SPEC.get("loyers", "prix_decale") == "salaires" else A["pc"][t - 1] / A["pc"][B]
+                    wpub_t = A["wpub"][t] * (1 + _niv(ex, "salaire_public", t))      # V7-D06 : point d'indice compris
+                    pva_prod = np.array([pva[b] / H[b]["pva"][B] if b in pva else (loy if p_.startswith("CPA_L") else wpub_t)
                                          for b, p_ in zip(self.br_prod, self.P)]) * surcout_prod
                 else:
                     pva_prod = np.array([pva[b] / H[b]["pva"][B] if b in pva else w_idx for b in self.br_prod]) * surcout_prod
@@ -1046,7 +1053,7 @@ class Modele:
                 s_m = sum(self.va_br0[b] for b in BR) / sum(self.va_br0.values())
                 if SPEC["salaire_public"] == "instrument":
                     s_l = float(self.va0[np.array([p_.startswith("CPA_L") for p_ in self.P])].sum()) / self.va_br0["NM"]
-                    defl_nm = s_l * A["pc"][t - 1] / A["pc"][B] + (1 - s_l) * A["wpub"][t]
+                    defl_nm = s_l * ((A["w"][t - 1] / A["w"][B]) if SPEC.get("loyers", "prix_decale") == "salaires" else A["pc"][t - 1] / A["pc"][B]) + (1 - s_l) * A["wpub"][t] * (1 + _niv(ex, "salaire_public", t))
                 else:
                     defl_nm = w_new / A["w"][B]
                 idx_nom = s_m * vm / vm0 + (1 - s_m) * (q_nm_c / self.va_br0["NM"]) * defl_nm
@@ -1411,7 +1418,9 @@ class Modele:
             prog_ir = (PROG_IR_ELAST - 1) * PROG_PART_IR * d5_men * np.log(base_reelle_actif / float(ex.base_ir_reference[t]))
             d5_men += prog_ir
         d5_men += mm.get("impots", 0.0) * self._idx_mesure(mm, pib_nom, t) + _niv(ex, "impots_menages_pib", t) / 100 * self.macro.pib_cp[self.B] * pib_nom
-        d2 = ab.d2rec * cons_nom * (1 + _niv(ex, "impots_produits", t))
+        # V7-03 (audit V7) : seule la part de D2 assise sur la consommation des ménages (TVA, accises) suit la
+        # consommation ; le reste (TVA sur les APU et l'investissement des ménages, droits divers) suit le PIB nominal
+        d2 = ab.d2rec * (PART_D2_CONSO * cons_nom + (1 - PART_D2_CONSO) * pib_nom) * (1 + _niv(ex, "impots_produits", t))
         d61 = ab.d61rec * masse * (1 if ex.taux_cotisations is None else float(ex.taux_cotisations.get(t, 1.0)))
         autres_r = (ab.tr - ab.d2rec - ab.d5rec - ab.d61rec) * pib_nom
         tr = d2 + d5_men + is_t + d61 + autres_r

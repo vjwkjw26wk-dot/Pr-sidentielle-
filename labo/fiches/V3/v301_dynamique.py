@@ -28,7 +28,61 @@ T0 = time.time()
 log = lambda *a: print(f"[{time.time() - T0:6.0f} s]", *a, flush=True)  # noqa: E731
 
 
-def traduire_capture(c, env, env_h):
+# V7-T02 (audit V7) : la mesure P03 de Le Pen (« coût de l'immigration », 15 Md€ de prestations en moins à population
+# inchangée, au-delà du maximum atteignable) est remplacée par un paquet migratoire explicite M29 (famille et
+# humanitaire −50 % dès 2028, 15 000 éloignements par an pendant 5 ans, prestations familiales, logement et minima
+# réservées aux nationaux et européens avec part protégée 0,60, AME supprimée avec report 35 %) : population, population
+# active, emploi, dépenses par usager et prestations cohérents. Paramètre : P03_M29 (None : traduction v3.0).
+P03_M29 = {"part_protegee": 0.60, "debut": 2028}
+
+
+def scenario_p03(part_protegee=0.60, debut=2028):
+    import m29_migrations as M29
+    pp, d0 = part_protegee, debut
+    return M29.Scenario("RN_P03", entrees={"famille": {"facteur": -0.5, "debut": d0}, "humanitaire": {"facteur": -0.5, "debut": d0}},
+                        departs={"milliers": 15.0, "debut": d0, "duree": 5, "profil": "irreguliers"},
+                        prestations={"familles": 1, "logement": 1, "minima": 1, "champ": "hors_ue", "debut": d0, "part_protegee": pp},
+                        ame={"suppression": True, "report": 0.35, "debut": d0})
+
+
+def ecarts_m29(sc, env):
+    """Écarts transférables (m25) du paquet M29 appliqué aux exogènes de l'environnement."""
+    import m29_migrations as M29
+    ex0 = copy.deepcopy(env.R["exogenes"])
+    ex1 = copy.deepcopy(ex0)
+    M29.programme(sc, env).appliquer(env.mod, ex1)
+    return P._ecarts(ex0, ex1)
+
+
+def fusionner_ecarts(e1: dict, e2: dict) -> dict:
+    """Somme de deux jeux d'écarts m25 (ratios multipliés, différences et composantes additionnées)."""
+    out = copy.deepcopy(e1)
+    for k, (mode, val) in e2.items():
+        if k not in out:
+            out[k] = (mode, copy.deepcopy(val))
+            continue
+        m1, v1 = out[k]
+        assert m1 == mode, (k, m1, mode)
+        if mode == "ratio":
+            out[k] = (mode, v1 * val.reindex_like(v1).fillna(1.0) if isinstance(v1, pd.Series) else v1 * val)
+        elif mode == "difference":
+            out[k] = (mode, v1.add(val, fill_value=0.0))
+        elif mode == "population_active_v7":
+            comp = dict(v1["composantes"])
+            for nom, d in val["composantes"].items():
+                comp[nom] = comp[nom].add(d, fill_value=0.0) if nom in comp else d
+            out[k] = (mode, {"composantes": comp, "residuel": v1["residuel"].add(val["residuel"], fill_value=0.0)})
+        elif mode == "dictionnaire":
+            d = dict(v1)
+            for kk, x in val.items():
+                d[kk] = d[kk].add(x, fill_value=0.0) if kk in d else x
+            out[k] = (mode, d)
+        else:
+            raise ValueError(f"fusion impossible : {k} ({mode})")
+    return out
+
+
+def traduire_capture(c, env, env_h, audit_extra=None):
     """Traduction v1.2 (lecture A, AUDIT central) du programme c dans la configuration testée, en capturant les
     mesures et les informations de X.construire (mesures des ménages, transferts M16, règle d'âge)."""
     import banc
@@ -44,10 +98,30 @@ def traduire_capture(c, env, env_h):
             capt["info"] = {kk: out[3].get(kk) for kk in ("m16", "regle_age", "statique", "comportements")}
         return out
     X.construire = espion
+    liste = ns["liste"]
+    p03 = c == "le_pen" and P03_M29 is not None and any(x[3] == "P03" for x in liste)
+    if p03:
+        liste = [x for x in liste if x[3] != "P03"]
+        o, op = ns["OLD"].get("A") or {}, (ns["OLD"].get("P03") or {}).get("mesure_menages") or {}
+        if o.get("mesure_menages"):        # montant statique de la clé A sans P03
+            o["mesure_menages"] = {k: float(v) - float(op.get(k, 0.0)) if isinstance(v, (int, float)) else v
+                                   for k, v in o["mesure_menages"].items()}
     try:
-        trad = ns["traduire"](ns["liste"], f"V3_{c}", ns["AUDIT_CENTRAL"])
+        trad = ns["traduire"](liste, f"V3_{c}", {**ns["AUDIT_CENTRAL"], **(audit_extra or {})})
     finally:
         X.construire = orig
+    if p03:
+        trad["ecarts"] = fusionner_ecarts(trad["ecarts"], ecarts_m29(scenario_p03(**P03_M29), env_h))
+        capt["p03_m29"] = P03_M29
+        # micro : restriction des prestations en espèces aux non-Européens (stock, 2028), sans nationalité dans
+        # l'échantillon : répartie au prorata des prestations perçues [H, V7-T03] ; l'AME (nature) n'entre pas dans le
+        # revenu disponible ; les personnes qui ne viennent pas ne sont pas dans la comparaison appariée
+        import m29_migrations as M29
+        sc = scenario_p03(**P03_M29)
+        dep = M29.depenses_publiques(M29.resultats(sc, range(2026, 2048)))
+        d0 = P03_M29["debut"]
+        capt.setdefault("info", {}).setdefault("m16", {}).setdefault("transferts", []).append(
+            (float(dep.prestations_Meur[d0]), "prestations", d0))
     return trad, capt
 
 
@@ -76,6 +150,13 @@ def mesures_menages(mesures, info) -> tuple[dict | None, int, dict]:
         elif t == "minimum_vieillesse":
             mes["minimum_vieillesse"] = (float(p["hausse"]), int(p.get("debut", debut)))
     mes["transferts"] = list((info.get("m16") or {}).get("transferts", []))
+    # V7-PA-01 : le point d'indice passe par l'alignement des salaires (M34), plus par un transfert au prorata des salaires
+    for m in mesures:
+        if m["type"] == "smic":
+            mes["smic"] = (float(m["parametres"]["hausse"]), int(m["parametres"].get("debut", debut)))
+        if m["type"] == "point_indice":
+            mes["point_indice"] = (float(m["parametres"]["hausse"]), int(m["parametres"].get("debut", debut)))
+    mes["transferts"] = [x for x in mes["transferts"] if x[1] != "salaires"]
     # impôts sur le capital des ménages sans équivalent OpenFisca (PFU, ISF) : rendement net central de la traduction,
     # réparti au prorata des revenus du patrimoine [H] ; les droits de succession restent hors revenu disponible (M16)
     comp = info.get("comportements") or {}
@@ -183,7 +264,8 @@ def main():
         a0 = e["variante"]["trajectoire"]
         iters = []
         res_D0 = M34.simuler_monde(M34.Monde(f"{c}_D0", macro_menages(a0, capt["info"]), demo, regle, reforme, debut, mes,
-                                             pensions_cible=M34.cible_pensions(res_ref, b, a0)), etat0, journal=log, of_annees=ofa)
+                                             pensions_cible=M34.cible_pensions(res_ref, b, a0),
+                                             ref_liquidation=M34.liquidations_reference(res_ref)), etat0, journal=log, of_annees=ofa)
         corr = M34.correction_conso(res_ref, res_D0, M34.ANNEES)
         iters.append({"correction": corr, "conso_statique_M€": (trad["mesure_menages"] or {}).get("conso", 0.0)})
         log(c, "correction dynamique (M€) :", {k: round(v) for k, v in corr.items()})
@@ -195,7 +277,8 @@ def main():
             ek = G.evaluer(env, reg, P.programme(trad_k), ref=ref)
             aD = ek["variante"]["trajectoire"]
             res_D = M34.simuler_monde(M34.Monde(f"{c}_D{k + 1}", macro_menages(aD, capt["info"]), demo, regle, reforme, debut, mes,
-                                                pensions_cible=M34.cible_pensions(res_ref, b, aD)), etat0, journal=log, of_annees=ofa)
+                                                pensions_cible=M34.cible_pensions(res_ref, b, aD),
+                                             ref_liquidation=M34.liquidations_reference(res_ref)), etat0, journal=log, of_annees=ofa)
             corr_new = M34.correction_conso(res_ref, res_D, M34.ANNEES)
             ecart = max(abs(corr_new[t] - corr[t]) for t in corr)
             iters.append({"correction": corr_new, "ecart_max_M€": ecart,

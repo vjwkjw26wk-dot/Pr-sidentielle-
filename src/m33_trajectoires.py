@@ -202,6 +202,9 @@ def reclasser_base(P: pd.DataFrame, u_cible: float, annee: int = 2024) -> dict:
     return {"taux_recensement": u0, "taux_cible": u_cible, "part_reclassee": part, "reclasses_pondere": float(P.poids[sel].sum())}
 
 
+DIFFUSION_SMIC_RHO = 0.5   # résorption annuelle de la diffusion du SMIC au-delà des salariés au SMIC [H] (V7-PA-03)
+
+
 def annee(etat: dict, t: int, macro: pd.DataFrame, base_act: dict, matrices: dict, regle: str = "actuelle",
           annee_base: int = 2024) -> dict:
     """Statuts et revenus de l'année t (personnes présentes au 1er janvier t, âges au 1er janvier t + 1 déjà
@@ -313,13 +316,31 @@ def annee(etat: dict, t: int, macro: pd.DataFrame, base_act: dict, matrices: dic
     moy_glob = float((df.sal * df.w)[df.m].sum() / df.w[df.m].sum()) if df.m.any() else 25_000.0
     cell_moy = pd.Series(list(zip(sexe, g))).map(moy_c).fillna(moy_glob).to_numpy()
     sal[entre_E] = SALAIRE_EMBAUCHE * cell_moy[entre_E] * np.exp(eps[entre_E])
-    # alignement de la masse : salaire moyen par personne en emploi = évolution du salaire par tête macroéconomique
     emp = nouv == "E"
+    # V7-PA-03 (audit V7) : hausse du SMIC diffusée selon le rang de salaire (M31 : groupes par part de l'emploi,
+    # diffusion centrale 100/50/25/10/0 %) ; la part au-delà des salariés au SMIC se résorbe (ρ = 0,5 par an [H]) ;
+    # la masse reste alignée sur la macro (la répartition change, pas le total)
+    sm = etat.get("smic_mesure")
+    if sm and t >= sm[1] and emp.sum() > 100:
+        import m31_marche_travail as M31
+        h, d0 = sm
+        parts = np.cumsum([g[0] for g in M31.SMIC_GROUPES.values()])
+        dif = np.array(M31.SMIC_DIFFUSION["centrale"])
+        perm = np.array([1.0] + [0.0] * (len(dif) - 1))
+        f = lambda k: 1 + h * (perm + (dif - perm) * DIFFUSION_SMIC_RHO ** k)
+        rel = f(t - d0) / (f(t - d0 - 1) if t > d0 else 1.0)
+        rang = pd.Series(sal[emp]).rank(pct=True).to_numpy()
+        grp = np.searchsorted(parts / parts[-1], rang, side="left").clip(0, len(dif) - 1)
+        sal[emp] = sal[emp] * rel[grp]
+    # alignement de la masse : salaire moyen par personne en emploi = évolution du salaire par tête macroéconomique
     w_sal_base = etat.setdefault("salaire_moyen_base", None)
     if w_sal_base is None:
         b = P[P.vivant & (P.etat == "E")]
         etat["salaire_moyen_base"] = w_sal_base = float((b.salaires * b.poids).sum() / b.poids.sum())
-    cible_moy = w_sal_base * float(macro.salaire[t] / macro.salaire[annee_base])
+    # V7-PA-01 : l'indice d'alignement est celui de la masse salariale TOTALE par salarié (marchand et public, point
+    # d'indice compris) quand M34 le fournit ; sinon, salaire marchand par tête (comportement antérieur)
+    col = "salaire_alignement" if "salaire_alignement" in macro else "salaire"
+    cible_moy = w_sal_base * float(macro[col][t] / macro[col][annee_base])
     moy = float((sal[emp] * w[emp]).sum() / max(w[emp].sum(), 1e-9))
     ks = cible_moy / max(moy, 1e-9)
     sal[emp] *= ks

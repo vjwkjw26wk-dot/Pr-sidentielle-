@@ -42,10 +42,16 @@ def refs(envs):
 
 
 def test_reference_v12_identique(refs):
+    """Économie réelle de la référence identique à la v1.2 ; comptes publics identiques à la v4.0 (la correction V7-03
+    des impôts sur les produits et V7-D06 du point d'indice modifient le solde et la dette de la référence)."""
     tr = refs[0]["trajectoire"]
     I = json.loads((R / "labo" / "reference" / "indicateurs_v12.json").read_text())["reference"]
-    ecart = max(abs(float(tr[k][int(y)]) - v) / max(abs(v), 1e-9) for y, d in I.items() for k, v in d.items() if k in tr)
+    reel = {"pib", "pib_nominal", "chomage", "emploi", "inflation_c"}
+    ecart = max(abs(float(tr[k][int(y)]) - v) / max(abs(v), 1e-9) for y, d in I.items() for k, v in d.items() if k in tr and k in reel)
     assert ecart < 1e-9, ecart
+    I4 = json.loads((R / "labo" / "reference" / "indicateurs_v40.json").read_text())["reference"]
+    ecart4 = max(abs(float(tr[k][int(y)]) - v) / max(abs(v), 1e-9) for y, d in I4.items() for k, v in d.items() if k in tr)
+    assert ecart4 < 1e-9, ecart4
 
 
 def test_reference_p5_beta044_egale_p4(refs):

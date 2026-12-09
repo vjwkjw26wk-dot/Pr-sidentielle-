@@ -55,8 +55,12 @@ PROFIL_REPERCUSSION = 0.6
 # 1,5 pour les PME, pas d'effet de levier pour les grandes entreprises) ; élasticité de la production au stock de R&D
 # (0,03-0,15 ; revue Hall, Mairesse et Mohnen 2010) ; stock de R&D des entreprises ≈ 235 Md€ (DIRDE ≈ 1,45 % du PIB,
 # dépréciation 15 %) ; délai de 2 ans [L, exploratoire]
-ADDITIONNALITE_RD = {"basse": 0.3, "centrale": 0.7, "haute": 1.2}
-ELAST_STOCK_RD = {"basse": 0.03, "centrale": 0.08, "haute": 0.15}
+# V7-08 (audit V7) : additionnalité centrale 0,5 (CNEPI 2021 : levier pour les PME, pas pour les grandes entreprises) ;
+# l'élasticité de la littérature (0,08) porte sur la production des entreprises qui font de la R&D : appliquée au PIB
+# total avec le stock de DIRDE, elle impliquait un rendement brut ≈ 100 %/an ; ramenée à un rendement social ≈ 50 %/an
+# [E, Hall, Mairesse et Mohnen 2010 : 30-70 %] (élasticité équivalente au niveau du PIB 0,04)
+ADDITIONNALITE_RD = {"basse": 0.3, "centrale": 0.5, "haute": 1.0}
+ELAST_STOCK_RD = {"basse": 0.02, "centrale": 0.04, "haute": 0.08}
 STOCK_RD_2025, DEPREC_RD, DELAI_RD = 235_000.0, 0.15, 2
 # v0.7 : formation professionnelle (dépense publique) — baisse du chômage structurel par milliard dépensé durablement,
 # hypothèse exploratoire fondée sur des effets modestes des programmes de formation des demandeurs d'emploi (quelques points
@@ -101,12 +105,16 @@ AUDIT = {"hors_apu_v11": True, "recettes_v11": True, "niveau_hors_apu": "central
 # montée en charge [H] (aucun calendrier publié ; 3,3 points de PIB d'investissement supplémentaire) ; effet d'offre :
 # nul au centre (investissements de transition largement substitutifs, Pisani-Ferry et Mahfouz 2023), élasticité du
 # capital public (Bom et Ligthart 2014) en borne haute. « haute » = favorable à l'activité.
+PART_FONCIER_LOGEMENT = 0.15        # part du coût d'un logement social hors FBCF (foncier) [H] (V7-06)
+TAUX_IS_EFFECTIF_PROFITS = 0.25     # IS sur un supplément de profits (V7-05) [H, taux normal 25 %]
 HORS_APU = {"additionnalite": {"basse": 0.25, "centrale": 0.5, "haute": 1.0},
             "montee": {"basse": 5, "centrale": 3, "haute": 1},
             "elasticite_offre": {"basse": 0.0, "centrale": 0.0, "haute": ELAST_CAPITAL_PUBLIC}}
 # Hausse de la durée du travail rémunérée : élasticité de la production par tête à la durée [H] ; centrale = valeur de la
 # v1.0 (1 − COMPENSATION_PRODUCTIVITE_HORAIRE = 0,3) ; « haute » = favorable à l'activité.
-ELAST_PRODUCTION_HEURES = {"basse": 0.15, "centrale": 1 - COMPENSATION_PRODUCTIVITE_HORAIRE, "haute": 0.7}
+# V7-T06 : centrale relevée à 0,7 [H ; Pencavel 2015 : production proportionnelle aux heures en deçà de ≈ 49 h, E étrangère]
+ELAST_PRODUCTION_HEURES = {"basse": 0.5, "centrale": 0.7, "haute": 0.9}
+COUVERTURE_DUREE_TRAVAIL = 0.5   # part de l'emploi concernée par une hausse de la durée légale [H 0,35-0,65] (V7-T06)
 # Recettes « ciblées » (anciennes recettes neutres) : érosion de l'assiette (part du rendement annoncé non perçue) et
 # montée en charge. Patrimoine : calendrier de l'ISF de M13 (25 % puis 35 % au centre). « basse » = érosion faible
 # (rendement élevé). Sources : entreprises [H, ordre de grandeur des semi-élasticités de l'assiette de l'IS, Heckemeyer et
@@ -191,7 +199,9 @@ def modele(base: int) -> M8.Modele:
 
 def _serie_g(mod, ex, points, debut, montee=1):
     """Consommation publique modifiée de `points` de PIB à partir de `debut`, atteints linéairement en `montee` ans."""
-    g_part = mod.T.Fd.loc[mod.P, ["P3_S13", "P3_S15"]].values.sum() + mod.T.Fm.loc[mod.P, ["P3_S13", "P3_S15"]].values.sum()
+    # V7-04 (audit V7) : rapportée à la consommation des APU facturée par M8 (p3, hors ISBLSM) et non à P3 S13+S15 du
+    # TES, qui sous-évaluait le coût de 8,3 %
+    g_part = float(mod.apu.loc[mod.B].p3)
     frac = lambda t: min(1.0, (t - debut + 1) / max(1, montee)) if t >= debut else 0.0  # noqa: E731
     return ex.conso_publique * pd.Series({t: 1 + frac(t) * points / 100 * mod.macro.pib_cp[mod.B] / g_part
                                           for t in ex.conso_publique.index})
@@ -498,7 +508,9 @@ def construire(scenario: dict, mod, central=None, journal=None):
             extras.append(("tva_reduite", -rec * rp))
             comport["tva_reduite_repercussion"] = rp
         elif t == "temps_travail":
-            dh = float(p["heures"]) / 35.0 - 1.0
+            # V7-T06 (audit V7) : couverture partielle (temps partiel, forfaits jours, non-salariés, salariés déjà au-delà
+            # de 37 h) [H 0,5 ; 0,35-0,65]
+            dh = (float(p["heures"]) / 35.0 - 1.0) * (COUVERTURE_DUREE_TRAVAIL if float(p["heures"]) > 35 else 1.0)
             n = int(p.get("montee", 2))
             perte = (1 - COMPENSATION_PRODUCTIVITE_HORAIRE) * dh          # productivité par tête (log approx.)
             if dh > 0 and AUDIT["heures_remunerees"]:
@@ -509,17 +521,22 @@ def construire(scenario: dict, mod, central=None, journal=None):
                 # unitaire inchangé à l'impact) ; exonération des cotisations sur la rémunération supplémentaire.
                 e_h = ELAST_PRODUCTION_HEURES[AUDIT["niveau_heures"]]
                 perte = e_h * dh
+                # V7-T06 : heures supplémentaires payées en totalité (annonce du candidat : ≈ 1 000 € par an au SMIC)
+                hausse_w = dh
                 for k_ in range(n):                                   # même profil que la productivité (n ans)
-                    choc_w[debut + k_] = choc_w.get(debut + k_, 0.0) + float(np.log1p(perte)) / n
-                ajouter_recette_apu(debut, -perte * float(mod.men.d61[A0]))
-                comport["temps_travail_v11"] = {"elasticite_production_heures": e_h, "salaire_par_tete_%": 100 * perte,
-                                                "exoneration_cotisations_M€": perte * float(mod.men.d61[A0])}
+                    choc_w[debut + k_] = choc_w.get(debut + k_, 0.0) + float(np.log1p(hausse_w)) / n
+                ajouter_recette_apu(debut, -hausse_w * float(mod.men.d61[A0]))
+                comport["temps_travail_v11"] = {"elasticite_production_heures": e_h, "salaire_par_tete_%": 100 * hausse_w,
+                                                "couverture": COUVERTURE_DUREE_TRAVAIL,
+                                                "exoneration_cotisations_M€": hausse_w * float(mod.men.d61[A0])}
             base_p = var.productivite if var.productivite is not None else pd.Series(dtype=float)
             var.productivite = pd.Series({a: float(base_p.get(a, 0.0)) + (perte / n if debut <= a < debut + n else 0.0)
                                           for a in var.population_active.index})
-            # fonction publique : embauches compensatrices (coût en points de PIB)
-            cout = -perte * float(apu.d1pay[A0]) / pib0 * 100
-            var.conso_publique = _serie_g(mod, var, cout, debut)
+            # fonction publique : embauches compensatrices (coût en points de PIB) — pour une BAISSE de la durée seulement ;
+            # V7-T07 : pour une hausse, la réduction des effectifs publics n'est pas dans le programme (H03 la porte)
+            if dh < 0:
+                cout = -perte * float(apu.d1pay[A0]) / pib0 * 100
+                var.conso_publique = _serie_g(mod, var, cout, debut)
             comport["temps_travail_productivite_%"] = perte * 100
         elif t == "droits_douane":
             tau = float(p["taux"])
@@ -532,8 +549,13 @@ def construire(scenario: dict, mod, central=None, journal=None):
                 var.demande_mondiale = pd.Series({a: v * (g if a >= debut else 1.0) for a, v in var.demande_mondiale.items()})
         elif t == "logements_sociaux":
             md = float(p["milliers"]) * COUT_LOGEMENT_SOCIAL / 1e3
-            f = 1 + md * 1e3 / float(m_.p_fbcf[A0]) / float(var.autres_investissements[A0])
-            var.autres_investissements = pd.Series({a: v * (f if a >= debut else 1.0) for a, v in var.autres_investissements.items()})
+            # V7-06 (audit V7) : même traitement que l'investissement hors APU (A-01) : additionnalité nette et montée en
+            # charge ; part foncière hors FBCF [H 15 %]
+            a_, n_ = HORS_APU["additionnalite"][AUDIT.get("niveau_hors_apu", "centrale")], HORS_APU["montee"][AUDIT.get("niveau_hors_apu", "centrale")]
+            prof = {a: (min(1.0, (a - debut + 1) / n_) if a >= debut else 0.0) for a in var.autres_investissements.index}
+            base_ai = float(var.autres_investissements[A0])
+            var.autres_investissements = pd.Series({a: v * (1 + a_ * (1 - PART_FONCIER_LOGEMENT) * md * prof[a] * 1e3 / float(m_.p_fbcf[A0]) / base_ai)
+                                                    for a, v in var.autres_investissements.items()})
             base_r = var.autres_depenses_pib
             var.autres_depenses_pib = pd.Series({a: float(base_r.get(a, ratio0)) + (SUBVENTION_LOGEMENT * md * 1e3 / pib0 if a >= debut else 0.0)
                                                  for a in var.population_active.index})
@@ -600,8 +622,19 @@ def construire(scenario: dict, mod, central=None, journal=None):
             ajouter_niveau("ancre_salaire", debut, float(np.log1p(-lam * md * 1e3 / float(mod.men.d1[A0]))))
             comport["incidence_impots_production_salaires"] = lam
             va_m = float(m_.pib_cp[A0]) * 0.8
-            cal = var.calage
-            cal["prix"][debut] = cal["prix"].get(debut, 0.0) + float(np.log1p(REPERCUSSION_IMPOTS_PRODUCTION * md * 1e3 / va_m))
+            # V7-05 (audit V7) : la répercussion sur les prix est permanente (supplément de marge cible de toutes les
+            # branches marchandes, en niveau, au lieu d'un calage de la seule année de début résorbé par la correction
+            # d'erreur) ; la part conservée en profits paie l'IS (taux effectif [H] 25 %)
+            dmk = float(np.log1p(REPERCUSSION_IMPOTS_PRODUCTION * md * 1e3 / va_m))
+            mb = dict(var.marges_branche or {})
+            for b_ in mod.BR:
+                cur = dict(mb.get(b_, {}))
+                for a in var.population_active.index:
+                    if a >= debut:
+                        cur[a] = cur.get(a, 0.0) + dmk
+                mb[b_] = cur
+            var.marges_branche = mb
+            ajouter_recette_apu(debut, -md * 1e3 * (1 - REPERCUSSION_IMPOTS_PRODUCTION - lam) * TAUX_IS_EFFECTIF_PROFITS)
         elif t == "recettes_neutres":
             ajouter_recette_apu(debut, float(p["md"]) * 1e3)
         elif t == "recette_ciblee":
@@ -657,7 +690,9 @@ def construire(scenario: dict, mod, central=None, journal=None):
             fr = B13.fourchette(B13.part_perdue_successions)
             if AUDIT.get("erosion_successions") is not None:        # v1.2 : variantes 25 / 40 / 50 %
                 fr = {**fr, NIV_COMP: float(AUDIT["erosion_successions"])}
-            ajouter_recette_apu(debut, st * (1 - fr[NIV_COMP]))
+            # V7-11 : montée en charge sur deux ans (anticipation des donations avant la réforme)
+            ajouter_recette_apu(debut, 0.5 * st * (1 - fr[NIV_COMP]))
+            ajouter_recette_apu(debut + 1, 0.5 * st * (1 - fr[NIV_COMP]))
             comport["successions"] = {"statique_M€": st, **{f"net_{k}_M€": st * (1 - v) for k, v in fr.items()}}
         elif t == "rsa_effectifs":
             # v1.2 (H08) : baisse du NOMBRE d'allocataires. Une part j des sortants reprend un emploi (moitié chômeurs
@@ -670,8 +705,10 @@ def construire(scenario: dict, mod, central=None, journal=None):
             for k_ in range(3):
                 ajouter_transfert(debut + k_, -economie / 3)
             pa0 = float(var.population_active[A0]) if A0 in var.population_active.index else float(var.population_active.iloc[0])
-            var.population_active = pd.Series({a: v + (0.5 * n_emploi / 1e3 * min(1.0, (a - debut + 1) / 3) if a >= debut else 0.0)
-                                               for a, v in var.population_active.items()})
+            # V7-T01 : composante « participation » de M30 (une modification directe serait effacée par M30.ajouter)
+            import m30_population_active as M30
+            M30.ajouter(var, "participation", {a: (0.5 * n_emploi / 1e3 * min(1.0, (a - debut + 1) / 3) if a >= debut else 0.0)
+                                               for a in var.population_active.index})
             du = -0.5 * n_emploi / 1e3 / pa0 * 100
             var.chomage_structurel = pd.Series({a: u + (du * min(1.0, (a - debut + 1) / 3) if a >= debut else 0.0)
                                                 for a, u in var.chomage_structurel.items()})

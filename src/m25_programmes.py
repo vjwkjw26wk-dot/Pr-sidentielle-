@@ -156,17 +156,43 @@ def traduire(curseurs: dict, env_hist, nom: str = "programme", statique: dict | 
             "hors_apu": {k: info.get(k) for k in ("hors_apu_encours_Md€_2025", "hors_apu_additionnel_Md€_2025")}}
 
 
+def _ecart_population_active(ref, var):
+    """V7-T01 (audit V7) : la population active est transmise par composantes (M30) et un résidu, en différences
+    (milliers), pour qu'un programme appliqué ensuite (M29, M30.poser) ne les efface pas."""
+    pa_v, pa_r = getattr(var, "population_active", None), getattr(ref, "population_active", None)
+    if pa_v is None or pa_r is None:
+        return None
+    tot = pa_v.sub(pa_r.reindex(pa_v.index), fill_value=0.0)
+    cv, cr = getattr(var, "pa_composantes", None) or {}, getattr(ref, "pa_composantes", None) or {}
+    comp = {}
+    for nom, x in cv.items():
+        d = x.sub(cr.get(nom, pd.Series(dtype=float)).reindex(x.index), fill_value=0.0)
+        if d.abs().max() > 0:
+            comp[nom] = d
+    resid = tot.sub(sum(comp.values()) if comp else 0.0, fill_value=0.0)
+    if not comp and resid.abs().max() == 0:
+        return None
+    return {"composantes": comp, "residuel": resid}
+
+
 def _ecarts(ref, var) -> dict:
     out = {}
+    pa = _ecart_population_active(ref, var)
+    if pa is not None:
+        out["population_active"] = ("population_active_v7", pa)
     for k, v in vars(var).items():
         r = getattr(ref, k, None)
-        if k in ("mesure_menages", "regime_hook", "lpgf", "lpot_ref", "lk_ref", "ly_ref", "gel", "phi_impose"):
+        if k in ("mesure_menages", "regime_hook", "lpgf", "lpot_ref", "lk_ref", "ly_ref", "gel", "phi_impose",
+                 "population_active", "pa_base", "pa_composantes"):
             continue
         if isinstance(v, pd.DataFrame):
             if r is not None and not v.equals(r):
                 out[k] = ("ratio", (v / r).fillna(1.0))
         elif isinstance(v, pd.Series):
-            if r is None:
+            if r is None and k in ("productivite",):
+                # V7-13 : série additive (None = 0) — transmise en écart, pour se cumuler à une variante d'environnement
+                out[k] = ("difference", v.copy())
+            elif r is None:
                 out[k] = ("valeur", v.copy())
             elif not v.equals(r):
                 if k in MULTIPLICATIFS:
@@ -183,6 +209,16 @@ def _ecarts(ref, var) -> dict:
                         d[kk] = diff
             if d:
                 out[k] = ("dictionnaire", d)
+        elif isinstance(v, dict) and k == "marges_branche":
+            # V7-05 : suppléments de marge par branche {b: {année: log}} transmis en écart (additifs)
+            d = {}
+            for b, ser in v.items():
+                s0 = (r or {}).get(b, {})
+                dd = {a: x - s0.get(a, 0.0) for a, x in ser.items() if abs(x - s0.get(a, 0.0)) > 0}
+                if dd:
+                    d[b] = dd
+            if d:
+                out[k] = ("marges", d)
         elif v is not None and r is None and k in ("reindustrialisation", "comportements"):
             out[k] = ("valeur", copy.deepcopy(v))
     return out
@@ -198,6 +234,25 @@ def appliquer_ecarts(trad: dict, ex):
             setattr(ex, k, cur.add(val, fill_value=0.0) if cur is not None else val.copy())
         elif mode == "valeur":
             setattr(ex, k, copy.deepcopy(val))
+        elif mode == "population_active_v7":
+            import m30_population_active as M30
+            if getattr(ex, "pa_base", None) is None:
+                comps = getattr(ex, "pa_composantes", None) or {}
+                ex.pa_base = ex.population_active.sub(sum(comps.values()) if comps else 0.0, fill_value=0.0)
+            ex.pa_base = ex.pa_base.add(val["residuel"].reindex(ex.pa_base.index).fillna(0.0), fill_value=0.0)
+            comps = dict(getattr(ex, "pa_composantes", None) or {})
+            for nom, d in val["composantes"].items():
+                M30.ajouter(ex, nom, d)
+            if not val["composantes"]:
+                comps = getattr(ex, "pa_composantes", None) or {}
+                ex.population_active = ex.pa_base + (sum(comps.values()) if comps else 0.0)
+        elif mode == "marges":
+            cur = {b: dict(x) for b, x in (cur or {}).items()}
+            for b, dd in val.items():
+                cb = cur.setdefault(b, {})
+                for a, x in dd.items():
+                    cb[a] = cb.get(a, 0.0) + x
+            setattr(ex, k, cur)
         elif mode == "dictionnaire":
             dd = dict(cur or {})
             for kk, s in val.items():

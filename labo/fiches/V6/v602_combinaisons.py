@@ -121,12 +121,14 @@ def main():
                                     "csg": {**mes["csg"], "debut": M34.ANNEE_BASE} if "csg" in mes else None,
                                     "aides_logement": None}, M34.ANNEE_BASE, M34.preparer_macro(b)) if reforme or mes.get("transferts") else None
         D0 = M34.simuler_monde(M34.Monde(f"v602_{n}_D0", V.macro_menages(a0, capt["info"]), demo, regle, reforme, debut, mes,
-                                         pensions_cible=M34.cible_pensions(res_ref, b, a0)), etat0, journal=log, of_annees=ofa)
+                                         pensions_cible=M34.cible_pensions(res_ref, b, a0),
+                                             ref_liquidation=M34.liquidations_reference(res_ref)), etat0, journal=log, of_annees=ofa)
         corr = M34.correction_conso(res_ref, D0, M34.ANNEES)
         s_ = pd.Series(corr).reindex(range(2025, max(env.annees) + 1)).interpolate().ffill().fillna(0.0)
         aD = G.evaluer(env, reg, P.programme(V.trad_avec_conso(trad, s_.to_dict())), ref=ref)["variante"]["trajectoire"]
         D = M34.simuler_monde(M34.Monde(f"v602_{n}_D1", V.macro_menages(aD, capt["info"]), demo, regle, reforme, debut, mes,
-                                        pensions_cible=M34.cible_pensions(res_ref, b, aD)), etat0, journal=log, of_annees=ofa)
+                                        pensions_cible=M34.cible_pensions(res_ref, b, aD),
+                                             ref_liquidation=M34.liquidations_reference(res_ref)), etat0, journal=log, of_annees=ofa)
         corr2 = M34.correction_conso(res_ref, D, M34.ANNEES)
         out = {"definition": cb, "traduction": {k: trad.get(k) for k in ("nom", "curseurs")}, "info": capt["info"],
                "macro_D0": a0, "macro_D": aD, "D": D, "S": mondeS, "correction": corr2,

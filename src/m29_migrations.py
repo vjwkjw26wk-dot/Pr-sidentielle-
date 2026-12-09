@@ -614,7 +614,7 @@ def programme(sc: Scenario, env, annees=None):
         ex.chomage_structurel, ex.productivite = cs, prod
         gains_integration(sc, env, ex)
         # dépenses publiques
-        g_part = mod.T.Fd.loc[mod.P, ["P3_S13", "P3_S15"]].values.sum() + mod.T.Fm.loc[mod.P, ["P3_S13", "P3_S15"]].values.sum()
+        g_part = float(mod.apu.loc[mod.B].p3)             # V7-04 : consommation des APU facturée par M8
         B = mod.B
         cp = ex.conso_publique.copy()
         cp_B = float(cp[B])

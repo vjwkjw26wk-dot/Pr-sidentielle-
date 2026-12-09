@@ -163,7 +163,8 @@ def main():
             m16 = (capt.get("info") or {}).get("m16") or {}
             # S ne contient pas les transferts M16 ni les taxes sur la consommation : transferts M16 ajoutés, déflateur complet
             H = M16.calculer(m, b, a, debut=DEBUT, horizons=HOR, transferts=m16.get("transferts") or None,
-                             cot_employeurs=m16.get("cot_employeurs"), energie=m16.get("energie"))
+                             cot_employeurs=m16.get("cot_employeurs"), energie=m16.get("energie"),
+                             seniors=V.seniors_m16(trad, a, b))     # V7-01 : canal de l'âge légal (était omis)
             r = {"trad": trad, "macro": a, "H": H, "statique": st, "curseurs": cur, "famille": fam, "libelle": lib,
                  "info": capt.get("info"), "S": S}
             store[cle] = r

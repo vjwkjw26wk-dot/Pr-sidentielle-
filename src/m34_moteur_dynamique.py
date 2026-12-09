@@ -281,15 +281,30 @@ def deciles(x: pd.Series, w: pd.Series) -> pd.Series:
 # ==================================================================================================================
 # 4. Simulation d'un monde
 # ==================================================================================================================
+PART_SALAIRES_PUBLICS = 0.248   # rémunérations des APU / D1 des ménages, comptes 2025 [F] (M8 `_preparer_salaire_public`)
+
+
 class Monde:
     def __init__(self, nom: str, macro: pd.DataFrame, demo: "M32.Demographie", regle: str = "actuelle",
                  reforme: dict | None = None, debut: int = 9999, mesures: dict | None = None,
-                 migrants: dict | None = None, pensions_cible: dict | None = None):
+                 migrants: dict | None = None, pensions_cible: dict | None = None, ref_liquidation: dict | None = None):
         self.nom, self.macro, self.demo, self.regle = nom, macro, demo, regle
         self.pensions_cible = pensions_cible          # {année: masse des pensions visée (euros), monde du programme}
+        self.ref_liquidation = ref_liquidation        # {id: année de liquidation dans la référence} (V7-PA-02)
         self.reforme, self.debut = reforme, debut
         self.mesures = mesures or {}
         self.migrants = migrants or {}
+
+
+def liquidations_reference(res_ref: dict) -> dict:
+    """{id: année de liquidation} dans la référence (dernier instantané où la personne figure) — V7-PA-02."""
+    out = {}
+    for t in sorted(res_ref["personnes"]):
+        pers = res_ref["personnes"][t]
+        if "annee_liquidation" in pers:
+            x = pers[pers.annee_liquidation.notna() & (pers.annee_liquidation > 0)]
+            out.update(dict(zip(x.id, x.annee_liquidation)))
+    return out
 
 
 def cible_pensions(res_ref: dict, macro_ref: pd.DataFrame, macro_prog: pd.DataFrame) -> dict:
@@ -331,6 +346,14 @@ def simuler_monde(monde: Monde, etat0: dict, annees=ANNEES, journal=print, of_an
     decohab = M32.profil_decohabitation(P)
     union = M32.profil_union(P)
     macro = preparer_macro(monde.macro)
+    # V7-PA-01 (audit V7) : la microsimulation ne distingue pas les agents publics ; l'alignement des salaires suit
+    # l'indice de la masse salariale totale par salarié : (1 − s_p) × salaire marchand + s_p × salaire public (point
+    # d'indice compris, mesures["point_indice"] = (hausse, début)). Le point d'indice n'est plus versé en transfert.
+    if "salaire_public_idx" in macro:
+        pi_h, pi_d = (monde.mesures or {}).get("point_indice", (0.0, 9999))
+        pub = macro.salaire_public_idx * pd.Series([1.0 + (pi_h if a >= pi_d else 0.0) for a in macro.index], index=macro.index)
+        macro["salaire_alignement"] = (1 - PART_SALAIRES_PUBLICS) * macro.salaire / float(macro.salaire[ANNEE_BASE]) + \
+            PART_SALAIRES_PUBLICS * pub / float(pub[ANNEE_BASE])
     # le recensement compte les chômeurs DÉCLARÉS (taux de 11 % parmi les 15-74 ans), la macro le chômage BIT (7,4 %) :
     # le taux de l'échantillon suit le taux macroéconomique à écart constant (celui de l'année de base) : le concept du
     # recensement est gardé (cohérent avec les revenus attribués aux chômeurs par M4) et les variations sont celles de
@@ -364,18 +387,29 @@ def simuler_monde(monde: Monde, etat0: dict, annees=ANNEES, journal=print, of_an
         if len(nouveaux):
             F = pd.concat([F, pd.DataFrame(0.0, index=nouveaux, columns=[c for c in F.columns if F[c].dtype != object])])
             etat["F"] = F
+        etat["smic_mesure"] = (monde.mesures or {}).get("smic")
         etat = M33.annee(etat, t, macro, base_act, mats, monde.regle if t >= monde.debut else "actuelle")
         if monde.pensions_cible and t in monde.pensions_cible and t >= monde.debut:
             # cohérence micro-macro des pensions en écart à la référence (voir `cible_pensions`) : l'écart porte sur les
             # pensions liquidées depuis l'entrée en vigueur du programme (cohortes touchées par la règle d'âge) ; les
             # pensions plus anciennes ne sont pas modifiées (elles suivent déjà les prix du monde)
+            # V7-PA-02 (audit V7) : (i) l'écart ne porte que sur les personnes dont la date de liquidation diffère de
+            # celle de la référence (appariement par id ; à défaut d'appariement, sur tous les liquidants depuis le
+            # début du programme) ; (ii) le facteur n'est pas cumulé : il s'applique chaque année à la pension non
+            # alignée (pension / facteur de l'année précédente, colonne k_pens)
             Pp = etat["P"]
+            Pp["k_pens"] = Pp["k_pens"].fillna(1.0) if "k_pens" in Pp else 1.0
             rec = Pp.vivant & (Pp.etat == "R") & (Pp.annee_liquidation >= monde.debut)
-            m_rec = float((Pp.pensions * Pp.poids)[rec].sum())
+            if monde.ref_liquidation is not None:
+                l_ref = Pp.id.map(monde.ref_liquidation)
+                rec = rec & ~(l_ref == Pp.annee_liquidation)
+            brut = Pp.pensions / Pp.k_pens
+            m_rec = float((brut * Pp.poids)[rec].sum())
             m_old = float((Pp.pensions * Pp.poids)[Pp.vivant & ~rec].sum())
             if m_rec > 0:
                 kp = float(np.clip((monde.pensions_cible[t] - m_old) / m_rec, 0.5, 1.5))
-                Pp.loc[rec, "pensions"] = Pp.loc[rec, "pensions"] * kp
+                Pp.loc[rec, "pensions"] = brut[rec] * kp
+                Pp.loc[rec, "k_pens"] = kp
                 etat.setdefault("alignement_pensions", {})[t] = kp
         cap = macro.revenus_patrimoine_menages + macro.ebe_menages if "revenus_patrimoine_menages" in macro else macro.pib_nominal
         k_cap = float(cap[t] / cap[ANNEE_BASE])
