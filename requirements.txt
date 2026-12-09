@@ -1,5 +1,5 @@
 openfisca-france==177.0.0
-pandas
+pandas>=2.2,<2.3
 numpy
 scipy
 openpyxl

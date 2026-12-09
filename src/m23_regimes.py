@@ -22,6 +22,7 @@ Règle budgétaire (note 22, § 1.3), en points de PIB, calculée au début de l
 """
 from __future__ import annotations
 
+import contextlib
 import copy
 import hashlib
 import json
@@ -469,7 +470,27 @@ def simuler(env: Environnement, reg: Regime, prog: Programme = PROGRAMME_NUL, ef
     """Une simulation (E, R, P). Ne recalibre jamais l'environnement. Renvoie la trajectoire (avec colonnes « imposé »
     et « produit »), l'effort budgétaire et la durée. `variante_env` : hypothèse exogène alternative (fonction)."""
     t0 = time.time()
-    env.activer()
+    with configuration_active(env):
+        return _simuler(env, reg, prog, effort_impose, variante_env, objectif, ref_traj, t0)
+
+
+@contextlib.contextmanager
+def configuration_active(env):
+    """Lot 0 (déc. 2026) : active la configuration de l'environnement (SPEC, σ, pente de Phillips) le temps d'une
+    simulation, puis rétablit l'état global antérieur, même en cas d'exception. Deux environnements chargés dans le même
+    processus ne peuvent donc plus s'influencer par l'état global des modules M8 et M7 (cf. incident « marche_travail »,
+    commit eca8975). La configuration propre à l'environnement reste dans `env.spec`, `env.sigma`, `env.phillips`."""
+    sauv = (dict(M8.SPEC), E.SIGMA_TRAVAIL, E.PHILLIPS)
+    try:
+        env.activer()
+        yield env
+    finally:
+        M8.SPEC.clear()
+        M8.SPEC.update(sauv[0])
+        E.SIGMA_TRAVAIL, E.PHILLIPS = sauv[1], sauv[2]
+
+
+def _simuler(env, reg, prog, effort_impose, variante_env, objectif, ref_traj, t0):
     ex = copy.deepcopy(env.R["exogenes"])
     if variante_env is not None:
         variante_env(env.mod, ex)

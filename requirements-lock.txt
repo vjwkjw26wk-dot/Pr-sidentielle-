@@ -1,0 +1,19 @@
+# Lot 0 (9 décembre 2026) : versions figées de l'environnement de référence. Python 3.13.
+# Installation reproductible : pip install -r requirements-lock.txt
+# pandas est limité à la série 2.2 : pandas 3 (Arrow pour les chaînes, copie à l'écriture) ralentit fortement le calage
+# et change la sémantique des copies ; toute montée de version passe par tests/test_non_regression.py.
+pandas==2.2.3
+numpy==2.3.5
+scipy==1.18.1
+statsmodels==0.15.0
+patsy==1.0.3
+openpyxl==3.1.5
+xlrd==2.0.2
+pyarrow==26.0.1
+pycountry==26.2.16
+python-dateutil==2.9.0.post0
+pytz==2026.6
+tzdata==2026.6
+OpenFisca-Core==46.1.1
+OpenFisca-France==177.0.0
+pytest==9.1.1
