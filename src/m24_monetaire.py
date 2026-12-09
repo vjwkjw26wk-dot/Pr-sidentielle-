@@ -167,6 +167,15 @@ def parametres() -> dict:
     out["prime_solde"] = float(pp["solde_1"])         # points de taux par point de solde (négatif : déficit → prime) [E, fragile]
     out["prime_dette_avec_crise"] = float(e["prime_panel"].params["dette_1"])
     out["prime_solde_avec_crise"] = float(e["prime_panel"].params["solde_1"])
+    # Lot 1 (L1-01, labo/fiches/L1/l101_prime_souveraine.py) : prime non linéaire, panel de 9 pays 2000-2025 hors crise
+    # (2010-2013), effets fixes pays et années, erreurs groupées. Au-delà de 90 % du PIB : +3,1 pb par point de dette
+    # (± 0,6) ; en deçà : nul (−0,1 ± 0,4) ; solde : −4,0 pb par point (± 1,5) ; inflation relative : nul (−1 ± 3 pb).
+    # Avec la crise : 3,3 pb au-delà de 90 % et −14,7 pb par point de solde (variante). Seuil choisi au meilleur R² parmi
+    # 90/100/110/120 [E].
+    out["prime_seuil"] = 90.0
+    out["prime_seuil_lineaire"] = 0.0
+    out["prime_seuil_pente"] = 0.0313
+    out["prime_seuil_solde"] = -0.0403
     return out
 
 
@@ -179,6 +188,10 @@ class RegimeMonetaire:
     prime_dette: float | None = None       # None : estimée (panel) ; sinon hypothèse de scénario [S]
     prime_solde: float | None = None
     niveau_dette_seuil: float = 0.0        # mode "niveau" : prime sur la dette au-delà de ce seuil (% du PIB) [S]
+    # Lot 1 (déc. 2026) : mode "seuil_estime" — prime = θ_lin Δdette + θ_sup Δmax(dette − seuil, 0) + θ_s Δsolde, en écart
+    # au niveau de l'année debut − 1 (le niveau initial de l'écart OAT-Bund est dans la trajectoire de référence)
+    prime_dette_sup: float | None = None   # None : estimé (L1-01, panel hors crise)
+    fisher: bool = False                   # variante de contrôle : l'OAT suit 1 pour 1 l'écart d'inflation française
     mesure_activite: str = "production"    # activité française vue par la BCE : "production" (écart du PIB à la référence,
     #                                        analogue de l'écart au filtre HP de la règle estimée) ou "chomage" (loi d'Okun,
     #                                        convention de M11 ; amplifie la réaction quand le chômage dévie durablement)
@@ -194,7 +207,7 @@ class RegimeMonetaire:
 
     def __post_init__(self):
         assert self.type in ("exogene", "bce") and self.anticipations in ("adaptatives", "rationnelles")
-        assert self.prime in ("aucune", "ecart_reference", "niveau") and self.taux_court_reference in ("observe", "derive")
+        assert self.prime in ("aucune", "ecart_reference", "niveau", "seuil_estime") and self.taux_court_reference in ("observe", "derive")
         assert self.mesure_activite in ("production", "chomage")
 
 
@@ -268,6 +281,17 @@ class AppliqueurMonetaire:
             d1 = float(h.dette_pib.get(t - 1, np.nan)); s1 = float(h.solde_pib.get(t - 1, np.nan))
             d0 = float(h.dette_pib.get(r.debut - 1, d1)); s0 = float(h.solde_pib.get(r.debut - 1, s1))
             decart += th_d * (max(d1, r.niveau_dette_seuil) - max(d0, r.niveau_dette_seuil)) + th_s * (s1 - s0)
+        elif r.prime == "seuil_estime" and t >= r.debut and res:
+            h = pd.DataFrame(res).set_index("annee")
+            d1 = float(h.dette_pib.get(t - 1, np.nan)); s1 = float(h.solde_pib.get(t - 1, np.nan))
+            d0 = float(h.dette_pib.get(r.debut - 1, d1)); s0 = float(h.solde_pib.get(r.debut - 1, s1))
+            seuil = r.niveau_dette_seuil if r.niveau_dette_seuil else p["prime_seuil"]
+            th_l = p["prime_seuil_lineaire"] if r.prime_dette is None else r.prime_dette
+            th_u = p["prime_seuil_pente"] if r.prime_dette_sup is None else r.prime_dette_sup
+            th_ss = p["prime_seuil_solde"] if r.prime_solde is None else r.prime_solde
+            decart += th_l * (d1 - d0) + th_u * (max(d1 - seuil, 0.0) - max(d0 - seuil, 0.0)) + th_ss * (s1 - s0)
+        if r.fisher and t >= r.debut:
+            decart += dpi_fr - dpi_ze          # contrôle : rendement réel des OAT préservé face à l'inflation française
         doat = dbund_tot + decart
         # crédits nouveaux : Δr = βc Δi + βl Δoat − μ r₋₁ (en écart, ajustement partiel estimé)
         dm = (1 - p["menages_vitesse"]) * prev["menages"] + p["menages_court"] * di + p["menages_long"] * doat

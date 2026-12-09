@@ -1,0 +1,884 @@
+{
+ "A_p5_v40": {
+  "reference": {
+   "2026": {
+    "dette_pib": 117.41900421139609,
+    "dette_Md": 3626.920928745526,
+    "dette_Md_2026": 3626.920928745526,
+    "oat": NaN,
+    "taux_apparent": 2.689907724055094,
+    "interets_pib": 3.0133762658880228,
+    "solde_pib": -5.393738848564475,
+    "pib": 2493360.725691195,
+    "pc": 1.2550934291168865,
+    "chomage": 8.1403152186161,
+    "interets_par_menage_eur2026": 3011.592492057331
+   },
+   "2028": {
+    "dette_pib": 122.99215278912187,
+    "dette_Md": 4008.8961772154476,
+    "dette_Md_2026": 3825.9831418240838,
+    "oat": 4.89,
+    "taux_apparent": 3.2918344078527175,
+    "interets_pib": 3.8485199896611797,
+    "solde_pib": -6.081047525731935,
+    "pib": 2519140.2382875965,
+    "pc": 1.3150970779332987,
+    "chomage": 8.15876594118441,
+    "interets_par_menage_eur2026": 3873.4909300901404
+   },
+   "2031": {
+    "dette_pib": 133.1815702791002,
+    "dette_Md": 4703.191984860162,
+    "dette_Md_2026": 4229.946057959055,
+    "oat": 4.89,
+    "taux_apparent": 3.8495407589820294,
+    "interets_pib": 4.850025164905487,
+    "solde_pib": -7.191862192777047,
+    "pib": 2585656.4480188354,
+    "pc": 1.3955131519860002,
+    "chomage": 8.478380771441962,
+    "interets_par_menage_eur2026": 4983.997752536676
+   },
+   "2036": {
+    "dette_pib": 155.9770572630386,
+    "dette_Md": 6148.814689112145,
+    "dette_Md_2026": 5051.44732435936,
+    "oat": 4.89,
+    "taux_apparent": 4.34115297310949,
+    "interets_pib": 6.414892850269865,
+    "solde_pib": -8.207722940894431,
+    "pib": 2676530.781791787,
+    "pc": 1.5277476765811433,
+    "chomage": 9.258198283412323,
+    "interets_par_menage_eur2026": 6721.832104325301
+   },
+   "2041": {
+    "dette_pib": 185.2446446477168,
+    "dette_Md": 8102.200121038527,
+    "dette_Md_2026": 6105.342241656713,
+    "oat": 4.89,
+    "taux_apparent": 4.526437319018773,
+    "interets_pib": 7.932221784698999,
+    "solde_pib": -10.002589458526167,
+    "pib": 2770596.2774258424,
+    "pc": 1.665593464019486,
+    "chomage": 9.478301690855073,
+    "interets_par_menage_eur2026": 8458.67519309291
+   },
+   "2046": {
+    "dette_pib": 222.4877507759443,
+    "dette_Md": 10654.432953229893,
+    "dette_Md_2026": 7325.315753438449,
+    "oat": 4.89,
+    "taux_apparent": 4.624204269340575,
+    "interets_pib": 9.749476861708304,
+    "solde_pib": -11.651976795341001,
+    "pib": 2837805.5811754237,
+    "pc": 1.8254924757732658,
+    "chomage": 9.633103520788666,
+    "interets_par_menage_eur2026": 10385.913581601628
+   }
+  },
+  "effort": {
+   "2026": 0.0,
+   "2028": 1.0,
+   "2031": 2.0,
+   "2036": 4.0,
+   "2041": 5.0,
+   "2046": 6.5
+  },
+  "inflation_mondiale_+1pt": {
+   "2026": {
+    "ecart_dette_pib": 0.0,
+    "ecart_dette_Md": 0.0,
+    "ecart_dette_Md_2026": 0.0,
+    "ecart_oat": NaN,
+    "ecart_taux_apparent": 0.0,
+    "ecart_interets_pib": 0.0,
+    "ecart_chomage": 0.0,
+    "pib_pct": 0.0,
+    "prix_pct": 0.0
+   },
+   "2028": {
+    "ecart_dette_pib": -0.23563124812912406,
+    "ecart_dette_Md": 1.9314291475470782,
+    "ecart_dette_Md_2026": -16.699844151561138,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": 0.03793326396242591,
+    "ecart_interets_pib": 0.03546742644388079,
+    "ecart_chomage": -0.025551701235981383,
+    "pib_pct": 0.09042988882186476,
+    "prix_pct": 0.4856073950092361
+   },
+   "2031": {
+    "ecart_dette_pib": -1.0472452114720738,
+    "ecart_dette_Md": 20.078635021978698,
+    "ecart_dette_Md_2026": -66.29900028212887,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": 0.06916155944354507,
+    "ecart_interets_pib": 0.039541385275389196,
+    "ecart_chomage": -0.08261340465228706,
+    "pib_pct": 0.1986097787818302,
+    "prix_pct": 2.0057917624195265
+   },
+   "2036": {
+    "ecart_dette_pib": -2.1806389539535473,
+    "ecart_dette_Md": 132.6897142798507,
+    "ecart_dette_Md_2026": -163.52671225469385,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": 0.09589634276538206,
+    "ecart_interets_pib": 0.021138267266993083,
+    "ecart_chomage": -0.13874351483865865,
+    "pib_pct": 0.2957552767161343,
+    "prix_pct": 5.425799746388716
+   },
+   "2041": {
+    "ecart_dette_pib": -2.6399841601266587,
+    "ecart_dette_Md": 426.08511703703607,
+    "ecart_dette_Md_2026": -279.13054040470615,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": 0.12379427848621294,
+    "ecart_interets_pib": 0.045136012619218846,
+    "ecart_chomage": -0.15569775860927493,
+    "pib_pct": 0.3026331800309871,
+    "prix_pct": 9.80498394573259
+   },
+   "2046": {
+    "ecart_dette_pib": -1.980913990504206,
+    "ecart_dette_Md": 1028.4231397558724,
+    "ecart_dette_Md_2026": -389.72496910058453,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": 0.11385042325894901,
+    "ecart_interets_pib": 0.06581414489885695,
+    "ecart_chomage": -0.11008108263060734,
+    "pib_pct": 0.18958462268162013,
+    "prix_pct": 14.681645203099821
+   }
+  },
+  "productivite_+0.1pt": {
+   "2026": {
+    "ecart_dette_pib": 0.0,
+    "ecart_dette_Md": 0.0,
+    "ecart_dette_Md_2026": 0.0,
+    "ecart_oat": NaN,
+    "ecart_taux_apparent": 0.0,
+    "ecart_interets_pib": 0.0,
+    "ecart_chomage": 0.0,
+    "pib_pct": 0.0,
+    "prix_pct": 0.0
+   },
+   "2028": {
+    "ecart_dette_pib": 0.29891550816839185,
+    "ecart_dette_Md": 3.4808241261544026,
+    "ecart_dette_Md_2026": 7.494400996819422,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": -0.006426178560119844,
+    "ecart_interets_pib": -0.0004796123740269387,
+    "ecart_chomage": 0.14813592399837106,
+    "pib_pct": 0.010652931844125415,
+    "prix_pct": -0.10890028488107718
+   },
+   "2031": {
+    "ecart_dette_pib": 1.2786662088203116,
+    "ecart_dette_Md": 19.75879944875578,
+    "ecart_dette_Md_2026": 36.03201211049509,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": -0.008063611461028408,
+    "ecart_interets_pib": 0.029973551418843947,
+    "ecart_chomage": 0.39334842994412966,
+    "pib_pct": 0.11695024067313363,
+    "prix_pct": -0.42898921701465437
+   },
+   "2036": {
+    "ecart_dette_pib": 3.814791373691463,
+    "ecart_dette_Md": 76.85551871267035,
+    "ecart_dette_Md_2026": 115.19512327617576,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": -0.005190282517809841,
+    "ecart_interets_pib": 0.1372077454883902,
+    "ecart_chomage": 0.6822034688520926,
+    "pib_pct": 0.45863170965456657,
+    "prix_pct": -1.0126475885210233
+   },
+   "2041": {
+    "ecart_dette_pib": 7.505391104277351,
+    "ecart_dette_Md": 183.5565296702107,
+    "ecart_dette_Md_2026": 227.0480512197164,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": 0.0009546306429859541,
+    "ecart_interets_pib": 0.30539862062514445,
+    "ecart_chomage": 0.9138818002434768,
+    "pib_pct": 0.8399429965398849,
+    "prix_pct": -1.4111283238931744
+   },
+   "2046": {
+    "ecart_dette_pib": 12.961012713888579,
+    "ecart_dette_Md": 375.07096637732684,
+    "ecart_dette_Md_2026": 387.248215433664,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": -0.004212755927405887,
+    "ecart_interets_pib": 0.5323273076829445,
+    "ecart_chomage": 1.145829530136977,
+    "pib_pct": 1.2560858210239145,
+    "prix_pct": -1.6916611727251718
+   }
+  },
+  "conso_publique_+2pct": {
+   "2026": {
+    "ecart_dette_pib": 0.0,
+    "ecart_dette_Md": 0.0,
+    "ecart_dette_Md_2026": 0.0,
+    "ecart_oat": NaN,
+    "ecart_taux_apparent": 0.0,
+    "ecart_interets_pib": 0.0,
+    "ecart_chomage": 0.0,
+    "pib_pct": 0.0,
+    "prix_pct": 0.0
+   },
+   "2028": {
+    "ecart_dette_pib": -0.5386353709632488,
+    "ecart_dette_Md": 4.507618613220075,
+    "ecart_dette_Md_2026": 7.467392872194523,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": -0.006887397639081527,
+    "ecart_interets_pib": -0.02916568506851691,
+    "ecart_chomage": -0.5462180874066576,
+    "pib_pct": 0.6664872916865808,
+    "prix_pct": -0.08260834477437776
+   },
+   "2031": {
+    "ecart_dette_pib": -0.46453285717811355,
+    "ecart_dette_Md": 16.191665320675384,
+    "ecart_dette_Md_2026": 7.935638947724328,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": 0.013197463111970453,
+    "ecart_interets_pib": -0.0040367112391814786,
+    "ecart_chomage": -0.578813697802449,
+    "pib_pct": 0.4546711208564219,
+    "prix_pct": 0.15624806713163136
+   },
+   "2036": {
+    "ecart_dette_pib": 0.15899948639329864,
+    "ecart_dette_Md": 52.32778314860934,
+    "ecart_dette_Md_2026": 23.63627295232891,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": 0.006504308200753428,
+    "ecart_interets_pib": 0.008782436105652103,
+    "ecart_chomage": -0.4068452741615616,
+    "pib_pct": 0.1442757244558467,
+    "prix_pct": 0.3806018969524723
+   },
+   "2041": {
+    "ecart_dette_pib": 1.3915375163996657,
+    "ecart_dette_Md": 116.59149615296974,
+    "ecart_dette_Md_2026": 64.92023663031978,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": 0.002283546833749206,
+    "ecart_interets_pib": 0.054687245562423215,
+    "ecart_chomage": -0.27003794187155883,
+    "pib_pct": 0.01969462365200614,
+    "prix_pct": 0.37103355432275975
+   },
+   "2046": {
+    "ecart_dette_pib": 3.035953881437649,
+    "ecart_dette_Md": 208.81967453829566,
+    "ecart_dette_Md_2026": 119.08337419855525,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": 0.0026840601339017667,
+    "ecart_interets_pib": 0.12885770546542652,
+    "ecart_chomage": -0.17452293472407376,
+    "pib_pct": -0.0785518893169379,
+    "prix_pct": 0.3284035232445539
+   }
+  }
+ },
+ "B_p6_lot1": {
+  "reference": {
+   "2026": {
+    "dette_pib": 117.43115209012977,
+    "dette_Md": 3626.9402288690253,
+    "dette_Md_2026": 3626.9402288690253,
+    "oat": NaN,
+    "taux_apparent": 2.961018999655303,
+    "interets_pib": 3.3174481107556804,
+    "solde_pib": -5.393772014491295,
+    "pib": 2493410.0336523456,
+    "pc": 1.2550945818312118,
+    "chomage": 8.140421271697296,
+    "interets_par_menage_eur2026": 3315.1590057536505
+   },
+   "2028": {
+    "dette_pib": 122.634874139565,
+    "dette_Md": 3996.774924650958,
+    "dette_Md_2026": 3814.2085477778637,
+    "oat": 4.4444333103922595,
+    "taux_apparent": 3.3415336129683295,
+    "interets_pib": 3.9029204442780148,
+    "solde_pib": -5.834599285798143,
+    "pib": 2519212.3798941746,
+    "pc": 1.315169448626702,
+    "chomage": 8.16042073406409,
+    "interets_par_menage_eur2026": 3927.564194196489
+   },
+   "2031": {
+    "dette_pib": 131.54708972023363,
+    "dette_Md": 4645.2824000301025,
+    "dette_Md_2026": 4177.502671085809,
+    "oat": 4.518897318940831,
+    "taux_apparent": 3.687150219975261,
+    "interets_pib": 4.605141224268853,
+    "solde_pib": -6.65005679436193,
+    "pib": 2585801.2165284697,
+    "pc": 1.3956349595434911,
+    "chomage": 8.483171529286238,
+    "interets_par_menage_eur2026": 4731.747842550384
+   },
+   "2036": {
+    "dette_pib": 151.08801426010686,
+    "dette_Md": 5959.092396931745,
+    "dette_Md_2026": 4895.438874015534,
+    "oat": 5.015010921244317,
+    "taux_apparent": 4.162715878176873,
+    "interets_pib": 5.978739908359751,
+    "solde_pib": -7.46207188668131,
+    "pib": 2677513.417220859,
+    "pc": 1.5277944986137046,
+    "chomage": 9.256609822377705,
+    "interets_par_menage_eur2026": 6267.789861234098
+   },
+   "2041": {
+    "dette_pib": 177.9869268414537,
+    "dette_Md": 7796.6154868491685,
+    "dette_Md_2026": 5875.911549602122,
+    "oat": 5.850940497364123,
+    "taux_apparent": 4.70816338824371,
+    "interets_pib": 7.9252146837473925,
+    "solde_pib": -9.657707351393876,
+    "pib": 2773089.785685834,
+    "pc": 1.6653569019139365,
+    "chomage": 9.46415413632301,
+    "interets_par_menage_eur2026": 8465.280020484019
+   },
+   "2046": {
+    "dette_pib": 217.9355577855306,
+    "dette_Md": 10467.47792697576,
+    "dette_Md_2026": 7197.593070425892,
+    "oat": 7.1390179007855235,
+    "taux_apparent": 5.543629114347417,
+    "interets_pib": 11.366508027732294,
+    "solde_pib": -12.898247509582758,
+    "pib": 2841515.5575900315,
+    "pc": 1.8252872457552964,
+    "chomage": 9.610311155933559,
+    "interets_par_menage_eur2026": 12145.891740991343
+   }
+  },
+  "effort": {
+   "2026": 0.0,
+   "2028": 1.0,
+   "2031": 2.0,
+   "2036": 4.0,
+   "2041": 5.0,
+   "2046": 6.5
+  },
+  "inflation_mondiale_+1pt": {
+   "2026": {
+    "ecart_dette_pib": 0.0,
+    "ecart_dette_Md": 0.0,
+    "ecart_dette_Md_2026": 0.0,
+    "ecart_oat": NaN,
+    "ecart_taux_apparent": 0.0,
+    "ecart_interets_pib": 0.0,
+    "ecart_chomage": 0.0,
+    "pib_pct": 0.0,
+    "prix_pct": 0.0
+   },
+   "2028": {
+    "ecart_dette_pib": -0.17646219753540038,
+    "ecart_dette_Md": 3.5850045574752585,
+    "ecart_dette_Md_2026": -15.138576389447735,
+    "ecart_oat": 0.1256216159495347,
+    "ecart_taux_apparent": 0.07651005416233359,
+    "ecart_interets_pib": 0.08050278797979571,
+    "ecart_chomage": -0.02300102937383741,
+    "pib_pct": 0.08130669114478163,
+    "prix_pct": 0.48734651212413765
+   },
+   "2031": {
+    "ecart_dette_pib": -0.2551745870368052,
+    "ecart_dette_Md": 46.141056705720985,
+    "ecart_dette_Md_2026": -42.26932694354582,
+    "ecart_oat": 0.36323011095301894,
+    "ecart_taux_apparent": 0.3053106821824554,
+    "ecart_interets_pib": 0.3506648614298813,
+    "ecart_chomage": -0.06602880156525615,
+    "pib_pct": 0.16218773647628978,
+    "prix_pct": 2.0053740856460034
+   },
+   "2036": {
+    "ecart_dette_pib": 1.9870329044836126,
+    "ecart_dette_Md": 291.9726992282858,
+    "ecart_dette_Md_2026": -29.0853025206452,
+    "ecart_oat": 0.5924832524735306,
+    "ecart_taux_apparent": 0.6318005493153942,
+    "ecart_interets_pib": 0.9311382202520004,
+    "ecart_chomage": -0.11616187945807788,
+    "pib_pct": 0.2678569124956073,
+    "prix_pct": 5.379270375191495
+   },
+   "2041": {
+    "ecart_dette_pib": 8.10070768050943,
+    "ecart_dette_Md": 899.0390344054995,
+    "ecart_dette_Md_2026": 73.24240141431983,
+    "ecart_oat": 0.8572571342143789,
+    "ecart_taux_apparent": 0.916828675906868,
+    "ecart_interets_pib": 1.837004807328145,
+    "ecart_chomage": -0.14643613708505931,
+    "pib_pct": 0.2956392547340638,
+    "prix_pct": 9.674588201001983
+   },
+   "2046": {
+    "ecart_dette_pib": 20.97232726428723,
+    "ecart_dette_Md": 2220.125968805978,
+    "ecart_dette_Md_2026": 336.74228504777966,
+    "ecart_oat": 1.3071380546584184,
+    "ecart_taux_apparent": 1.248958251990011,
+    "ecart_interets_pib": 3.624346798578623,
+    "ecart_chomage": -0.09606452143804312,
+    "pib_pct": 0.1628945289643174,
+    "prix_pct": 14.662838921455416
+   }
+  },
+  "productivite_+0.1pt": {
+   "2026": {
+    "ecart_dette_pib": 0.0,
+    "ecart_dette_Md": 0.0,
+    "ecart_dette_Md_2026": 0.0,
+    "ecart_oat": NaN,
+    "ecart_taux_apparent": 0.0,
+    "ecart_interets_pib": 0.0,
+    "ecart_chomage": 0.0,
+    "pib_pct": 0.0,
+    "prix_pct": 0.0
+   },
+   "2028": {
+    "ecart_dette_pib": 0.29886382511452325,
+    "ecart_dette_Md": 3.4935666638816656,
+    "ecart_dette_Md_2026": 7.497314824725436,
+    "ecart_oat": 0.003496438606695129,
+    "ecart_taux_apparent": -0.006629707741578894,
+    "ecart_interets_pib": -0.0006022623615136169,
+    "ecart_chomage": 0.14816051644139705,
+    "pib_pct": 0.010560061303735935,
+    "prix_pct": -0.10899839811227556
+   },
+   "2031": {
+    "ecart_dette_pib": 1.2809402155615714,
+    "ecart_dette_Md": 20.10622018216509,
+    "ecart_dette_Md_2026": 36.1642975580171,
+    "ecart_oat": 0.031108195796970328,
+    "ecart_taux_apparent": -0.004136185608721643,
+    "ecart_interets_pib": 0.03327176000845711,
+    "ecart_chomage": 0.3934862991334267,
+    "pib_pct": 0.11640947456593832,
+    "prix_pct": -0.4300692264413048
+   },
+   "2036": {
+    "ecart_dette_pib": 3.972319444467189,
+    "ecart_dette_Md": 84.90295763587073,
+    "ecart_dette_Md_2026": 120.75464559409829,
+    "ecart_oat": 0.13045645519029225,
+    "ecart_taux_apparent": 0.04328911298856308,
+    "ecart_interets_pib": 0.20639477289161512,
+    "ecart_chomage": 0.6828584829395847,
+    "pib_pct": 0.45735587835559727,
+    "prix_pct": -1.0220364753634101
+   },
+   "2041": {
+    "ecart_dette_pib": 8.612270467513326,
+    "ecart_dette_Md": 235.37748776147237,
+    "ecart_dette_Md_2026": 265.6468490274656,
+    "ecart_oat": 0.3111825024617145,
+    "ecart_taux_apparent": 0.15943041146205594,
+    "ecart_interets_pib": 0.6328825100894422,
+    "ecart_chomage": 0.9136841655226782,
+    "pib_pct": 0.841465155328891,
+    "prix_pct": -1.4474354744687319
+   },
+   "2046": {
+    "ecart_dette_pib": 17.47785876673538,
+    "ecart_dette_Md": 591.8899627107949,
+    "ecart_dette_Md_2026": 536.5441371762881,
+    "ecart_oat": 0.6302681197210891,
+    "ecart_taux_apparent": 0.36074835465713484,
+    "ecart_interets_pib": 1.6323487319790289,
+    "ecart_chomage": 1.1510567644212557,
+    "pib_pct": 1.2443107344841953,
+    "prix_pct": -1.6892528061661627
+   }
+  },
+  "conso_publique_+2pct": {
+   "2026": {
+    "ecart_dette_pib": 0.0,
+    "ecart_dette_Md": 0.0,
+    "ecart_dette_Md_2026": 0.0,
+    "ecart_oat": NaN,
+    "ecart_taux_apparent": 0.0,
+    "ecart_interets_pib": 0.0,
+    "ecart_chomage": 0.0,
+    "pib_pct": 0.0,
+    "prix_pct": 0.0
+   },
+   "2028": {
+    "ecart_dette_pib": -0.5392913824915837,
+    "ecart_dette_Md": 4.438570829828677,
+    "ecart_dette_Md_2026": 7.4029487268430785,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": -0.007144156576899707,
+    "ecart_interets_pib": -0.029772215024904902,
+    "ecart_chomage": -0.5463952800851661,
+    "pib_pct": 0.6672048620059727,
+    "prix_pct": -0.08290842502506504
+   },
+   "2031": {
+    "ecart_dette_pib": -0.4284881842113748,
+    "ecart_dette_Md": 17.04079705749791,
+    "ecart_dette_Md_2026": 8.723230013174543,
+    "ecart_oat": 0.021986965585539586,
+    "ecart_taux_apparent": 0.027041738410670924,
+    "ecart_interets_pib": 0.014478266725186373,
+    "ecart_chomage": -0.5781367746575015,
+    "pib_pct": 0.45268902389067717,
+    "prix_pct": 0.15757295310816016
+   },
+   "2036": {
+    "ecart_dette_pib": 0.4145502017928777,
+    "ecart_dette_Md": 61.15684649808736,
+    "ecart_dette_Md_2026": 31.21354349548801,
+    "ecart_oat": 0.04336191899914965,
+    "ecart_taux_apparent": 0.041635845063281884,
+    "ecart_interets_pib": 0.06715067889743676,
+    "ecart_chomage": -0.4051508645917643,
+    "pib_pct": 0.14144187705596956,
+    "prix_pct": 0.38546689191410044
+   },
+   "2041": {
+    "ecart_dette_pib": 2.033328222245757,
+    "ecart_dette_Md": 143.54553393213155,
+    "ecart_dette_Md_2026": 85.28147450299548,
+    "ecart_oat": 0.07704113689552283,
+    "ecart_taux_apparent": 0.051715581356259754,
+    "ecart_interets_pib": 0.1654980786838225,
+    "ecart_chomage": -0.2689285301519231,
+    "pib_pct": 0.016266198731307267,
+    "prix_pct": 0.3834399661065544
+   },
+   "2046": {
+    "ecart_dette_pib": 4.536777517261669,
+    "ecart_dette_Md": 281.59819491358576,
+    "ecart_dette_Md_2026": 169.04330334809765,
+    "ecart_oat": 0.14511010064058638,
+    "ecart_taux_apparent": 0.0850389660944737,
+    "ecart_interets_pib": 0.39386875599753424,
+    "ecart_chomage": -0.1751195313602345,
+    "pib_pct": -0.07967364599553353,
+    "prix_pct": 0.33321652102156674
+   }
+  }
+ },
+ "C_p6_lot1_fisher": {
+  "reference": {
+   "2026": {
+    "dette_pib": 117.43115209012977,
+    "dette_Md": 3626.9402288690253,
+    "dette_Md_2026": 3626.9402288690253,
+    "oat": NaN,
+    "taux_apparent": 2.961018999655303,
+    "interets_pib": 3.3174481107556804,
+    "solde_pib": -5.393772014491295,
+    "pib": 2493410.0336523456,
+    "pc": 1.2550945818312118,
+    "chomage": 8.140421271697296,
+    "interets_par_menage_eur2026": 3315.1590057536505
+   },
+   "2028": {
+    "dette_pib": 122.6586664516754,
+    "dette_Md": 3997.4571862974512,
+    "dette_Md_2026": 3814.8265037264196,
+    "oat": 4.679224106677199,
+    "taux_apparent": 3.3579028447392454,
+    "interets_pib": 3.922131144631357,
+    "solde_pib": -5.855669879690732,
+    "pib": 2519126.8129849765,
+    "pc": 1.3151808740773023,
+    "chomage": 8.161375817414719,
+    "interets_par_menage_eur2026": 3946.769937372623
+   },
+   "2031": {
+    "dette_pib": 131.86939305469772,
+    "dette_Md": 4656.453221132496,
+    "dette_Md_2026": 4187.556785934791,
+    "oat": 4.716120691472723,
+    "taux_apparent": 3.78664615057444,
+    "interets_pib": 4.736490585140626,
+    "solde_pib": -6.785337222808262,
+    "pib": 2585695.508080085,
+    "pc": 1.3956322283255351,
+    "chomage": 8.485881431855258,
+    "interets_par_menage_eur2026": 4866.497765854516
+   },
+   "2036": {
+    "dette_pib": 152.02006350238904,
+    "dette_Md": 5995.910286679372,
+    "dette_Md_2026": 4925.769842028261,
+    "oat": 4.914553083733356,
+    "taux_apparent": 4.236860724031798,
+    "interets_pib": 6.118830051532075,
+    "solde_pib": -7.601106871938508,
+    "pib": 2677604.2271557883,
+    "pc": 1.5277681977237076,
+    "chomage": 9.255687654241617,
+    "interets_par_menage_eur2026": 6414.823989553567
+   },
+   "2041": {
+    "dette_pib": 179.39908164380222,
+    "dette_Md": 7858.508203737932,
+    "dette_Md_2026": 5922.529337976341,
+    "oat": 5.987635536941712,
+    "taux_apparent": 4.745369530446517,
+    "interets_pib": 8.0489816615557,
+    "solde_pib": -9.78148685138301,
+    "pib": 2773081.9992084214,
+    "pc": 1.6653646617743452,
+    "chomage": 9.463358642609954,
+    "interets_par_menage_eur2026": 8597.47835210683
+   },
+   "2046": {
+    "dette_pib": 220.09979049260252,
+    "dette_Md": 10571.318422109425,
+    "dette_Md_2026": 7268.975467888891,
+    "oat": 7.333722559860836,
+    "taux_apparent": 5.596741333094565,
+    "interets_pib": 11.584273409079078,
+    "solde_pib": -13.117321237160457,
+    "pib": 2841476.1718863663,
+    "pc": 1.8252922345128517,
+    "chomage": 9.61063020801639,
+    "interets_par_menage_eur2026": 12378.428741879798
+   }
+  },
+  "effort": {
+   "2026": 0.0,
+   "2028": 1.0,
+   "2031": 2.0,
+   "2036": 4.0,
+   "2041": 5.0,
+   "2046": 6.5
+  },
+  "inflation_mondiale_+1pt": {
+   "2026": {
+    "ecart_dette_pib": 0.0,
+    "ecart_dette_Md": 0.0,
+    "ecart_dette_Md_2026": 0.0,
+    "ecart_oat": NaN,
+    "ecart_taux_apparent": 0.0,
+    "ecart_interets_pib": 0.0,
+    "ecart_chomage": 0.0,
+    "pib_pct": 0.0,
+    "prix_pct": 0.0
+   },
+   "2028": {
+    "ecart_dette_pib": -0.24434018919183131,
+    "ecart_dette_Md": 1.634213532081958,
+    "ecart_dette_Md_2026": -16.900848305405816,
+    "ecart_oat": -0.5430314691606037,
+    "ecart_taux_apparent": 0.02980705687055174,
+    "ecart_interets_pib": 0.025771373447743606,
+    "ecart_chomage": -0.025714875228466383,
+    "pib_pct": 0.09095495654396786,
+    "prix_pct": 0.4848878496714652
+   },
+   "2031": {
+    "ecart_dette_pib": -1.0091186514840729,
+    "ecart_dette_Md": 19.7605254542932,
+    "ecart_dette_Md_2026": -65.76106056619574,
+    "ecart_oat": -0.04896298052524983,
+    "ecart_taux_apparent": 0.08497254810764643,
+    "ecart_interets_pib": 0.05897162062931116,
+    "ecart_chomage": -0.07142475426020845,
+    "pib_pct": 0.16962594623189575,
+    "prix_pct": 2.006324078552893
+   },
+   "2036": {
+    "ecart_dette_pib": -0.7102902105445992,
+    "ecart_dette_Md": 183.3537841086254,
+    "ecart_dette_Md_2026": -115.41666639556206,
+    "ecart_oat": 0.27180772515426455,
+    "ecart_taux_apparent": 0.3545684191779186,
+    "ecart_interets_pib": 0.4338598980649824,
+    "ecart_chomage": -0.11660563925228651,
+    "pib_pct": 0.26561442231854154,
+    "prix_pct": 5.383163284943649
+   },
+   "2041": {
+    "ecart_dette_pib": 2.785123115954633,
+    "ecart_dette_Md": 654.7401719870022,
+    "ecart_dette_Md_2026": -98.27426652346458,
+    "ecart_oat": 0.5975395400158927,
+    "ecart_taux_apparent": 0.6518341790679303,
+    "ecart_interets_pib": 1.1382929736160428,
+    "ecart_chomage": -0.1446741673233447,
+    "pib_pct": 0.2928591604781087,
+    "prix_pct": 9.675929420331995
+   },
+   "2046": {
+    "ecart_dette_pib": 12.172238091682374,
+    "ecart_dette_Md": 1763.668328384847,
+    "ecart_dette_Md_2026": 55.959820904910885,
+    "ecart_oat": 0.958114188871547,
+    "ecart_taux_apparent": 1.0251740654830357,
+    "ecart_interets_pib": 2.6411803366115745,
+    "ecart_chomage": -0.0945823664188925,
+    "pib_pct": 0.1625208424925668,
+    "prix_pct": 14.662618630941068
+   }
+  },
+  "productivite_+0.1pt": {
+   "2026": {
+    "ecart_dette_pib": 0.0,
+    "ecart_dette_Md": 0.0,
+    "ecart_dette_Md_2026": 0.0,
+    "ecart_oat": NaN,
+    "ecart_taux_apparent": 0.0,
+    "ecart_interets_pib": 0.0,
+    "ecart_chomage": 0.0,
+    "pib_pct": 0.0,
+    "prix_pct": 0.0
+   },
+   "2028": {
+    "ecart_dette_pib": 0.29585962090396833,
+    "ecart_dette_Md": 3.4066278261693697,
+    "ecart_dette_Md_2026": 7.419282547944022,
+    "ecart_oat": -0.026948088866149078,
+    "ecart_taux_apparent": -0.008708642903358044,
+    "ecart_interets_pib": -0.0030117923052399576,
+    "ecart_chomage": 0.14803487423325912,
+    "pib_pct": 0.011002940969606292,
+    "prix_pct": -0.10911299465023608
+   },
+   "2031": {
+    "ecart_dette_pib": 1.212319463761986,
+    "ecart_dette_Md": 17.703730531768088,
+    "ecart_dette_Md_2026": 34.046442109793134,
+    "ecart_oat": -0.05840893598442776,
+    "ecart_taux_apparent": -0.030287790690156857,
+    "ecart_interets_pib": 3.9465986430009536e-05,
+    "ecart_chomage": 0.39266413568377345,
+    "pib_pct": 0.11812055457219946,
+    "prix_pct": -0.43027415951918513
+   },
+   "2036": {
+    "ecart_dette_pib": 3.5275499113135993,
+    "ecart_dette_Md": 67.24253159041928,
+    "ecart_dette_Md_2026": 106.37408853537545,
+    "ecart_oat": 0.023681912456156695,
+    "ecart_taux_apparent": -0.02270185406334413,
+    "ecart_interets_pib": 0.09761260741457001,
+    "ecart_chomage": 0.682112586464056,
+    "pib_pct": 0.4580052284875946,
+    "prix_pct": -1.021323263469607
+   },
+   "2041": {
+    "ecart_dette_pib": 7.4595200200650424,
+    "ecart_dette_Md": 184.74776797425147,
+    "ecart_dette_Md_2026": 227.5740945362504,
+    "ecart_oat": 0.2113809241197835,
+    "ecart_taux_apparent": 0.07710024269970095,
+    "ecart_interets_pib": 0.44539681558176447,
+    "ecart_chomage": 0.9136589239435935,
+    "pib_pct": 0.8411639017833072,
+    "prix_pct": -1.446810893334937
+   },
+   "2046": {
+    "ecart_dette_pib": 15.287798423122553,
+    "ecart_dette_Md": 486.7587666527543,
+    "ecart_dette_Md_2026": 464.22610269850065,
+    "ecart_oat": 0.49684081223397136,
+    "ecart_taux_apparent": 0.28093948947966396,
+    "ecart_interets_pib": 1.357604115862264,
+    "ecart_chomage": 1.1513030607783303,
+    "pib_pct": 1.2442959154095397,
+    "prix_pct": -1.6890992289309112
+   }
+  },
+  "conso_publique_+2pct": {
+   "2026": {
+    "ecart_dette_pib": 0.0,
+    "ecart_dette_Md": 0.0,
+    "ecart_dette_Md_2026": 0.0,
+    "ecart_oat": NaN,
+    "ecart_taux_apparent": 0.0,
+    "ecart_interets_pib": 0.0,
+    "ecart_chomage": 0.0,
+    "pib_pct": 0.0,
+    "prix_pct": 0.0
+   },
+   "2028": {
+    "ecart_dette_pib": -0.5393054230194281,
+    "ecart_dette_Md": 4.442595262653413,
+    "ecart_dette_Md_2026": 7.407363222826916,
+    "ecart_oat": 0.0,
+    "ecart_taux_apparent": -0.007041291735138344,
+    "ecart_interets_pib": -0.029758906857416445,
+    "ecart_chomage": -0.5463943003005021,
+    "pib_pct": 0.6672181820725731,
+    "prix_pct": -0.08291091099166478
+   },
+   "2031": {
+    "ecart_dette_pib": -0.4348174992819338,
+    "ecart_dette_Md": 16.859695538389133,
+    "ecart_dette_Md_2026": 8.527438016817541,
+    "ecart_oat": 0.09389160971415933,
+    "ecart_taux_apparent": 0.03145902930516886,
+    "ecart_interets_pib": 0.019071628933453155,
+    "ecart_chomage": -0.5778273251589754,
+    "pib_pct": 0.4514183376505437,
+    "prix_pct": 0.15798722789381162
+   },
+   "2036": {
+    "ecart_dette_pib": 0.5862859383219643,
+    "ecart_dette_Md": 68.21112028895732,
+    "ecart_dette_Md_2026": 36.89556687349432,
+    "ecart_oat": 0.07212607191491571,
+    "ecart_taux_apparent": 0.07110563624981658,
+    "ecart_interets_pib": 0.11551447294780814,
+    "ecart_chomage": -0.404760915226543,
+    "pib_pct": 0.14142390763831875,
+    "prix_pct": 0.3849649428371519
+   },
+   "2041": {
+    "ecart_dette_pib": 2.4308591329047715,
+    "ecart_dette_Md": 161.5262804111553,
+    "ecart_dette_Md_2026": 98.61742024698378,
+    "ecart_oat": 0.08644217998721437,
+    "ecart_taux_apparent": 0.07095197376661755,
+    "ecart_interets_pib": 0.2164276126876139,
+    "ecart_chomage": -0.26924306817242005,
+    "pib_pct": 0.016907356742882608,
+    "prix_pct": 0.3831807280004033
+   },
+   "2046": {
+    "ecart_dette_pib": 5.16329466131188,
+    "ecart_dette_Md": 312.5115396051515,
+    "ecart_dette_Md_2026": 189.98460505046478,
+    "ecart_oat": 0.16272778451593428,
+    "ecart_taux_apparent": 0.09685073313996462,
+    "ecart_interets_pib": 0.45471348793434707,
+    "ecart_chomage": -0.1753517257299766,
+    "pib_pct": -0.07958438149974673,
+    "prix_pct": 0.3333024973003509
+   }
+  }
+ }
+}

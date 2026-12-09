@@ -169,6 +169,13 @@ def regime(code: str, monetaire: dict | str | None = None, structurels: dict | N
                   nom=code + ("" if mon.type == "exogene" and mon.prime == "aucune" else f"+{mon.type}"))
 
 
+def regime_lot1(code: str = "R2", fisher: bool = False, **kw) -> Regime:
+    """Lot 1 (déc. 2026) : régime central proposé — règle budgétaire `code`, règle de la BCE (réaction à l'inflation et
+    à l'activité de la zone, France = 20 %), prime souveraine non linéaire estimée (M24 « seuil_estime »). `fisher=True` :
+    variante de contrôle où l'OAT suit en plus l'écart d'inflation française 1 pour 1."""
+    return regime(code, monetaire={"type": "bce", "prime": "seuil_estime", "fisher": fisher}, **kw)
+
+
 REGIME_PRINCIPAL = "R2"
 # refonte v2 : vitesse de la fermeture des variantes sur l'écart de chômage au chômage structurel endogène (part de l'écart
 # résorbée par an) [C] : calibrée sur les profils de Mésange 2017 (labo/fiches/MAC/calibrage_rho.md) — 0,10 reproduit le
@@ -216,7 +223,11 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                   "p5_beta044": lambda: M8.configurer_phase4(marche_travail="ws"),
                   "p5abs": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2)),
                   "p5x": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2)),
-                  "p5x_cap": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2))}
+                  "p5x_cap": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2)),
+                  # lot 1 (déc. 2026) : p5 + trajectoire de référence des taux « lot1 » (m8_reference.TRAJECTOIRE_OAT) ;
+                  # à simuler avec REGIME_LOT1 (BCE, prime souveraine non linéaire estimée)
+                  "p6": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2),
+                                 setattr(RF, "TRAJECTOIRE_OAT", "lot1"))}
 
 
 class Environnement:
@@ -235,11 +246,13 @@ class Environnement:
     def charger(cls, conf="p4", convention="part_constante", base=2022, fin=2047):
         M8.configurer_v08()
         E.PHILLIPS = E.PHILLIPS_V12
+        RF.TRAJECTOIRE_OAT = "gel"
         CONFIGURATIONS[conf]()
         mod = M8.Modele(base)
         R = RF.compte_reference(mod, range(base + 1, fin + 1), journal=lambda *a: None, convention=convention)
         env = cls(conf, convention, mod, R, fin)
-        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs"):
+        RF.TRAJECTOIRE_OAT = "gel"                       # lot 1 : l'option n'agit que sur le calibrage (pas de fuite)
+        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)

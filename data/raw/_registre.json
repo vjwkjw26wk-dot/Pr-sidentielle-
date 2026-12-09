@@ -335,6 +335,12 @@
   "sha256": "2ec34fa05aed4263e8fcc40096da20ba3441b7077c0c226d76d34838b51802cb",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/irt_lt_mcby_m?geo=FR&sinceTimePeriod=2025-01&format=JSON&lang=en"
  },
+ "eurostat_irt_lt_mcby_m_panel_2024.json": {
+  "date": "2026-12-09T21:10:11",
+  "octets": 5412,
+  "sha256": "5f0f6560ce832ab1ecb68f3ff1e95b403802e491027a6129dc3e324a791e81f1",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/irt_lt_mcby_m?format=JSON&lang=en&geo=DE&geo=FR&geo=IT&geo=ES&sinceTimePeriod=2024-01"
+ },
  "eurostat_irt_st_a_EA.json": {
   "date": "2026-11-23T18:51:39",
   "octets": 3664,

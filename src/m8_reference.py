@@ -157,7 +157,10 @@ def exogenes(mod, annees, H=None, convention="historique") -> M8.Exogenes:
     for t in ans:
         if t > FIN_OBSERVE:
             pa[t] = pa[FIN_OBSERVE] * act.population_active(t, "actuelle") / pa_ref
-    tl = pd.Series({t: (float(m.taux_long[t]) if t <= FIN_OBSERVE else H["oat"][1]) for t in ans})
+    if TRAJECTOIRE_OAT == "lot1":
+        tl = pd.Series({t: (float(m.taux_long[t]) if t <= FIN_OBSERVE else v) for t, v in trajectoire_oat_lot1(ans).items()})
+    else:
+        tl = pd.Series({t: (float(m.taux_long[t]) if t <= FIN_OBSERVE else H["oat"][1]) for t in ans})
     if convention == "part_constante":
         gp = croissance_potentielle_conventionnelle(mod, H, ans)
         g_cp = g_pr = (lambda t: gp[t])  # noqa: E731
@@ -260,6 +263,38 @@ def _cibles(mod, H, fin=2035):
 # déjà fixés) ; il reprend l'état de fin de t − 1. Résultat identique à la version complète (contrôle :
 # labo/reference/l0_reprise_calage.py), temps de calcul divisé par l'ordre du nombre d'années. False : version complète.
 REPRISE_CALAGE = True
+
+# Lot 1 (déc. 2026) : trajectoire de référence du taux des OAT à 10 ans.
+#  - "gel" (v4.0) : dernier taux mensuel observé (4,89 % en octobre 2026), gelé jusqu'en 2047 ; il fige un pic d'écart
+#    OAT-Bund (147 pb contre 76 pb en moyenne 2025) et traite 2026 comme si tout l'année avait eu ce taux.
+#  - "lot1" : 2026 = moyenne des mois observés ; ensuite Bund = dernier niveau observé (marche aléatoire, pas
+#    d'information ouverte sur les anticipations au-delà) + écart OAT-Bund structurel (moyenne 2025) + écart excédentaire
+#    du dernier mois qui se résorbe de moitié chaque année [H, demi-vie 1 an ; variantes 0,25 et 0,75 via DEMI_VIE_OAT].
+#    La prime liée à l'évolution de la dette et du solde est ajoutée dans la boucle (M24, mode "seuil_estime").
+TRAJECTOIRE_OAT = "gel"
+PERSISTANCE_ECART_OAT = 0.5
+
+
+def trajectoire_oat_lot1(ans) -> dict:
+    import json as _json
+    from telechargement import telecharger, jsonstat_dict
+    u = ("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/irt_lt_mcby_m?format=JSON&lang=en"
+         "&geo=DE&geo=FR&geo=IT&geo=ES&sinceTimePeriod=2024-01")
+    s = jsonstat_dict(_json.loads(telecharger(u, "eurostat_irt_lt_mcby_m_panel_2024.json").read_text()))
+    fr = {k[-1]: float(v) for k, v in s.items() if k[-2] == "FR" and v is not None}
+    de = {k[-1]: float(v) for k, v in s.items() if k[-2] == "DE" and v is not None}
+    mois = sorted(set(fr) & set(de))
+    dernier = mois[-1]
+    ecart25 = float(np.mean([fr[m_] - de[m_] for m_ in mois if m_.startswith("2025")]))
+    exces = fr[dernier] - de[dernier] - ecart25
+    m26 = [fr[m_] for m_ in mois if m_.startswith("2026")]
+    out = {}
+    for t in ans:
+        if t == 2026:
+            out[t] = float(np.mean(m26))
+        elif t > 2026:
+            out[t] = de[dernier] + ecart25 + exces * PERSISTANCE_ECART_OAT ** (t - 2026)
+    return out
 
 
 def caler(mod, ex, annees, H, iterations=7, journal=print):
@@ -376,6 +411,8 @@ def compte_reference(mod, annees, journal=print, convention="historique"):
         spec_txt += f"|phillips={_E.PHILLIPS}"   # v0.9 : la spécification fait partie de la clé
     if convention != "historique":                       # phase 5 : la convention fait partie de la clé
         spec_txt += f"|depense={convention}"
+    if TRAJECTOIRE_OAT != "gel":                         # lot 1 : trajectoire de référence des taux
+        spec_txt += f"|oat={TRAJECTOIRE_OAT}|persistance={PERSISTANCE_ECART_OAT}"
     cle = (mod.B, max(annees), spec_txt)
     if cle in _CACHE:
         return _CACHE[cle]
