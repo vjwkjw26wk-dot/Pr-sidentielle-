@@ -928,8 +928,10 @@
     effet durable), L2-02 (absorption), E-A5 (bouclage des capacités de financement).
     Variante p12 (Zdev = exportations nettes, contrepartie extérieure, lecture « union monétaire ») : Mélenchon 2046
     PIB −4,2 % (p10 : −4,1), dette −9,6 pts (p10 : +10,8), prix +4,1 % ; Philippe dette +14,9 (p10 : +13,7) ; Le Pen
-    +17,8 (+17,7) ; productivité +1 % : PIB +0,76 % (+0,58). L'écart vient surtout des assiettes fiscales : en p10, la
-    demande retirée frappe la consommation taxée sans que les ménages la réduisent dans leurs comptes. L'attribution de
+    +17,8 (+17,7) ; productivité +1 % : PIB +0,76 % (+0,58). Explication corrigée par Z1 (décomposition comptable
+    exacte) : en p12 la demande retirée porte sur des exportations très riches en importations ; chaque unité de Z
+    retire donc moins d'emploi, l'écart de chômage se referme moins, d'où +340 k emplois, salaires et prix plus élevés,
+    PIB nominal +2,1 % (recettes −16,9, intérêts −4,8, dénominateur −4,5 pts de dette). L'attribution de
     la fermeture change le signe de l'effet sur la dette d'un programme : arbitrage méthodologique demandé.
   historique: ["2026-12-10 diagnostic a6, options p11 (secteurs) et p12 (extérieur)"]
 
@@ -1178,3 +1180,98 @@
     double compte (la prime passe aux crédits par l'OAT, transmission 0,05-0,39). M36 non branché : non testable.
   test_falsification: labo/fiches/Z2/z207_doubles_comptes.py
   historique: ["2026-12-10 chantier Z2"]
+
+# ---- chantier Z1 (10 déc. 2026) : diagnostic de la fermeture et scénarios
+- id: L2-03
+  titre: La fermeture des variantes (Z) est une demande sans contrepartie et porte une part majeure de certains résultats
+  type: mecanisme
+  gravite: critique
+  priorite: 1
+  statut: en_cours
+  description: >
+    (complément Z1) Décision de Jean : Z reste dans p13 comme fermeture résiduelle provisoire, non attribuée au commerce
+    extérieur, à décomposer en mécanismes explicites. Diagnostic p13 (R2 centrale, 2046) : part du résultat imputable à
+    Zdev (p13 − pZ0) — Mélenchon PIB −3,9 pts, emploi −1 041 k, dette +50,1 pts (+10,8 avec Z, −39,3 sans) ; dépense
+    publique +1 pt de PIB : dette +14,1 pts ; productivité +1 % : PIB +0,32 pt, dette −4,0 ; population active −1 % :
+    PIB −0,52 pt, dette +7,0. Sans Z, l'écart u − u* ne se résorbe pas (4 à 29 % en 20 ans) : le modèle n'a pas de
+    retour spontané au chômage structurel. Les canaux explicites existants, renforcés au haut de leurs fourchettes
+    (salaires, prix, élasticités-prix du commerce), remplacent 43 à 53 % de Zdev pour les chocs simples ; les élasticités
+    du commerce en portent l'essentiel (17 à 35 %), la pente salariale 4 à 5 %, κ et le taux réel rien. Le changement de
+    signe p10/p12 de la dette de Mélenchon ne vient pas de la TVA sur la consommation mais d'un niveau nominal plus
+    élevé en p12 (fermeture moins efficace par unité de Z : contenu en importations des exportations).
+  critere_succes: >
+    Zdev publié avec chaque résultat ; |Zdev| 2046 < 1 % du PIB pour les chocs simples et les programmes une fois les
+    canaux explicites corrigés, sans recalibrer ρ ni dégrader les cibles de Mésange (population active, cotisations).
+  historique: ["2026-12-10 diagnostic a6, options p11 (secteurs) et p12 (extérieur)",
+               "2026-12-10 chantier Z1 : options fermeture_variantes (aucune, bornee), configurations pZ0, pZb05, pZb1, pZr05, diagnostic et sensibilités"]
+
+- id: L2-03a
+  titre: Transmission des chocs d'offre de travail à l'emploi effectif absente hors fermeture Z
+  type: mecanisme
+  gravite: majeure
+  priorite: 1
+  statut: ouvert
+  description: >
+    Sans Z (pZ0), une baisse de 1 % de la population active (−337 k actifs) ne réduit l'emploi que de 83 k en 2046
+    (chômage −0,66 pt durable) et le PIB de 0,39 % (Mésange 2017 : 0,88) ; le relèvement de u* de Mélenchon (+3,4 pts)
+    laisse l'emploi quasi inchangé (−37 k). L'emploi est déterminé par la demande ; la seule force de rappel est la
+    boucle salaires-prix-compétitivité, trop faible avec les élasticités-prix actuelles (exportations −0,59, importations
+    0,16 à long terme). Pistes : élasticités du commerce (Mésange : −0,73 / 0,35), contrainte d'embauche (tensions,
+    emplois vacants), effets d'encaisses réelles et de richesse (absents du modèle).
+  critere_succes: "pZ0 : résorption de u − u* ≥ 50 % en 10 ans pour les chocs de population active et de productivité."
+  historique: ["2026-12-10 chantier Z1"]
+
+- id: L2-03b
+  titre: Le déplacement de u* par le coin socio-fiscal et le SMIC est doublé par le facteur d'asymétrie salariale
+  type: hypothese
+  gravite: majeure
+  priorite: 2
+  statut: ouvert
+  description: >
+    u* = u_base + Σ/(β·ASYM) avec β = 0,0183 et ASYM_SALAIRES = 0,5 : 1 % de coin déplace u* de 1,09 pt, deux fois la
+    semi-élasticité de Mésange 2017 (β = 0,018, sans asymétrie). Mélenchon : u* +3,43 pts (coin +1,06, SMIC +1,31,
+    composition migratoire +1,06) ; Philippe : +2,12 (coin +2,40, entrée « coin_socio_fiscal » de la traduction = 2,2 %,
+    à vérifier). Ce déplacement est le premier moteur de Zdev pour ces programmes. L'asymétrie s'applique aussi quand
+    Σ < 0 (u* baisse), alors que l'équation de salaire n'est asymétrique qu'au-dessus de u_base.
+  critere_succes: "Pente effective de long terme de la courbe WS documentée et cohérente avec l'équation de salaire, des deux côtés."
+  historique: ["2026-12-10 chantier Z1"]
+
+- id: L2-03c
+  titre: Avec Z, un choc de dépense publique est entièrement évincé et creuse la dette sans limite
+  type: mecanisme
+  gravite: majeure
+  priorite: 2
+  statut: ouvert
+  description: >
+    +1 pt de PIB de consommation publique (p13) : PIB −0,21 % en 2046, dette +13,5 pts et +1,3 pt/an en fin de période ;
+    Zdev retire 1,95 % du PIB, soit davantage que le choc, parce que la fermeture vise le chômage total (emplois publics
+    compris) et ne s'arrête qu'à u = u*. Sans Z : PIB +0,92 %, dette −0,6 (multiplicateur persistant, également
+    invraisemblable). Le terme intégral sans saturation produit une éviction de plus de 100 %.
+  critere_succes: "Multiplicateur de long terme de la dépense publique dans la fourchette de la littérature (Mésange, FR-BDF), dette non divergente."
+  historique: ["2026-12-10 chantier Z1"]
+
+- id: L2-03d
+  titre: La trajectoire de référence ne rejoint pas son chômage structurel (Z de référence +4,4 % du PIB en 2046)
+  type: calibration
+  gravite: moyenne
+  priorite: 2
+  statut: ouvert
+  description: >
+    p13 R2 centrale : chômage 9,7 % en 2046 contre u* 7,0 % ; supplément de demande calibré de la référence 4,4 % du PIB
+    et croissant. Les variantes se mesurent en écart à une référence elle-même éloignée de l'équilibre (l'asymétrie
+    salariale et les autres non-linéarités jouent autour de ce point).
+  critere_succes: "Écart u − u* de la référence < 0,5 pt à l'horizon 2035 ou justification documentée."
+  historique: ["2026-12-10 chantier Z1"]
+
+- id: L2-03e
+  titre: Saut du PIB de Mélenchon en 2043 (+0,9 % en un an, avec ou sans Z)
+  type: erreur
+  gravite: moyenne
+  priorite: 3
+  statut: ouvert
+  description: >
+    PIB de Mélenchon (écart à la référence) −1,09 % en 2042 puis −0,20 % en 2043 dans pZ0 (−4,40 → −3,84 dans p13), sans
+    saut équivalent de la demande ni de la population active. Origine non identifiée (facteur de VA des seniors
+    maintenus ou fin d'une mesure de la traduction : à vérifier).
+  critere_succes: "Saut expliqué par une mesure datée ou supprimé."
+  historique: ["2026-12-10 chantier Z1"]

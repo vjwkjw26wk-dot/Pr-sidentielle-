@@ -315,7 +315,14 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                   "p13": lambda: (CONFIGURATIONS["p10"](), setattr(R9, "PRIX_OBSERVES_REFERENCE", True),
                                   setattr(R9, "LIQUIDATION_AOD_INTEGRALE", True), setattr(R9, "LISSAGE_GENERATION", True),
                                   setattr(R9, "ANNEE_DEBUT_POINTS", 1996), setattr(R9, "PHASE_25_ANS", True),
-                                  setattr(R9, "REGLES_AGIRC_ARRCO_COR", "observe"))}
+                                  setattr(R9, "REGLES_AGIRC_ARRCO_COR", "observe")),
+                  # chantier Z1 (10 déc. 2026, L2-03) : configurations EXPÉRIMENTALES de diagnostic de la fermeture des
+                  # variantes, même référence calibrée que p13 (options hors clé du cache). pZ0 : Zdev = 0 (Z gelé à la
+                  # référence) ; pZb05 / pZb1 : |Zdev| ≤ 0,5 / 1 % du PIB ; pZr05 : ρ divisé par 2 (voir charger) [H]
+                  "pZ0": lambda: (CONFIGURATIONS["p13"](), M8.SPEC.update({"fermeture_variantes": "aucune"})),
+                  "pZb05": lambda: (CONFIGURATIONS["p13"](), M8.SPEC.update({"fermeture_variantes": "bornee", "fermeture_borne": 0.5})),
+                  "pZb1": lambda: (CONFIGURATIONS["p13"](), M8.SPEC.update({"fermeture_variantes": "bornee", "fermeture_borne": 1.0})),
+                  "pZr05": lambda: CONFIGURATIONS["p13"]()}
 
 
 class Environnement:
@@ -348,11 +355,12 @@ class Environnement:
         RF.TRAJECTOIRE_OAT = "gel"                       # lot 1 : l'option n'agit que sur le calibrage (pas de fuite)
         RF.VIEILLISSEMENT_REFERENCE = False
         RF.OAT_LOT1_HISTORIQUE = RF.TAUX_COURT_OBSERVE = RF.POSTES_2026_PROLONGES = False
-        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13"):
+        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13",
+                    "pZ0", "pZb05", "pZb1", "pZr05"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)
-            env.R["exogenes"].fermeture_ecart = RHO_V2
+            env.R["exogenes"].fermeture_ecart = RHO_V2 * (0.5 if conf == "pZr05" else 1.0)   # Z1 : pZr05 = ρ / 2
             env.R["exogenes"].retention_seniors = RETENTION_SENIORS_V2 and conf != "p5abs"
             # V2-04 : valeur ajoutée des seniors maintenus comptée dans le PIB (productivité relative, M31.RETRAITE)
             import m31_marche_travail as M31

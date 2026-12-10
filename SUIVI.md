@@ -109,8 +109,11 @@ Z retire 7,6 % du PIB pour Mélenchon (baisse de l'emploi structurel de 1,75 mil
 diagnostics) ; Z conservé dans p13 comme fermeture résiduelle provisoire, à décomposer en mécanismes explicites puis à
 borner, mesurer et documenter ; le commerce extérieur reste déterminé par ses propres équations. p13 = configuration de
 référence pendant les travaux ; nouveaux mécanismes dans des configurations expérimentales `pZ*`.
-Chantiers lancés : Z1 (diagnostic de Z, scénarios de fermeture, écart +10,8 / −9,6 de Mélenchon) ; Z2 (canaux de
-transmission, doubles comptes, cohérence sectorielle, plan de transition).
+Chantiers Z1 et Z2 terminés (rapports `labo/fiches/Z1/RAPPORT.md`, `labo/fiches/Z2/RAPPORT.md`) : sans Z, l'écart
+u − u* ne se résorbe presque pas (hystérésis complète) ; Z porte 94 % de l'effet PIB de Mélenchon et 55-57 % des
+chocs d'offre ; dette Mélenchon 2046 : +10,8 (p13), −9,7 (ρ/2), −28,4 (borne 1 %), −39,3 (sans Z). Les canaux
+existants, recalibrés aux valeurs de Mésange, remplaceraient 43-76 % de Z ; le reste : transmission offre de travail →
+emploi (L2-03a). Configurations expérimentales : pZ0, pZb05, pZb1, pZr05. Plan de transition : Z2 §4.
 
 ## Lot 0 — sécurisation (9 décembre 2026)
 

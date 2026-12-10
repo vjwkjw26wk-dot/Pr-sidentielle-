@@ -121,11 +121,19 @@ SPEC = {
     "conso_revenu": "courant",    # "permanent" : la cible de long terme de la consommation est le revenu réel courant
                                   #   + θ_C × écart d'offre non réalisé (révision du revenu permanent par les ménages non
                                   #   contraints) ; nul face à un choc de demande pur
+    # ---- chantier Z1 (10 déc. 2026, L2-03) : diagnostic de la fermeture résiduelle Z. Défaut = comportement antérieur.
+    "fermeture_variantes": "z",   # "z" : Zdev intégral (ρ Σ [(u − u*) − (u − u*)_réf], convention p5-p13) ; "aucune" :
+                                  #   Zdev = 0 (Z gelé à la référence : les variantes ne se ferment que par les canaux
+                                  #   explicites) ; "bornee" : l'état intégral Zdev est borné (anti-emballement) à
+                                  #   ± fermeture_borne % du PIB en volume de l'année précédente [H, expérimental]
+    "fermeture_borne": None,      # borne de |Zdev| en % du PIB (option "bornee" ; Z1 : 0,5 et 1) [H]
 }
 
 
 # refonte v2 : valeurs par défaut des interrupteurs ajoutés après la v1.2 (exclues de la clé du cache de la référence)
 SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False,
+                   # chantier Z1 : options de la fermeture des variantes (sans effet sur la référence calibrée)
+                   "fermeture_variantes": "z", "fermeture_borne": None,
                    # chantier A (L2-02) : sans effet sur la référence calibrée (nuls sans choc d'offre en écart à la
                    # référence du même régime) ; hors clé du cache de la référence, comme marche_travail
                    "choc_productivite": "brut", "investissement_cible": "effective", "conso_revenu": "courant"}
@@ -989,6 +997,11 @@ class Modele:
                 # d'anticipation du potentiel (θ) ; la référence n'est pas modifiée (sa trajectoire Z est reprise telle quelle)
                 g1 = (hist_vol[t - 1]["u"] - u_star(t - 1)) - (float(ex.u_reference[t - 1]) - float(ex.ustar_reference[t - 1]))
                 niv["Zdev"] = niv.get("Zdev", 0.0) + ex.fermeture_ecart * g1 * OKUN / 100
+                if SPEC["fermeture_variantes"] == "aucune":     # chantier Z1 : Z gelé à la référence
+                    niv["Zdev"] = 0.0
+                elif SPEC["fermeture_variantes"] == "bornee":   # chantier Z1 : état intégral borné (% du PIB de t − 1)
+                    _bz = float(SPEC["fermeture_borne"]) / 100 * float(A["pib"].get(t - 1, m.pib[B])) / (sum(self.va0) + sum(self.tx0))
+                    niv["Zdev"] = float(np.clip(niv["Zdev"], -_bz, _bz))
                 Z_dem = float(ex.z_reference[t]) + niv["Zdev"] * (sum(self.va0) + sum(self.tx0))
             gel = getattr(ex, "gel", None) or {}
             if "Z" in gel:                                    # v0.9 (phase 4.1) : boucle de fermeture gelée
