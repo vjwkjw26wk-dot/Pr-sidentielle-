@@ -25,14 +25,33 @@ registre arrivent dans `labo/propositions/registre_<chantier>.yaml`.
 
 | Chantier | Objet | Fichiers attribués | État |
 |---|---|---|---|
-| A macro | L2-02 : investissement ancré sur le potentiel, revenu permanent, configuration p9 | `src/m8_modele.py`, `m7_equations`, `m21`, p9 dans `m23` | lancé 9 h 05 |
-| B finances publiques | charge d'intérêts, pensions face au COR, trajectoire face à la Commission | `m17`, `m9`, `m8_reference` (options) | lancé 9 h 05 |
-| C travail | lot 3 : métiers ↔ branches, sorties de formation, apprentissage, tensions, leviers | `m36`, `m37` | lancé 9 h 05 |
-| D énergie-industrie | flux énergétiques par branche, dépendances (FIGARO), capacités, souveraineté | `m38`, `m39` | lancé 9 h 05 |
-| E audit | erreurs des lots 0-2, tests de cohérence macro | lecture seule + `tests/test_E_*` | lancé 9 h 05 |
+| A macro | L2-02 : investissement ancré sur le potentiel, revenu permanent, configuration p9 | `src/m8_modele.py`, `m7_equations`, `m21`, p9 dans `m23` | intégré (p9) le 10 déc. 17 h 40 |
+| B finances publiques | charge d'intérêts, pensions face au COR, trajectoire face à la Commission | `m17`, `m9`, `m8_reference` (options) | première vague intégrée (10 déc.) |
+| C travail | lot 3 : métiers ↔ branches, sorties de formation, apprentissage, tensions, leviers | `m36`, `m37` | première vague intégrée (10 déc.) |
+| D énergie-industrie | flux énergétiques par branche, dépendances (FIGARO), capacités, souveraineté | `m38`, `m39` | première vague intégrée (10 déc.) |
+| E audit | erreurs des lots 0-2, tests de cohérence macro | lecture seule + `tests/test_E_*` | première vague intégrée (10 déc.) |
 
 Livrables transverses du directeur : `doc/CARTOGRAPHIE_MODELE.md` (modules, variables, équations, flux),
 `doc/REVUE_MECANISMES.md` (21 mécanismes notés et classés), `tests/niveaux.py` (six niveaux de tests).
+
+### Bilan de la première vague (10 décembre, 17 h 40 ; commit `abb2eb1`)
+
+Les chantiers ont été arrêtés par la limite d'utilisation avant leurs rapports ; leur travail a été repris, testé et
+intégré directement. Décision : **plus de chantiers parallèles par défaut** (coût d'utilisation) ; travail séquentiel au
+juste besoin, reprise automatique programmée si la limite est atteinte.
+
+| Résultat | Valeur | Statut |
+|---|---|---|
+| p9, choc de productivité de niveau +1 % (2046, R2) | PIB +1,07 → +0,59 % ; potentiel +1,35 → +0,74 % ; emploi −139 → −62 k ; dette +6,6 → +1,4 pts | l'ancienne convention majorait la productivité par tête (π/(1−σ)) |
+| p9, absorption (PIB/potentiel à 19 ans) | 79 % → 80 % ; chômage encore +0,18 pt | L2-02 **partiellement** résolu |
+| p9, chocs de demande | inchangés (conso publique, TVA, transferts) | conforme |
+| B, charge d'intérêts 2025 | 2,80 % → 2,26 % du PIB avec l'OAT observée (publié 2,20 %) | erreur de série corrigée en option |
+| B, pensions M9 | masse 2024 +4,4 % au-dessus de l'observé ; croissance réelle 1,5 %/an contre 0,9 % (COR) ; +6,1 pts de dette en 2036 | **prochaine priorité** |
+| C, pénuries → salaires (panel UE) | effet faible et non significatif (0,0002 par point) | [E] |
+| D, gaz importé +50 % (p8) | PIB −0,2 %, emploi −57 k, dette +6 pts en 2046 | coefficients énergétiques fixes [A] |
+| D, prix du carbone +50 €/t | PIB −0,2 %, dette −7 pts (recettes non recyclées) ; recyclé aux ménages : PIB −0,1 % | [H] |
+| E, règle D | clause réarmée une année sur trois, report à double compte : corrigés ; référence doc 38 inchangée | corrigé |
+| Non-régression | p5 identique au bit ; programmes v4.0 et règle D de référence inchangés | OK |
 
 ## Lot 0 — sécurisation (9 décembre 2026)
 
