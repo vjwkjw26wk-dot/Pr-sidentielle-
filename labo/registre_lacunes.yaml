@@ -733,3 +733,32 @@
     réelles par usager inchangées.
   test_falsification: "productivité +0,1 pt/an, dépenses en volume par usager inchangées : solde public amélioré à 10 ans."
   historique: ["2026-12-09 ouverture (diagnostic L1-02)", "2026-12-09 diagnostic : à 10 ans, productivité par tête +0,9 %, PIB +0,46 %, emploi −232 000, prix −1,0 %, salaire nominal −0,7 % (réel +0,3 %), PIB nominal −1,2 % ; recettes −1,3 % en euros, dépenses −0,5 % (prestations indexées sur les prix, allocations chômage), intérêts +1 %. Cause : le gain passe d'abord par les prix (coût salarial unitaire) et non par le revenu ; la demande ne suit le potentiel que par la fermeture lente (V2-07, MAC-03). Ce n'est pas la convention de dépense (résultat identique en convention historique). Correction à concevoir au lot 2 : transmission du potentiel à la demande (revenu permanent, investissement anticipé) et vérification de la cible salariale."]
+
+- id: L1-04
+  titre: Dette de référence au-dessus de la Commission (DSM 2025) — écart décomposé
+  type: confrontation
+  gravite: majeure
+  priorite: 1
+  statut: teste
+  description: >
+    Politique inchangée (R0), p7 (taux lot 1 + vieillissement) : 161,0 % en 2036 contre 144,0 % (Commission). Écart
+    +17,6 pts (Shapley, récurrence de la dette) : taux apparent +9,5 ; solde primaire +6,9 ; inflation +2,9 ;
+    croissance réelle −1,8 ; flux de créances +0,2. Taux apparent : le niveau de 2025 diffère déjà (charge d'intérêts du
+    modèle 2,8 % du PIB contre 2,3 % pour la Commission : définition à réconcilier, D41 consolidé ou non), puis OAT de
+    référence plus élevée. Solde primaire : le déficit primaire du modèle se creuse (−2,1 → −3,4 % du PIB en 2036), la
+    Commission le fige (−2,2) ; la hausse vient surtout des pensions M9. Inflation : déflateur du PIB 1,7 % contre 2,3 %.
+  test_falsification: "réconcilier la charge d'intérêts 2025 (2,8 contre 2,3 % du PIB) ; comparer la masse des pensions M9 au COR."
+  historique: ["2026-12-10 décomposition L1-06"]
+
+- id: L1-05
+  titre: Prime souveraine — seuil peu identifié, causalité incertaine
+  type: parametre
+  gravite: moderee
+  priorite: 2
+  statut: teste
+  description: >
+    L1-05 : R² plat de 60 à 90 % ; bootstrap par pays du seuil p10-p90 60-100 % ; pente au-delà de 90 % : 3,3 (pays +
+    années), 1,6 (pays seuls), 1,8 (dette t−2), 1,0 ± 1,7 (2SLS, dette t−3, F = 35) ; bootstrap p5-p95 0,1-4,2 pb.
+    Valeur centrale 3,1 pb conservée (hors crise), intervalle [1,0 ; 4,2] pour le lot 5. Persistance de l'écart
+    excédentaire estimée : ρ annuel 0,54 (résidus du panel), 0,42 (série française mensuelle) ; 0,5 retenu [E].
+  historique: ["2026-12-10 L1-05"]

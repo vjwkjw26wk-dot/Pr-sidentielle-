@@ -164,6 +164,10 @@ def exogenes(mod, annees, H=None, convention="historique") -> M8.Exogenes:
     if convention == "part_constante":
         gp = croissance_potentielle_conventionnelle(mod, H, ans)
         g_cp = g_pr = (lambda t: gp[t])  # noqa: E731
+        if VIEILLISSEMENT_REFERENCE:
+            ib = indice_besoins_age(ans)
+            w = PART_EDUC_SANTE_CONSO_PUBLIQUE
+            g_cp = (lambda t: gp[t] + w * ib.get(t, 0.0))  # noqa: E731
     else:
         g_cp, g_pr = H["g_conso_publique"], H["g_autres_prestations"]
     ex = M8.Exogenes(demande_mondiale=prol(m.ue_m, lambda t: H["elast_commerce"] * g_ze(t)),
@@ -269,9 +273,41 @@ REPRISE_CALAGE = True
 #    OAT-Bund (147 pb contre 76 pb en moyenne 2025) et traite 2026 comme si tout l'année avait eu ce taux.
 #  - "lot1" : 2026 = moyenne des mois observés ; ensuite Bund = dernier niveau observé (marche aléatoire, pas
 #    d'information ouverte sur les anticipations au-delà) + écart OAT-Bund structurel (moyenne 2025) + écart excédentaire
-#    du dernier mois qui se résorbe de moitié chaque année [H, demi-vie 1 an ; variantes 0,25 et 0,75 via DEMI_VIE_OAT].
+#    du dernier mois qui se résorbe de moitié chaque année [E, L1-05 : ρ annuel des résidus du panel 0,54 ± 0,04 ;
+#    écart français mensuel autour de sa moyenne mobile : équivalent annuel 0,42 ; variantes 0,25 et 0,75].
 #    La prime liée à l'évolution de la dette et du solde est ajoutée dans la boucle (M24, mode "seuil_estime").
 TRAJECTOIRE_OAT = "gel"
+
+# Lot 1 (déc. 2026) : dépenses liées au vieillissement dans la référence « part constante ». La consommation publique
+# suit le PIB potentiel (dépense par habitant indexée sur le potentiel par habitant) PLUS l'effet de la structure par
+# âge sur les besoins d'éducation et de santé : g_cp = g_pot + w × Δln(N_t / P_t), N = Σ_a c_a pop_a (profils de M29 :
+# élève 8 700 €, étudiant 11 500 € × 42 % des 18-24 ans, santé 3 600 € × profil par âge normé), P = population totale,
+# w = part de l'éducation et de la santé dans la consommation publique [H ≈ 0,5 : ≈ 375 Md€ sur ≈ 720 Md€ en 2024].
+# Les pensions sont déjà endogènes (M9) ; la dépendance n'est pas isolée (incluse dans le profil de santé).
+VIEILLISSEMENT_REFERENCE = False
+PART_EDUC_SANTE_CONSO_PUBLIQUE = 0.5
+
+
+def indice_besoins_age(ans) -> dict:
+    """Δln(besoins d'éducation et de santé par habitant) dus à la structure par âge (projection Insee centrale)."""
+    import m29_migrations as M29
+    import m30_population_active as M30
+    prof = np.zeros(106)
+    for a0, a1, k in M29.SANTE_PROFIL:
+        prof[a0:a1] = k * M29.SANTE_MOYENNE * M29._norme_sante()
+    educ = np.zeros(106)
+    educ[3:18] = M29.COUT_ELEVE
+    educ[18:25] = M30.TAUX_ETUDES_18_24 * M29.COUT_ETUDIANT
+    def besoin(t):
+        p = M30.population_insee(t)
+        pop = (np.asarray(p["F"], dtype=float)[:106] + np.asarray(p["M"], dtype=float)[:106])
+        return float(((prof + educ)[:len(pop)] * pop).sum() / pop.sum())
+    out = {}
+    for t in ans:
+        if t <= FIN_OBSERVE:
+            continue
+        out[t] = float(np.log(besoin(t) / besoin(t - 1)))
+    return out
 PERSISTANCE_ECART_OAT = 0.5
 
 
@@ -413,6 +449,8 @@ def compte_reference(mod, annees, journal=print, convention="historique"):
         spec_txt += f"|depense={convention}"
     if TRAJECTOIRE_OAT != "gel":                         # lot 1 : trajectoire de référence des taux
         spec_txt += f"|oat={TRAJECTOIRE_OAT}|persistance={PERSISTANCE_ECART_OAT}"
+    if VIEILLISSEMENT_REFERENCE:
+        spec_txt += f"|vieillissement={PART_EDUC_SANTE_CONSO_PUBLIQUE}"
     cle = (mod.B, max(annees), spec_txt)
     if cle in _CACHE:
         return _CACHE[cle]

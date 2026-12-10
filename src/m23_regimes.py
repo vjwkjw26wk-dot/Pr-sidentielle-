@@ -245,7 +245,10 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                   # lot 1 (déc. 2026) : p5 + trajectoire de référence des taux « lot1 » (m8_reference.TRAJECTOIRE_OAT) ;
                   # à simuler avec REGIME_LOT1 (BCE, prime souveraine non linéaire estimée)
                   "p6": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2),
-                                 setattr(RF, "TRAJECTOIRE_OAT", "lot1"))}
+                                 setattr(RF, "TRAJECTOIRE_OAT", "lot1")),
+                  # p7 = p6 + dépenses d'éducation et de santé liées à la structure par âge dans la référence
+                  "p7": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2),
+                                 setattr(RF, "TRAJECTOIRE_OAT", "lot1"), setattr(RF, "VIEILLISSEMENT_REFERENCE", True))}
 
 
 class Environnement:
@@ -265,12 +268,14 @@ class Environnement:
         M8.configurer_v08()
         E.PHILLIPS = E.PHILLIPS_V12
         RF.TRAJECTOIRE_OAT = "gel"
+        RF.VIEILLISSEMENT_REFERENCE = False
         CONFIGURATIONS[conf]()
         mod = M8.Modele(base)
         R = RF.compte_reference(mod, range(base + 1, fin + 1), journal=lambda *a: None, convention=convention)
         env = cls(conf, convention, mod, R, fin)
         RF.TRAJECTOIRE_OAT = "gel"                       # lot 1 : l'option n'agit que sur le calibrage (pas de fuite)
-        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6"):
+        RF.VIEILLISSEMENT_REFERENCE = False
+        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)

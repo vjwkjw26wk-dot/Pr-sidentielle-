@@ -170,8 +170,11 @@ def parametres() -> dict:
     # Lot 1 (L1-01, labo/fiches/L1/l101_prime_souveraine.py) : prime non linéaire, panel de 9 pays 2000-2025 hors crise
     # (2010-2013), effets fixes pays et années, erreurs groupées. Au-delà de 90 % du PIB : +3,1 pb par point de dette
     # (± 0,6) ; en deçà : nul (−0,1 ± 0,4) ; solde : −4,0 pb par point (± 1,5) ; inflation relative : nul (−1 ± 3 pb).
-    # Avec la crise : 3,3 pb au-delà de 90 % et −14,7 pb par point de solde (variante). Seuil choisi au meilleur R² parmi
-    # 90/100/110/120 [E].
+    # Avec la crise : 3,3 pb au-delà de 90 % et −14,7 pb par point de solde (variante).
+    # Robustesse (L1-05) : seuil mal identifié (R² plat de 60 à 90 %, bootstrap par pays p10-p90 : 60-100 %) ; 90 % est
+    # retenu comme convention proche du milieu de cette plage. Pente au-delà de 90 % : 3,3 (pays + années), 1,6 (pays
+    # seuls), 1,8 (dette t−2), 1,0 ± 1,7 (2SLS, instrument dette t−3) ; bootstrap p5-p95 : 0,1-4,2 pb. La valeur centrale
+    # (OLS) est plutôt haute ; intervalle d'incertitude retenu pour le lot 5 : [1,0 ; 4,2] pb par point.
     out["prime_seuil"] = 90.0
     out["prime_seuil_lineaire"] = 0.0
     out["prime_seuil_pente"] = 0.0313
