@@ -308,7 +308,14 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                   "p11": lambda: (CONFIGURATIONS["p10"](), M8.SPEC.update({"fermeture_comptable": "secteurs"})),
                   # p12 = p10 + fermeture par l'extérieur : Zdev = variation des exportations nettes (contrepartie : solde
                   # extérieur), lecture « union monétaire » de la fermeture (diagnostic L2-03)
-                  "p12": lambda: (CONFIGURATIONS["p10"](), M8.SPEC.update({"fermeture_comptable": "exterieur"}))}
+                  "p12": lambda: (CONFIGURATIONS["p10"](), M8.SPEC.update({"fermeture_comptable": "exterieur"})),
+                  # p13 (lot 1, 10 déc. 2026, chantier P, L1-09) = p10 + pensions M9 corrigées : prix observés, liquidation
+                  # suivant l'AOD et la durée requise, lissage infra-annuel des générations, régimes en points depuis 1996,
+                  # montée en charge des 25 meilleures années, revalorisations Agirc-Arrco 2025-2026 observées
+                  "p13": lambda: (CONFIGURATIONS["p10"](), setattr(R9, "PRIX_OBSERVES_REFERENCE", True),
+                                  setattr(R9, "LIQUIDATION_AOD_INTEGRALE", True), setattr(R9, "LISSAGE_GENERATION", True),
+                                  setattr(R9, "ANNEE_DEBUT_POINTS", 1996), setattr(R9, "PHASE_25_ANS", True),
+                                  setattr(R9, "REGLES_AGIRC_ARRCO_COR", "observe"))}
 
 
 class Environnement:
@@ -329,6 +336,8 @@ class Environnement:
         M8.SPEC.pop("dette_lambda", None)               # p10 : options du chantier B remises à leur défaut
         RF.OAT_LOT1_HISTORIQUE = RF.TAUX_COURT_OBSERVE = RF.POSTES_2026_PROLONGES = False
         R9.PART_REGIMES_POINTS = 0.0
+        for _k, _v in R9.DEFAUTS_OPTIONS_P.items():         # chantier P : options de M9 à leur défaut
+            setattr(R9, _k, _v)
         E.PHILLIPS = E.PHILLIPS_V12
         RF.TRAJECTOIRE_OAT = "gel"
         RF.VIEILLISSEMENT_REFERENCE = False
@@ -339,7 +348,7 @@ class Environnement:
         RF.TRAJECTOIRE_OAT = "gel"                       # lot 1 : l'option n'agit que sur le calibrage (pas de fuite)
         RF.VIEILLISSEMENT_REFERENCE = False
         RF.OAT_LOT1_HISTORIQUE = RF.TAUX_COURT_OBSERVE = RF.POSTES_2026_PROLONGES = False
-        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8", "p9", "p10", "p11", "p12"):
+        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)

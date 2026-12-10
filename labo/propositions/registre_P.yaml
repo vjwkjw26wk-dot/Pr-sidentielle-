@@ -1,0 +1,51 @@
+# Chantier P (pensions, 10 déc. 2026) — entrées proposées pour labo/registre_lacunes.yaml (même format).
+# Rapport : labo/fiches/P/RAPPORT.md ; résultats : labo/fiches/P/resultats/p_decomposition.md.
+
+- id: L1-09
+  titre: Pensions M9 — dynamique des effectifs et de la pension moyenne (écart au COR 2026)
+  type: mecanisme
+  gravite: majeure
+  priorite: 1
+  statut: en_cours
+  description: >
+    Écart de croissance de la masse réelle 2025-2036 : M9 (p10) 1,43 %/an contre ≈ 0,9 pour le COR. Décomposé : effectifs
+    +0,14 pt (M9 0,80 contre ≈ 0,66), pension moyenne +0,35 pt (0,63 contre ≈ 0,28). Erreurs identifiées et corrigées
+    à la source par des options de M9 désactivées par défaut (P1 à P6a) : prix observés 2023-2025, liquidation qui ne
+    suivait que 77 % des relèvements de l'AOD, discrétisation des entrées, régimes en points depuis 1996, montée en
+    charge de la règle des 25 ans, revalorisations Agirc-Arrco 2025-2026. Ensemble : masse réelle 1,14 %/an,
+    dette 2036 p10 R0 −1,6 pt (163,8 → 162,2 %). L'effet de noria historique de M9 passe de 0,96 à 0,69 %/an
+    (DREES : 0,60 en 2015-2023). Activation : configuration p11 (labo/propositions/P_pensions_p11.md).
+  critere_succes: >
+    Noria 2015-2023 (pension moyenne hors revalorisation légale) dans [0,45 ; 0,75] %/an (DREES 2025, fiche 5) ;
+    croissance des retraités 2025-2045 dans 0,7 ± 0,15 %/an et de la pension moyenne réelle 2025-2045 dans
+    0,2 ± 0,15 %/an (COR 2026, tableau 2.1), à salaires et règles comparables.
+  historique: ["2026-12-10 option régimes en points", "2026-12-10 chantier P : décomposition, options P1-P6"]
+
+- id: L1-09a
+  titre: Pensions M9 — taux de remplacement de la fonction publique et composition (sexe, migrants)
+  type: mecanisme
+  gravite: moyenne
+  priorite: 2
+  statut: ouvert
+  description: >
+    Après P1-P6a, la noria historique de M9 reste supérieure de 0,1 à 0,25 pt/an à celle de la DREES, et la pension
+    des entrants rapportée au stock vaut 1,11 (DREES 2023 : 0,93). Mécanismes absents : pension de la fonction
+    publique indexée sur le traitement indiciaire (point d'indice, part des primes, proratisation plus faible : COR 2026,
+    partie 2 chap. 1), part croissante de carrières incomplètes (migrants), pension différenciée par sexe et mortalité
+    différentielle (effet de sens opposé sur la pension moyenne du stock).
+  critere_succes: "Pension des primo-liquidants / pension moyenne du stock en 2023 dans [0,90 ; 1,00] (DREES 2025, fiche 7)."
+  historique: ["2026-12-10 chantier P"]
+
+- id: L1-09b
+  titre: Pensions M9 — sensibilité de la dette de référence à la discrétisation des entrées en retraite
+  type: erreur
+  gravite: moyenne
+  priorite: 1
+  statut: corrige_option
+  description: >
+    Sans lissage, la part retraitée évaluée à l'âge révolu + 0,5 crée des années quasi sans entrées (2026 : 491 000,
+    2033 : 516 000, contre ≈ 750 000) ; la baisse du nombre de retraités en 2026 abaisse la masse de la référence à
+    partir de 2026. Seule, l'option P3 relève la dette 2036 de p10 R0 de 1,2 pt ; combinée à P2, l'effet est nul
+    (−0,03 pt). Les options P2 et P3 doivent être activées ensemble.
+  critere_succes: "Aucune baisse annuelle du nombre de retraités sur 2025-2035 en législation actuelle (test tests/test_P_pensions.py)."
+  historique: ["2026-12-10 chantier P"]

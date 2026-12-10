@@ -64,6 +64,47 @@ PART_REGIMES_POINTS_DEFAUT = 0.28
 ANNEE_REGLES_POINTS = 2024   # dernière année observée : la règle ne s'applique qu'aux liquidations postérieures
 
 # ------------------------------------------------------------------------------------------------------------------
+# Chantier P (10 déc. 2026, lacune L1-09) : options désactivées par défaut (trajectoires p4 à p10 inchangées).
+# Rapport : labo/fiches/P/RAPPORT.md.
+# ------------------------------------------------------------------------------------------------------------------
+# P1. Prix observés : `trajectoires_m8` remplaçait l'indice des prix hors tabac observé (règle de revalorisation) par
+# le prix de la consommation simulé par M8 dès l'année suivant la base (2023), alors que l'IPC est observé jusqu'en
+# 2025 (2023 : +7,0 % pour le déflateur contre +4,8 % pour l'IPC hors tabac [D]). True : IPC observé jusqu'à sa dernière
+# année, puis évolution du prix de la consommation simulé.
+PRIX_OBSERVES_REFERENCE = False
+# P2. Âge de liquidation : la part retraitée suivait le pivot du profil d'activité, β·AOD + (1 − β)·62 (β ≈ 0,77
+# estimé sur l'activité), donc seulement 77 % des relèvements de l'AOD, et ignorait la hausse de la durée requise. Or la
+# liquidation est bornée par l'AOD (carrières longues comprises, bornes relevées en 2023) et l'âge conjoncturel de
+# départ du COR passe de 63,1 ans (2025) à 64,6 ans (années 2040) [D, COR 2026]. True : la liquidation suit
+# intégralement les relèvements de l'AOD au-delà de 62 ans et le report ε_sexe × Δdurée requise par rapport à la
+# génération 1963 (dernière génération ayant atteint l'AOD dans l'observé) [H ; ε : Bozio 2011, L].
+LIQUIDATION_AOD_INTEGRALE = False
+GENERATION_REF_DUREE = 1963
+# P3. Lissage infra-annuel : la part retraitée évaluée en un seul point de la génération (âge révolu + 0,5) crée des
+# années sans entrée quand le pivot franchit un âge entier (2026, 2033 : −40 % d'entrées). True : moyenne sur huit
+# dates de naissance réparties dans l'année [A].
+LISSAGE_GENERATION = False
+# P4. Régimes en points depuis 1996 : la valeur de service Agirc-Arrco suit les prix (ou moins) et le salaire de
+# référence (prix d'achat) les salaires depuis l'accord du 25 avril 1996 [D, COR] ; la pension à la liquidation de
+# cette part suit donc les prix depuis 1996, pas seulement après 2024. None : convention p10 (ANNEE_REGLES_POINTS).
+ANNEE_DEBUT_POINTS = None
+# P5. Montée en charge de la règle des 25 meilleures années (loi de 1993) : 10 ans pour les liquidations jusqu'en 1993,
+# +1 an par année jusqu'à 25 ans en 2008 [D, CSS], sur la part des pensions servie par le régime général et les
+# régimes alignés (≈ 45 % de la masse, DREES : Cnav ≈ 40 % + MSA salariés et SSI) [A]. M9 appliquait 25 ans à toutes
+# les générations, ce qui sous-évalue la pension des générations anciennes et surestime l'effet de noria.
+PHASE_25_ANS = False
+PART_REGIME_GENERAL = 0.45
+# P6. Revalorisation des régimes en points 2025-2038 (hypothèses du COR, rapport annuel 2026, partie 1 chap. 2,
+# reprenant l'accord Agirc-Arrco) : pas de revalorisation en novembre 2025 ; novembre 2026 : inflation hors tabac
+# − 0,4 pt ; 2027-2037 : valeur de service = salaire moyen − 1,16 % ; à partir de 2038 : salaire moyen − 0,86 % [D/H].
+# Revalorisation de novembre (t − 1) appliquée aux pensions de l'année t (même décalage que M9). Agit sur la part
+# PART_REGIMES_POINTS de toutes les pensions (stock et liquidations). "observe" : 2025 et 2026 seulement (décisions
+# connues) ; True ou "cor" : avec la convention du COR pour 2027 et au-delà.
+REGLES_AGIRC_ARRCO_COR = False
+DEFAUTS_OPTIONS_P = {"PRIX_OBSERVES_REFERENCE": False, "LIQUIDATION_AOD_INTEGRALE": False, "LISSAGE_GENERATION": False,
+                     "ANNEE_DEBUT_POINTS": None, "PHASE_25_ANS": False, "REGLES_AGIRC_ARRCO_COR": False}
+
+# ------------------------------------------------------------------------------------------------------------------
 # Durée d'assurance requise et groupes de départ anticipé (finalisation, 24-25 novembre 2026)
 # ------------------------------------------------------------------------------------------------------------------
 # Report de l'âge effectif de cessation d'activité par année supplémentaire de durée requise [E, littérature] :
@@ -423,7 +464,31 @@ class Pensions:
             sw = (lambda a: salaires.get(a, self._sal(a))) if salaires is not None else self._sal
             pp = (lambda a: prix.get(a, self._prix(a))) if prix is not None else self._prix
             cache[cle] = float(np.mean([sw(a) * pp(tl) / pp(a) for a in range(tl - 24, tl + 1)]))
+            if PHASE_25_ANS and tl < 2008:
+                n = int(min(25, max(10, 10 + tl - 1993)))
+                court = float(np.mean([sw(a) * pp(tl) / pp(a) for a in range(tl - n + 1, tl + 1)]))
+                cache[cle] = (1 - PART_REGIME_GENERAL) * cache[cle] + PART_REGIME_GENERAL * court
         return cache[cle]
+
+    def _ecart_valeur_point(self, t, salaires=None, prix=None):
+        """Option P6 : rapport (valeur de service des régimes en points / indice de revalorisation de M9) en t."""
+        if t <= 2025:
+            return 1.0
+        sw = (lambda a: salaires.get(a, self._sal(a))) if salaires is not None else self._sal
+        pp = (lambda a: prix.get(a, self._prix(a))) if prix is not None else self._prix
+        r = 1.0
+        for a in range(2026, t + 1):          # pensions de l'année a : revalorisation de novembre a − 1
+            infl = pp(a - 1) / pp(a - 2)
+            if a == 2026:
+                v = 1.0
+            elif a == 2027:
+                v = infl - 0.004
+            elif REGLES_AGIRC_ARRCO_COR == "observe":
+                v = infl
+            else:
+                v = sw(a - 1) / sw(a - 2) - (0.0116 if a <= 2038 else 0.0086)
+            r *= v / infl
+        return r
 
     def part_retraitee(self, x, t, sx, regle="actuelle"):
         """Part de la population retraitée (droit direct) : π − activité non encore partie, rampe avant l'AOD."""
@@ -431,10 +496,25 @@ class Pensions:
         _, _, s, k, beta = self.act.theta[sx]
         e = sorties_precoces(self.act.theta[sx], t)
         g = t - x - 1
+        if LIQUIDATION_AOD_INTEGRALE or LISSAGE_GENERATION:
+            dec = self._decalage_liquidation(g, regle, beta, sx) if LIQUIDATION_AOD_INTEGRALE else 0.0
+            us = tuple(-0.4375 + 0.125 * i for i in range(8)) if LISSAGE_GENERATION else (0.0,)
+            fn = lambda d: float(np.mean([self._part_d(d - dec + u, e, s, k) for u in us]))  # noqa: E731
+            if "|" in str(regle):
+                return float(melange(fn, x, g, regle, beta, sx))
+            return fn(x + 0.5 - (beta * aod(g, regle) + (1 - beta) * 62.0))
         if "|" in str(regle):
             return float(melange(lambda d: self._part_d(d, e, s, k), x, g, regle, beta, sx))
         d = x + 0.5 - (beta * aod(g, regle) + (1 - beta) * 62.0)
         return self._part_d(d, e, s, k)
+
+    @staticmethod
+    def _decalage_liquidation(g, regle, beta, sx):
+        """Option P2 : report supplémentaire de la liquidation par rapport au pivot d'activité (années)."""
+        base, dspec, _ = decomposer(regle)
+        d_aod = (1 - beta) * max(0.0, aod(g, base) - 62.0)
+        d_dur = ELASTICITE_DUREE[sx] * max(0.0, duree_requise(g, "actuelle") - duree_requise(GENERATION_REF_DUREE, "actuelle")) / 4.0
+        return d_aod + d_dur
 
     def _part_d(self, d, e, s, k):
         if d < -L_RAMPE:
@@ -454,23 +534,30 @@ class Pensions:
                 r = self.part_retraitee(x, t, sx, regle)
                 if r <= 0 or pop <= 0:
                     continue
-                g = t - x - 1
-                tl = int(round(g + aod(g, regle)))
-                tl = min(tl, t)
-                sal = self._salaire_reference(tl, salaires, prix)
-                if PART_REGIMES_POINTS and tl > ANNEE_REGLES_POINTS:
-                    pp0 = (lambda a: prix.get(a, self._prix(a))) if prix is not None else self._prix
-                    sal_p = self._salaire_reference(ANNEE_REGLES_POINTS, salaires, prix) * pp0(tl) / pp0(ANNEE_REGLES_POINTS)
-                    sal = (1 - PART_REGIMES_POINTS) * sal + PART_REGIMES_POINTS * sal_p
-                # revalorisation au 1er janvier sur l'inflation de l'année précédente : indice des prix décalé d'un an
-                pp = (lambda a: prix.get(a, self._prix(a))) if prix is not None else self._prix
-                pa = pp(t - 1) / pp(tl - 1)
-                if revalo is not None:
-                    pa *= float(np.prod([1 + revalo.get(a, 0.0) / 100 for a in range(tl + 1, t + 1)]))
-                pens = self.nu * sal * pa * (facteur_pension(g, regle, sx) if "|" in str(regle) else 1.0)
+                pens = self.pension_cellule(x, t, sx, regle, salaires, prix, revalo)
                 nb += pop * r
                 masse += pop * r * pens
         return nb, masse
+
+    def pension_cellule(self, x, t, sx, regle="actuelle", salaires=None, prix=None, revalo=None):
+        """Pension annuelle moyenne (€ courants) d'un retraité d'âge x, de sexe sx, en t (règle déjà en vigueur)."""
+        g = t - x - 1
+        tl = int(round(g + aod(g, regle)))
+        tl = min(tl, t)
+        sal = self._salaire_reference(tl, salaires, prix)
+        debut = ANNEE_REGLES_POINTS if ANNEE_DEBUT_POINTS is None else ANNEE_DEBUT_POINTS
+        if PART_REGIMES_POINTS and tl > debut:
+            pp0 = (lambda a: prix.get(a, self._prix(a))) if prix is not None else self._prix
+            sal_p = self._salaire_reference(debut, salaires, prix) * pp0(tl) / pp0(debut)
+            sal = (1 - PART_REGIMES_POINTS) * sal + PART_REGIMES_POINTS * sal_p
+        if PART_REGIMES_POINTS and REGLES_AGIRC_ARRCO_COR and t > 2025:
+            sal = sal * (1 - PART_REGIMES_POINTS + PART_REGIMES_POINTS * self._ecart_valeur_point(t, salaires, prix))
+        # revalorisation au 1er janvier sur l'inflation de l'année précédente : indice des prix décalé d'un an
+        pp = (lambda a: prix.get(a, self._prix(a))) if prix is not None else self._prix
+        pa = pp(t - 1) / pp(tl - 1)
+        if revalo is not None:
+            pa *= float(np.prod([1 + revalo.get(a, 0.0) / 100 for a in range(tl + 1, t + 1)]))
+        return self.nu * sal * pa * (facteur_pension(g, regle, sx) if "|" in str(regle) else 1.0)
 
     def _caler(self):
         t = self.annee_calage
@@ -488,8 +575,14 @@ def trajectoires_m8(pens, resultat, pc_base, B):
     simulés par M8 (même définition que l'historique de M9 : rémunérations / salariés des branches marchandes)."""
     prix = {t: pens._prix(t) for t in range(1940, B + 1)}
     sal = {t: pens._sal(t) for t in range(1940, B + 1)}
+    T = int(pens.prix.index.max()) if PRIX_OBSERVES_REFERENCE else None
     for t in resultat.index:
-        prix[t] = pens._prix(B) * resultat.pc[t] / pc_base
+        if T is None:
+            prix[t] = pens._prix(B) * resultat.pc[t] / pc_base
+        elif t <= T:
+            prix[t] = pens._prix(int(t))
+        else:
+            prix[t] = pens._prix(T) * resultat.pc[t] / float(resultat.pc[T])
         sal[t] = float(resultat.salaire[t])
     return prix, sal
 

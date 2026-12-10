@@ -501,6 +501,11 @@ def compte_reference(mod, annees, journal=print, convention="historique"):
     import m9_retraites as _R9
     if _R9.PART_REGIMES_POINTS:
         spec_txt += f"|points={_R9.PART_REGIMES_POINTS}"
+    opts_p = {k: getattr(_R9, k) for k in ("PRIX_OBSERVES_REFERENCE", "LIQUIDATION_AOD_INTEGRALE", "LISSAGE_GENERATION",
+                                            "ANNEE_DEBUT_POINTS", "PHASE_25_ANS", "REGLES_AGIRC_ARRCO_COR")
+              if getattr(_R9, k, None) not in (False, None)}
+    if opts_p:                                           # chantier P (L1-09) : options désactivées par défaut
+        spec_txt += "|pensions_P=" + _json.dumps(opts_p, sort_keys=True)
     cle = (mod.B, max(annees), spec_txt)
     if cle in _CACHE:
         return _CACHE[cle]

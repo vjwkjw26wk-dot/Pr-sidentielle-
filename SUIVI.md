@@ -85,6 +85,14 @@ Programmes (R2, écart de dette 2036 / 2046, centrale) : Mélenchon −4,2 / +10
 +8,5 / +17,7. Activité insensible au scénario ; classement 2036 stable ; en 2046 Philippe passe devant Mélenchon sans
 prime. Détail : `labo/fiches/L1/resultats/l109_scenarios_prime.md`, registre L1-11.
 
+### Pensions : configuration p13 (10 décembre, soir ; chantier P)
+
+p13 = p10 + six corrections de M9 (prix observés, liquidation suivant l'AOD et la durée requise, lissage des
+générations, régimes en points depuis 1996, montée en charge des 25 meilleures années, revalorisations Agirc-Arrco
+2025-2026). Masse réelle des pensions 2025-2030 : 1,50 → 1,04 %/an (COR 0,9) ; retraités 0,90 → 0,71 (COR 0,5) ;
+2030-2045 : 1,11 (COR 0,9). Dette 2036 (R0, taux exogènes) : 163,8 → 159,4 % après recalibrage complet. Écart résiduel
+(fonction publique, carrières des migrants, champ SESPROS) : L1-09a. Rapport : `labo/fiches/P/RAPPORT.md`.
+
 ### Cohérence globale : la fermeture des variantes (L2-03, 10 décembre, soir)
 
 Les variantes reviennent au chômage structurel par un supplément de demande Z sans contrepartie sectorielle. En 2046,
