@@ -1,0 +1,160 @@
+{
+ "W_niveau_retarde": {
+  "coef": {
+   "pen_1": 0.00019254542615271554
+  },
+  "se": {
+   "pen_1": 0.00023162430206396958
+  },
+  "n": 1512,
+  "pays": 27
+ },
+ "W_niveau_retarde_hors_2020_2021": {
+  "coef": {
+   "pen_1": 0.0002597020358270677
+  },
+  "se": {
+   "pen_1": 0.00024423389795889794
+  },
+  "n": 1352,
+  "pays": 27
+ },
+ "W_contemporain": {
+  "coef": {
+   "penurie": 0.00038020450046805034
+  },
+  "se": {
+   "penurie": 0.00028733506899141127
+  },
+  "n": 1512,
+  "pays": 27
+ },
+ "Q_penurie_et_demande": {
+  "coef": {
+   "penurie": 0.0010139205829805813,
+   "demande": -0.0009537868655526322
+  },
+  "se": {
+   "penurie": 0.0005794879912782875,
+   "demande": 0.00048152077542827794
+  },
+  "n": 1512,
+  "pays": 27
+ },
+ "Q_variation_penurie": {
+  "coef": {
+   "pen_d": -0.00021618920856524026,
+   "dem_d": -0.0020552120016500827
+  },
+  "se": {
+   "pen_d": 0.0006509801906765624,
+   "dem_d": 0.00045604434829216384
+  },
+  "n": 1272,
+  "pays": 27
+ },
+ "france_penurie_pct": {
+  "2005": {
+   "construction": 38.6,
+   "industrie": 5.1,
+   "services": 9.5
+  },
+  "2006": {
+   "construction": 45.4,
+   "industrie": 7.0,
+   "services": 11.8
+  },
+  "2007": {
+   "construction": 49.0,
+   "industrie": 8.3,
+   "services": 15.3
+  },
+  "2008": {
+   "construction": 34.9,
+   "industrie": 8.8,
+   "services": 14.3
+  },
+  "2009": {
+   "construction": 12.2,
+   "industrie": 2.7,
+   "services": 5.7
+  },
+  "2010": {
+   "construction": 11.3,
+   "industrie": 3.5,
+   "services": 7.4
+  },
+  "2011": {
+   "construction": 15.4,
+   "industrie": 6.6,
+   "services": 9.8
+  },
+  "2012": {
+   "construction": 13.6,
+   "industrie": 6.2,
+   "services": 8.1
+  },
+  "2013": {
+   "construction": 11.0,
+   "industrie": 7.5,
+   "services": 5.8
+  },
+  "2014": {
+   "construction": 8.8,
+   "industrie": 7.8,
+   "services": 6.5
+  },
+  "2015": {
+   "construction": 7.1,
+   "industrie": 7.2,
+   "services": 7.3
+  },
+  "2016": {
+   "construction": 9.5,
+   "industrie": 8.6,
+   "services": 9.1
+  },
+  "2017": {
+   "construction": 20.0,
+   "industrie": 8.6,
+   "services": 15.2
+  },
+  "2018": {
+   "construction": 34.9,
+   "industrie": 13.2,
+   "services": 19.1
+  },
+  "2019": {
+   "construction": 43.5,
+   "industrie": 13.6,
+   "services": 19.3
+  },
+  "2020": {
+   "construction": 32.2,
+   "industrie": 9.8,
+   "services": 9.5
+  },
+  "2021": {
+   "construction": 37.8,
+   "industrie": 10.5,
+   "services": 12.4
+  },
+  "2022": {
+   "construction": 45.3,
+   "industrie": 19.2,
+   "services": 23.6
+  },
+  "2023": {
+   "construction": 44.0,
+   "industrie": 19.7,
+   "services": 21.1
+  },
+  "2024": {
+   "construction": 34.1,
+   "industrie": 13.8,
+   "services": 12.6
+  }
+ },
+ "moyenne_ue_penurie_pct": 16.230867704826036,
+ "ecart_type_intra_penurie_pct": 11.222170995381774
+}

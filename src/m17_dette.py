@@ -72,11 +72,59 @@ def poids_emission(duree_cible, part_btf=0.07, duree_btf=0.33):
     return duree(0.5 * (lo + hi))[1]
 
 
+# Chantier B (déc. 2026) : estimation du coefficient de passage comptable λ.
+#  "origine" (v0.9, défaut, inchangé) : moyenne des ratios charge observée / charge reconstituée des 3 années ≤ origine.
+#    Pour l'origine 2022, la fenêtre 2020-2022 donne λ = 1,26 : elle est dominée par le décalage de l'indexation (les
+#    titres indexés accumulent l'inflation de l'indice de référence décalé de 3 mois, IPCH zone euro ou IPC France, très
+#    au-dessus du déflateur de la consommation annuel utilisé ici en 2021-2022, puis en dessous en 2023), et par des taux
+#    proches de zéro (charge reconstituée faible). Appliqué ensuite comme constante, λ surestime la charge 2023-2025 de
+#    +38 %, +21 %, +28 % (73,5 / 72,8 / 83,8 Md€ contre 53,4 / 60,1 / 65,7 Md€ publiés, D41 consolidé des APU).
+#  "observe" : λ estimé sur les années observées APRÈS l'origine (charge D41 publiée, variations de dette observées,
+#    taux et inflation observés), jusqu'à la dernière année disponible : la charge étant linéaire en λ,
+#    λ = (Σ charge observée − Σ charge des cohortes émises après l'origine) / Σ charge des cohortes d'origine.
+#    Justification : la référence est de toute façon recalée sur les comptes publiés 2023-2025 (m8_reference) ; la charge
+#    d'intérêts de ces années est une donnée publiée [D] et le décalage d'indexation de 2021-2023 s'y compense en partie.
+#  Lecture : clé "dette_lambda" de m8_modele.SPEC (absente = "origine") ; la clé entre alors dans la clé du cache de la
+#  référence (m8_reference.compte_reference : clés de SPEC hors SPEC_DEFAUTS_V2), donc la référence est recalibrée.
+MODES_LAMBDA = ("origine", "observe")
+
+
+def mode_lambda() -> str:
+    import sys
+    m8 = sys.modules.get("m8_modele")
+    mode = (getattr(m8, "SPEC", {}) or {}).get("dette_lambda", "origine") if m8 is not None else "origine"
+    assert mode in MODES_LAMBDA, mode
+    return mode
+
+
+def lambda_observe(P0, dette, charge_observee, annee, fin=None):
+    """λ estimé sur les années annee+1..fin (charge et dette observées) à partir du portefeuille d'origine `P0` (non
+    modifié). Renvoie (λ, détail par année : charge observée, charge des cohortes d'origine, charge des nouvelles)."""
+    import copy
+    ans = [t for t in range(annee + 1, (fin or 9999) + 1)
+           if t in charge_observee.index and t in dette.index and np.isfinite(charge_observee[t]) and np.isfinite(dette[t])]
+    if not ans:
+        return P0.lam, {}
+    res = {}
+    for lam in (0.0, 1.0):
+        P = copy.deepcopy(P0)
+        P.lam = lam
+        for t in ans:
+            res.setdefault(t, {})[lam] = P.avancer(t, float(dette[t] - dette[t - 1]), P._court(t), P._long(t))["charge"]
+    det = {t: {"observee": float(charge_observee[t]), "nouvelles": res[t][0.0], "origine": res[t][1.0] - res[t][0.0]}
+           for t in ans}
+    lam = (sum(d["observee"] for d in det.values()) - sum(d["nouvelles"] for d in det.values())) / \
+        sum(d["origine"] for d in det.values())
+    return float(lam), det
+
+
 def initialiser_historique(dette, annee, lt, st, debut=1996, duree_cible=7.0, part_btf=0.07, inflation=None,
-                           charge_observee=None, recul_lambda=3):
+                           charge_observee=None, recul_lambda=3, mode=None):
     """Portefeuille de l'année `annee` reconstitué en faisant vivre un portefeuille de régime permanent depuis `debut`
     avec les variations de dette et les taux observés : la structure par millésime reflète l'histoire des émissions
-    (forte croissance de la dette 2008-2010 émise à taux bas), sans ajustement de niveau."""
+    (forte croissance de la dette 2008-2010 émise à taux bas), sans ajustement de niveau. `mode` : estimation de λ
+    (None : `mode_lambda()`, voir MODES_LAMBDA)."""
+    mode = mode_lambda() if mode is None else mode
     P = PortefeuilleDette(float(dette[debut]), debut, lt, st, duree_cible=duree_cible, part_btf=part_btf,
                           inflation_hist=inflation)
     ratios = []
@@ -89,6 +137,9 @@ def initialiser_historique(dette, annee, lt, st, debut=1996, duree_cible=7.0, pa
     for c in P.cohortes:                     # cohortes existant à l'origine : seules concernées par λ
         c.append(True)
     P.annee = annee
+    P.lambda_origine = P.lam
+    if mode == "observe" and charge_observee is not None:
+        P.lam, P.lambda_detail = lambda_observe(P, dette, charge_observee, annee)
     return P
 
 

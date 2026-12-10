@@ -1,4 +1,16 @@
 {
+ "comext_DS-045409_FR_strategiques.json": {
+  "date": "2026-12-10T09:01:36",
+  "octets": 69719,
+  "sha256": "0dafd7aa6c86791186413309280b14c1fec71fc41f90a9dc4692bc0b5d043594",
+  "url": "https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409?format=JSON&reporter=FR&flow=1&indicators=VALUE_IN_EUROS&freq=A&time=2023&time=2024&product=2709&product=2711&product=2701&product=2612&product=2710&product=2844&product=2805&product=2846&product=2836&product=2825&product=2814&product=3102&product=2941&product=3004&product=2504&product=8105&product=8112&product=7601&product=7403&product=7202&product=8541&product=8542&product=8471&product=8507&product=8501&product=8502"
+ },
+ "comext_DS-045409_FR_strategiques_2022_2024.json": {
+  "date": "2026-12-10T09:05:16",
+  "octets": 98267,
+  "sha256": "8f45e4725bda54efaa8be2b6cc19ce6a0feffd0408848a429328b167ed7a5a85",
+  "url": "https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409?format=JSON&reporter=FR&flow=1&indicators=VALUE_IN_EUROS&freq=A&time=2022&time=2023&time=2024&product=2709&product=2711&product=2701&product=2612&product=2710&product=2844&product=2805&product=2846&product=2836&product=2825&product=2814&product=3102&product=2941&product=3004&product=2504&product=8105&product=8112&product=7601&product=7403&product=7202&product=8541&product=8542&product=8471&product=8507&product=8501&product=8502"
+ },
  "dbnomics_imf_weo_2010_10_ggxcnl_ngdp.json": {
   "date": "2026-11-24T11:21:26",
   "octets": 260125,
@@ -293,6 +305,12 @@
   "sha256": "afa6cf00c120d36cd2f6a8f2a181f92f44e5733dca6752bf638c4626c10ec114",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_pjan?format=JSON&geo=FR&sex=F&sex=M&sinceTimePeriod=2003&unit=NR&age=Y15&age=Y16&age=Y17&age=Y18&age=Y19&age=Y20&age=Y21&age=Y22&age=Y23&age=Y24&age=Y25&age=Y26&age=Y27&age=Y28&age=Y29&age=Y30&age=Y31&age=Y32&age=Y33&age=Y34&age=Y35&age=Y36&age=Y37&age=Y38&age=Y39&age=Y40&age=Y41&age=Y42&age=Y43&age=Y44&age=Y45&age=Y46&age=Y47&age=Y48&age=Y49&age=Y50&age=Y51&age=Y52&age=Y53&age=Y54&age=Y55&age=Y56&age=Y57&age=Y58&age=Y59&age=Y60&age=Y61&age=Y62&age=Y63&age=Y64&age=Y65&age=Y66&age=Y67&age=Y68&age=Y69&age=Y70&age=Y71&age=Y72&age=Y73&age=Y74&age=Y75&age=Y76&age=Y77&age=Y78&age=Y79&age=Y80&age=Y81&age=Y82&age=Y83&age=Y84&age=Y85&age=Y86&age=Y87&age=Y88&age=Y89&age=Y90&age=Y91&age=Y92&age=Y93&age=Y94&age=Y95&age=Y96&age=Y97&age=Y98&age=Y99"
  },
+ "eurostat_ei_bsbu_m_r2_flba_UE.json": {
+  "date": "2026-12-10T09:16:30",
+  "octets": 250236,
+  "sha256": "cfa5dbf469a34cf667c53351d356fd5ee2c07f1e4879d46ba09c51c7cf292aee",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ei_bsbu_m_r2?format=JSON&freq=M&s_adj=SA&geo=AT&geo=BE&geo=BG&geo=CY&geo=CZ&geo=DE&geo=DK&geo=EE&geo=EL&geo=ES&geo=FI&geo=FR&geo=HR&geo=HU&geo=IE&geo=IT&geo=LT&geo=LU&geo=LV&geo=MT&geo=NL&geo=PL&geo=PT&geo=RO&geo=SE&geo=SI&geo=SK&indic=BS-FLBA4-PC&indic=BS-FLBA2-PC"
+ },
  "eurostat_ei_bsco_m_FR.json": {
   "date": "2026-11-24T08:43:56",
   "octets": 38276,
@@ -304,6 +322,36 @@
   "octets": 38457,
   "sha256": "59112bbb1529c26c2d7c5767d4bea0333fe89b5694c7993077df8f7533983372",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ei_bsin_m_r2?format=JSON&geo=FR&indic=BS-ISPE&indic=BS-ICI&sinceTimePeriod=1990-01"
+ },
+ "eurostat_ei_bsin_q_r2_FR.json": {
+  "date": "2026-12-10T09:01:30",
+  "octets": 9671,
+  "sha256": "c1b90564b11627ae6d2d5b111909661cff8c3f38052b0f7e3182ff4f95a14989",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ei_bsin_q_r2?format=JSON&geo=FR&indic=BS-ICU-PC&s_adj=SA&sinceTimePeriod=1990-Q1"
+ },
+ "eurostat_ei_bsin_q_r2_flp_UE.json": {
+  "date": "2026-12-10T09:16:26",
+  "octets": 90923,
+  "sha256": "09991abc6d30cbdcbd7c7956c2415a2a1485e28fb5b85611046a1b162ac41720",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ei_bsin_q_r2?format=JSON&freq=Q&s_adj=SA&geo=AT&geo=BE&geo=BG&geo=CY&geo=CZ&geo=DE&geo=DK&geo=EE&geo=EL&geo=ES&geo=FI&geo=FR&geo=HR&geo=HU&geo=IE&geo=IT&geo=LT&geo=LU&geo=LV&geo=MT&geo=NL&geo=PL&geo=PT&geo=RO&geo=SE&geo=SI&geo=SK&indic=BS-FLP3-PC&indic=BS-FLP2-PC"
+ },
+ "eurostat_ei_bsse_q_r2_flb_UE.json": {
+  "date": "2026-12-10T09:16:27",
+  "octets": 60019,
+  "sha256": "e84d9be43d0f6f62702b15eda20c5f802a7c626292a72fb90333669315604cd5",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ei_bsse_q_r2?format=JSON&freq=Q&s_adj=SA&geo=AT&geo=BE&geo=BG&geo=CY&geo=CZ&geo=DE&geo=DK&geo=EE&geo=EL&geo=ES&geo=FI&geo=FR&geo=HR&geo=HU&geo=IE&geo=IT&geo=LT&geo=LU&geo=LV&geo=MT&geo=NL&geo=PL&geo=PT&geo=RO&geo=SE&geo=SI&geo=SK&indic=BS-FLB3-PC&indic=BS-FLB2-PC"
+ },
+ "eurostat_env_ac_ainah_r2_FR.json": {
+  "date": "2026-12-10T09:01:22",
+  "octets": 40345,
+  "sha256": "012c6ba2738f69e33e6b3eced2e51cd2bf944ddb891d32bbafac53cb16801037",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/env_ac_ainah_r2?format=JSON&geo=FR&unit=THS_T&airpol=CO2&airpol=GHG&sinceTimePeriod=2015"
+ },
+ "eurostat_env_ac_pefasu_FR.json": {
+  "date": "2026-12-10T09:01:21",
+  "octets": 1088591,
+  "sha256": "6ccb65f7205da96f80f19c6ee71b88b84c8e684d54e01077199e8fd14dd05008",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/env_ac_pefasu?format=JSON&geo=FR&unit=TJ&stk_flow=SUP&stk_flow=USE&stk_flow=ER_USE&sinceTimePeriod=2015"
  },
  "eurostat_gov_10a_main_FR.json": {
   "date": "2026-11-23T18:51:37",
@@ -443,6 +491,12 @@
   "sha256": "052f0f0c3853a56758ff94c7e48bd4427006015b2c370924dfd53795446a4fbb",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/naio_10_cp1700?format=JSON&geo=FR&unit=MIO_EUR&stk_flow=TOTAL&sinceTimePeriod=2010"
  },
+ "eurostat_naio_10_fcp_ip4_FR_2022.json": {
+  "date": "2026-12-10T09:01:32",
+  "octets": 2965193,
+  "sha256": "c325804ca59fb80e4e6961981d6ce7b873212431cf05270d33247c96dc1565e1",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/naio_10_fcp_ip4?format=JSON&c_dest=FR&time=2022"
+ },
  "eurostat_naio_10_pyp15_FR.json": {
   "date": "2026-11-23T18:52:00",
   "octets": 850667,
@@ -466,6 +520,24 @@
   "octets": 1268616,
   "sha256": "8218da2d00d741ef14baf4115fbcfb2c7b01521f00013b90ff0cd0d14c1d2820",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/naio_10_pyp1700?format=JSON&geo=FR&unit=MIO_EUR&stk_flow=TOTAL&sinceTimePeriod=2011"
+ },
+ "eurostat_nama_10_a10_B1G_clv_UE.json": {
+  "date": "2026-12-10T09:16:32",
+  "octets": 82152,
+  "sha256": "d4b00835ac915b714067058ea186e14c0b02a4d4b86800fcd31706eca1dae4aa",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_a10?format=JSON&geo=AT&geo=BE&geo=BG&geo=CY&geo=CZ&geo=DE&geo=DK&geo=EE&geo=EL&geo=ES&geo=FI&geo=FR&geo=HR&geo=HU&geo=IE&geo=IT&geo=LT&geo=LU&geo=LV&geo=MT&geo=NL&geo=PL&geo=PT&geo=RO&geo=SE&geo=SI&geo=SK&nace_r2=B-E&nace_r2=F&nace_r2=G-I&nace_r2=J&nace_r2=M_N&nace_r2=R-U&na_item=B1G&unit=CLV15_MEUR"
+ },
+ "eurostat_nama_10_a10_D1_UE.json": {
+  "date": "2026-12-10T09:16:31",
+  "octets": 81765,
+  "sha256": "d924d504656f36581b5b2f5beb07d78aaa6a8f429858560397db8cedad571259",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_a10?format=JSON&geo=AT&geo=BE&geo=BG&geo=CY&geo=CZ&geo=DE&geo=DK&geo=EE&geo=EL&geo=ES&geo=FI&geo=FR&geo=HR&geo=HU&geo=IE&geo=IT&geo=LT&geo=LU&geo=LV&geo=MT&geo=NL&geo=PL&geo=PT&geo=RO&geo=SE&geo=SI&geo=SK&nace_r2=B-E&nace_r2=F&nace_r2=G-I&nace_r2=J&nace_r2=M_N&nace_r2=R-U&na_item=D1&unit=CP_MEUR"
+ },
+ "eurostat_nama_10_a10_e_sal_UE.json": {
+  "date": "2026-12-10T09:16:34",
+  "octets": 80113,
+  "sha256": "3b818a798f6dad0680e906e7da41fe0954b5040f3cbb887746103266d26f8752",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_a10_e?format=JSON&geo=AT&geo=BE&geo=BG&geo=CY&geo=CZ&geo=DE&geo=DK&geo=EE&geo=EL&geo=ES&geo=FI&geo=FR&geo=HR&geo=HU&geo=IE&geo=IT&geo=LT&geo=LU&geo=LV&geo=MT&geo=NL&geo=PL&geo=PT&geo=RO&geo=SE&geo=SI&geo=SK&nace_r2=B-E&nace_r2=F&nace_r2=G-I&nace_r2=J&nace_r2=M_N&nace_r2=R-U&na_item=SAL_DC&unit=THS_PER"
  },
  "eurostat_nama_10_a64_FR.json": {
   "date": "2026-11-23T18:52:07",
@@ -617,6 +689,60 @@
   "sha256": "1dbf2534ca679c5cec2408aa0ad0fbff849f8835654148649c0d34fdd5364a47",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_bal_c?format=JSON&geo=FR&unit=KTOE&siec=TOTAL&siec=O4000XBIO&siec=G3000&siec=E7000&siec=C0000X0350-0370&siec=N900H&siec=RA000&nrg_bal=GIC&nrg_bal=IMP&nrg_bal=EXP&nrg_bal=PPRD&nrg_bal=FC_IND_E&nrg_bal=FC_TRA_E&nrg_bal=FC_OTH_HH_E&nrg_bal=FC_OTH_CP_E&nrg_bal=FC_E&sinceTimePeriod=1990"
  },
+ "eurostat_nrg_bal_c_FR_detail.json": {
+  "date": "2026-12-10T09:01:23",
+  "octets": 36151,
+  "sha256": "0151d7b789d23e13448173155c02cc98d5c85187a579f450f3a14a9a4250ce8f",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_bal_c?format=JSON&geo=FR&unit=KTOE&siec=TOTAL&siec=C0000X0350-0370&siec=O4000XBIO&siec=G3000&siec=E7000&siec=N900H&siec=RA000&siec=H8000&siec=W6100_6220&nrg_bal=GIC&nrg_bal=IMP&nrg_bal=EXP&nrg_bal=PPRD&nrg_bal=STK_CHG&nrg_bal=FC_E&nrg_bal=FC_IND_E&nrg_bal=FC_TRA_E&nrg_bal=FC_OTH_HH_E&nrg_bal=FC_OTH_CP_E&nrg_bal=FC_OTH_AF_E&nrg_bal=FC_NE&nrg_bal=TI_EHG_E&nrg_bal=NRG_E&nrg_bal=DL&sinceTimePeriod=2010"
+ },
+ "eurostat_nrg_bal_peh_FR.json": {
+  "date": "2026-12-10T09:01:27",
+  "octets": 7252,
+  "sha256": "9ac5e437705a0bde3a47a23ed76a5c873a1eab0a6eaf98a5afe9df21a4740707",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_bal_peh?format=JSON&geo=FR&unit=GWH&nrg_bal=GEP&siec=TOTAL&siec=C0000X0350-0370&siec=G3000&siec=O4000XBIO&siec=N900H&siec=RA100&siec=RA300&siec=RA410&siec=RA420&siec=R5110-5150_W6000RI&siec=W6100_6220&siec=RA200&sinceTimePeriod=2010"
+ },
+ "eurostat_nrg_pc_202_FR_DE_EU.json": {
+  "date": "2026-12-10T09:01:27",
+  "octets": 10788,
+  "sha256": "f38151bb21882cf0e754007293eb7de43ce7f9d88456d3a0d43e63c5b5042c54",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_202?format=JSON&geo=FR&geo=DE&geo=EU27_2020&currency=EUR&sinceTimePeriod=2019-S1&unit=KWH"
+ },
+ "eurostat_nrg_pc_203_FR_DE_EU.json": {
+  "date": "2026-12-10T09:01:28",
+  "octets": 17154,
+  "sha256": "c277c6d3b65d4978bb1c14becfaae12e02f6e3cbfa5dbc6eef9dcba0803e50e9",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_203?format=JSON&geo=FR&geo=DE&geo=EU27_2020&currency=EUR&sinceTimePeriod=2019-S1&unit=KWH"
+ },
+ "eurostat_nrg_pc_204_FR_DE_EU.json": {
+  "date": "2026-12-10T09:01:29",
+  "octets": 15413,
+  "sha256": "e15aca2cdb7a95886ece82f2a149c8d49fcb01421fa2945f300f6ca349375725",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_204?format=JSON&geo=FR&geo=DE&geo=EU27_2020&currency=EUR&sinceTimePeriod=2019-S1"
+ },
+ "eurostat_nrg_pc_205_FR_DE_EU.json": {
+  "date": "2026-12-10T09:01:29",
+  "octets": 19788,
+  "sha256": "1443e48b55d4481a5c52868815ce48f80970d4c66b8ee80455b84c64238d7ab1",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_205?format=JSON&geo=FR&geo=DE&geo=EU27_2020&currency=EUR&sinceTimePeriod=2019-S1"
+ },
+ "eurostat_nrg_ti_gas_FR.json": {
+  "date": "2026-12-10T09:01:24",
+  "octets": 22586,
+  "sha256": "870a9353243739ef5ece66c76f7309b6d929c0672190c76d05a2093cd50080da",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_ti_gas?format=JSON&geo=FR&unit=MIO_M3&siec=G3000&sinceTimePeriod=2018"
+ },
+ "eurostat_nrg_ti_oil_FR.json": {
+  "date": "2026-12-10T09:01:25",
+  "octets": 38633,
+  "sha256": "3fa8938b9fa59aafe4102ee7075f37e92a457ce41c633cfb2ccb63c6bd935390",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_ti_oil?format=JSON&geo=FR&siec=O4100_TOT&siec=O4600XBIO&sinceTimePeriod=2018"
+ },
+ "eurostat_nrg_ti_sff_FR.json": {
+  "date": "2026-12-10T09:01:26",
+  "octets": 22455,
+  "sha256": "d206283cdf5d5429503347cbe5f6c01db37993942a27461559c187598dd4a46e",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_ti_sff?format=JSON&geo=FR&siec=C0000X0350-0370&sinceTimePeriod=2018"
+ },
  "eurostat_prc_hicp_aind_EA.json": {
   "date": "2026-11-23T18:52:22",
   "octets": 5406,
@@ -683,6 +809,18 @@
   "sha256": "e36fb78dc58c5b50df615add2656469d316fe0c11416559b473de78d56b9aa1d",
   "url": "https://www.imf.org/external/datamapper/api/v1/PCPIPCH/FRA/EURO"
  },
+ "francetravail_bmo_2025.xlsx": {
+  "date": "2026-12-10T09:17:34",
+  "octets": 3273557,
+  "sha256": "244e71ec6514800afe6f18823cd817c20426683cc0e87e9c7c30688e99a3532a",
+  "url": "https://www.francetravail.org/files/live/sites/peorg/files/documents/Statistiques-et-analyses/Open-data/BMO/Base_open_data_BMO_2025.xlsx"
+ },
+ "francetravail_bmo_2026.xlsx": {
+  "date": "2026-12-10T09:17:36",
+  "octets": 3755481,
+  "sha256": "735d0443b799b4c18c145055f87244a355a48b6286ee98ddbab272491d9792e0",
+  "url": "https://www.francetravail.org/files/live/sites/peorg/files/documents/Statistiques-et-analyses/Open-data/BMO/Base-open-data-BMO-2026.xlsx"
+ },
  "insee_bdm_000822484.xml": {
   "date": "2026-11-24T07:54:27",
   "octets": 81943,
@@ -730,6 +868,18 @@
   "octets": 49451,
   "sha256": "89a92c60a6394875259b61ddb4dbbeaa3773047f1c6b53df8c94df15ed34adb0",
   "url": "https://www.bdm.insee.fr/series/sdmx/data/SERIES_BDM/001763852"
+ },
+ "insee_eec2019_fd_csv.zip": {
+  "date": "2026-12-10T17:01:28",
+  "octets": 7970666,
+  "sha256": "d30b00feb5e56e4db1206ac1e79538e35a1bfed6a4954ca74a307d19fbed9897",
+  "url": "https://www.insee.fr/fr/statistiques/fichier/4809583/fd_eec19_csv.zip"
+ },
+ "insee_eec2020_fd_csv.zip": {
+  "date": "2026-12-10T17:01:39",
+  "octets": 7466257,
+  "sha256": "0a312d442513d8608361a6144851d695a47f49b73af5b89f10ae455dc2e81958",
+  "url": "https://www.insee.fr/fr/statistiques/fichier/5393560/fd_eec20_csv.zip"
  },
  "insee_eec2024_fd.parquet": {
   "date": "2026-12-09T22:02:40",
@@ -790,6 +940,18 @@
   "octets": 13044000,
   "sha256": "ac7248bdd543c4df0391b581f4f237075de186dfe547212ae4e0624dd4bdabb8",
   "url": "https://www.insee.fr/fr/statistiques/fichier/8990856/ensemble_dd1_2.zip"
+ },
+ "insee_rp2011_indreg_txt.zip": {
+  "date": "2026-12-10T09:33:59",
+  "octets": 612711413,
+  "sha256": "b949048644e496d8f231fb5b06e71a4e882074398e7efe6ed99e95a157a8ae6b",
+  "url": "https://www.insee.fr/fr/statistiques/fichier/2011232/rp2011_indreg_txt.zip"
+ },
+ "insee_rp2016_indreg_csv.zip": {
+  "date": "2026-12-10T09:18:04",
+  "octets": 688292885,
+  "sha256": "a3da669cd4c753fb2c81470c471d76d1691623839bd857950ce307a471fa1a33",
+  "url": "https://www.insee.fr/fr/statistiques/fichier/4171523/RP2016_indreg_csv.zip"
  },
  "insee_rp2022_indreg.parquet": {
   "date": "2026-11-23T21:43:13",

@@ -35,6 +35,13 @@ from telechargement import jsonstat_dict, telecharger
 
 _SIGMA_V08 = E.SIGMA_TRAVAIL
 RHO_DEFAUT = 0.2    # v0.8 (0,15 avant) : estimé avec θ (phase31/estimation_theta.py), plage 0,1-0,3 ; fermeture d'offre des projections (sensibilité : 0 et 1)
+THETA_K_ANTICIPATION = 1.0  # chantier A : part de l'écart d'offre non réalisé intégrée à la production de la cible de capital
+#                           (1 = la cible de long terme porte sur la production de long terme, le potentiel) [H] ; 0,5 en sensibilité
+THETA_C_PERMANENT = 0.65    # chantier A : part des ménages qui révisent leur revenu permanent = 1 − part des ménages contraints
+#                           (« main-à-la-bouche ») ; 0,25-0,35 dans les modèles estimés de la zone euro (Coenen et Straub 2005 ;
+#                           Ratto, Roeger et in 't Veld 2009, QUEST III) et 0,2-0,35 de ménages contraints en Europe (Kaplan,
+#                           Violante et Weidner 2014) [L] ; plage 0,5-0,8
+TOL_OFFRE = 1e-12           # chantier A : en deçà, la composante d'offre exogène est nulle (bruit d'arrondi)
 PART_K_ANTICIPATION = 1.0  # v0.8 : part du capital dans l'écart de potentiel anticipé (voir phase31/estimation_theta.py)
 THETA_ANTICIPATION = 0.75 # v0.8 : estimé par la durée des écarts de production (phase31/estimation_theta.py), plage 0,5-1,0 ; v0.7 : 1,5 v0.7 : demande alignée sur les révisions du PIB potentiel (revenu permanent) ; 1,5 ferme l'écart des chocs d'offre en rampe (tests 1,0 / 1,5 / 2,0, phase3/test_fermeture.py) [H]
 AMORTI_PRODUCTION = 0.0  # v0.8 (0,3 en v0.7, choix fondé sur un défaut de code) ; v0.7 : terme proportionnel de la fermeture sur l'écart de production (vérifié par simulation)
@@ -90,11 +97,31 @@ SPEC = {
                                   #   IS sur le résultat courant, dividendes distribués (résultat de t − 1), épargne, capacité
                                   #   de financement, dette ; revenus du capital des ménages et du reste du monde reconstruits à
                                   #   partir des dividendes (les profits induits des mesures, M14, passent par ce compte)
+    # ---- lot 2, chantier A (L2-02, déc. 2026) : absorption des chocs d'offre. Défauts = comportement antérieur à l'identique
+    "choc_productivite": "brut",  # "efficience" : le choc `Exogenes.productivite` (π, productivité par tête) est un choc
+                                  #   d'efficience du travail E (progrès technique au sens de Harrod), cohérent avec la
+                                  #   demande de travail CES dont la tendance est déjà nette de l'effet du coût réel :
+                                  #   cible d'emploi et terme de court terme × (1 − σ) (le coût réel, qui suit la
+                                  #   productivité, porte le reste : à long terme Δln N = Δln q − π) ; potentiel : E × e^π
+                                  #   dans la CES marchande (au lieu de + π sur le log du PIB total). "brut" : π retiré de
+                                  #   l'emploi à production et coût réel donnés, + π sur le potentiel (v0.7) — à long terme
+                                  #   la productivité par tête monte de π/(1 − σ) (fiche labo/fiches/A/RAPPORT.md)
+    "investissement_cible": "effective",  # "anticipee" : la production de la cible de long terme de l'investissement des
+                                  #   branches est la production effective + θ_K × écart d'offre non réalisé (voir
+                                  #   Modele._ecart_offre) ; nul face à un choc de demande pur
+    "conso_revenu": "courant",    # "permanent" : la cible de long terme de la consommation est le revenu réel courant
+                                  #   + θ_C × écart d'offre non réalisé (révision du revenu permanent par les ménages non
+                                  #   contraints) ; nul face à un choc de demande pur
 }
 
 
 # refonte v2 : valeurs par défaut des interrupteurs ajoutés après la v1.2 (exclues de la clé du cache de la référence)
-SPEC_DEFAUTS_V2 = {"marche_travail": "v12"}
+SPEC_DEFAUTS_V2 = {"marche_travail": "v12",
+                   # chantier A (L2-02) : sans effet sur la référence calibrée (nuls sans choc d'offre en écart à la
+                   # référence du même régime) ; hors clé du cache de la référence, comme marche_travail
+                   "choc_productivite": "brut", "investissement_cible": "effective", "conso_revenu": "courant"}
+# chantier A (L2-02) : options de la configuration p9 (m23) = p8 + corrections de l'absorption des chocs d'offre
+OPTIONS_A = {"choc_productivite": "efficience", "investissement_cible": "anticipee", "conso_revenu": "permanent"}
 
 
 def taux_subvention_salaires():
@@ -617,7 +644,7 @@ class Modele:
         w = {b: float(self.hist[b].n[self.B]) for b in self.BR}
         return sum(self.g_prod[b] * w[b] for b in self.BR) / sum(w.values()) / (1 - E.SIGMA_TRAVAIL)
 
-    def ln_potentiel_ces(self, t, k_agg, n_star, q_nm, n_nm):
+    def ln_potentiel_ces(self, t, k_agg, n_star, q_nm, n_nm, choc_e=0.0):
         """v0.9 : log du PIB potentiel (hors constante de calage `lpgf`, qui devient un niveau de calage).
         VA marchande potentielle : CES normalisée au point de base (Klump, McAdam, Willman 2007),
             Q*/Q0 = [π0 (K/K0)^ρ + (1−π0) (E H*/(E0 H0*))^ρ]^(1/ρ),  ρ = (σ−1)/σ,
@@ -631,10 +658,45 @@ class Modele:
                           "s_m": sum(self.va_br0[b] for b in self.BR) / sum(self.va_br0.values())}
         c = self._ces0
         hstar = max(n_star - n_nm, 1.0) / self._hstar_B
-        eff = np.exp(c["gE"] * (t - B))
+        eff = np.exp(c["gE"] * (t - B) + choc_e)       # chantier A : choc_e = choc d'efficience cumulé (option « efficience »)
         idx_m = (ALPHA_K * (k_agg / c["k0"]) ** rho + (1 - ALPHA_K) * (eff * hstar) ** rho) ** (1 / rho)
         idx = c["s_m"] * idx_m + (1 - c["s_m"]) * q_nm / self.va_br0["NM"]
         return float(np.log(self.macro.pib[B] * idx))
+
+    def _offre_exogene(self, ex, a, cum_prod, u_star, n_nm) -> float:
+        """Chantier A (L2-02) : composante d'offre EXOGÈNE de l'écart du PIB potentiel de long terme (capital ajusté) à la
+        référence du même régime, année a (log) : productivité (choc d'efficience π sur la VA marchande, part s_m ; π sur
+        le total en convention « brut ») + emploi structurel marchand (population active `pa_base` → actuelle, chômage
+        structurel de référence → endogène), pondéré par s_m. Exclut le capital et le volume non marchand (endogènes à
+        la demande). Nulle dans la trajectoire de référence."""
+        s_m = sum(self.va_br0[b] for b in self.BR) / sum(self.va_br0.values())
+        d_prod = s_m * cum_prod if SPEC["choc_productivite"] == "efficience" else cum_prod
+        pa = float(ex.population_active[a])
+        base = getattr(ex, "pa_base", None)
+        pa0 = float(base[a]) if base is not None and a in base.index else pa
+        us = u_star(a)
+        us0 = float(ex.ustar_reference[a]) if ex.ustar_reference and a in ex.ustar_reference else us
+        ns, ns0 = pa * (1 - us / 100), pa0 * (1 - us0 / 100)
+        d_lab = float(np.log(max(ns - n_nm, 1.0) / max(ns0 - n_nm, 1.0)))
+        return float(d_prod + s_m * d_lab)
+
+    def _ecart_offre(self, ex, t, cum_prod, u_star, hist_vol):
+        """Chantier A (L2-02) : écart d'offre non encore réalisé par la demande, connu au début de l'année t (données de
+        t − 1). Écart de production en écart à la référence du même régime, mesuré par le marché du travail (loi d'Okun,
+        mêmes grandeurs que la fermeture Z) : −OKUN × [(u − u*) − (u − u*)_réf] ; seule la part de même signe que la
+        composante d'offre exogène s, et bornée par elle, est retenue :
+            ĝ = clip(OKUN/100 × [(u − u*) − (u − u*)_réf], [min(0, s), max(0, s)]).
+        Choc de demande pur (s = 0) : ĝ = 0 (l'investissement et la consommation suivent la production et le revenu
+        effectifs, comme en p8). Choc d'offre favorable : ĝ > 0 tant que le chômage reste au-dessus de celui de la
+        référence. Renvoie (ĝ, s)."""
+        a = t - 1
+        if ex.u_reference is None or ex.ustar_reference is None or a <= self.B or a not in ex.u_reference or a not in hist_vol:
+            return 0.0, 0.0
+        s_ = self._offre_exogene(ex, a, cum_prod, u_star, hist_vol[a]["n_nm"])
+        if abs(s_) <= TOL_OFFRE:
+            return 0.0, 0.0
+        g1 = (hist_vol[a]["u"] - u_star(a)) - (float(ex.u_reference[a]) - float(ex.ustar_reference[a]))
+        return float(np.clip(OKUN / 100 * g1, min(0.0, s_), max(0.0, s_))), s_
 
     def _deplacement_ws(self, ex, t) -> float:
         """Refonte v2 : déplacement (log) de la cible de long terme du coût salarial par les déterminants de la courbe WS :
@@ -923,6 +985,14 @@ class Modele:
             if "Z" in gel:                                    # v0.9 (phase 4.1) : boucle de fermeture gelée
                 Z_dem = gel["Z"][t]
             self._Z_hist[t] = Z_dem
+            # chantier A (L2-02) : écart d'offre non réalisé (données de t − 1), pour l'investissement et la consommation
+            g_inv = g_con = 0.0
+            if SPEC["investissement_cible"] == "anticipee" or SPEC["conso_revenu"] == "permanent":
+                gs_A, s_A = self._ecart_offre(ex, t, cum_prod, u_star, hist_vol)
+                if SPEC["investissement_cible"] == "anticipee":
+                    g_inv = _par(ex, "THETA_K_ANTICIPATION") * gs_A
+                if SPEC["conso_revenu"] == "permanent":
+                    g_con = _par(ex, "THETA_C_PERMANENT") * gs_A
             if R:
                 # délai de construction (audit 2026) : les capacités sont financées et construites pendant `delai` ans
                 # (2 ans par défaut) avant de produire ; la substitution aux importations suit les capacités en service.
@@ -1036,9 +1106,11 @@ class Modele:
                     # emploi
                     lrc1 = np.log(cn_1) - np.log(hb["pva"][t - 1])
                     g_b = self.g_prod[b] + (0.0 if ex.productivite is None else float(ex.productivite.get(t, 0.0)))
+                    # chantier A : choc d'efficience du travail → (1 − σ) à coût réel donné (le coût réel porte σ)
+                    f_e = (1 - E.SIGMA_TRAVAIL) if SPEC["choc_productivite"] == "efficience" else 1.0
                     dn = (self.c_emp[b] + re["dlq"] * (lq - lq1) + re["dlq_1"] * (lq1 - lq2) + re["dlh_1"] * (np.log(hb["n"][t - 1]) - np.log(hb["n"][t - 2]))
-                          + ecm(("n", b), re["ecm_1"] * (np.log(hb["n"][t - 1]) - lq1 + E.SIGMA_TRAVAIL * lrc1 + self.g_prod[b] * (t - 1 - B) + cum_prod + cible_k))  # v0.7 : choc de productivité cumulé dans la cible de long terme (auparavant effacé par la correction d'erreur)
-                          - (g_b - self.g_prod[b]) + _cal(ex, "emploi", t) * _part_calage_emploi(ex, b, t))
+                          + ecm(("n", b), re["ecm_1"] * (np.log(hb["n"][t - 1]) - lq1 + E.SIGMA_TRAVAIL * lrc1 + self.g_prod[b] * (t - 1 - B) + f_e * cum_prod + cible_k))  # v0.7 : choc de productivité cumulé dans la cible de long terme (auparavant effacé par la correction d'erreur)
+                          - f_e * (g_b - self.g_prod[b]) + _cal(ex, "emploi", t) * _part_calage_emploi(ex, b, t))
                     n_new[b] = hb["n"][t - 1] * np.exp(dn)
                     if "emploi" in gel:
                         n_new[b] = gel["emploi"][b][t]
@@ -1064,7 +1136,8 @@ class Modele:
                         pva_new[b] = gel["prix_salaires"]["pva"][b][t]
                     # investissement (accélérateur) + coût d'usage
                     di = (self.c_inv[b] + ri["dlq"] * (lq - lq1) + ri["dlq_1"] * (lq1 - lq2)
-                          + ri["li_1"] * np.log(hb["i"][t - 1] / m_cu1) + ri["lk_1"] * np.log(hb["k"][t - 1]) + ri["lq_1"] * lq1
+                          + ri["li_1"] * np.log(hb["i"][t - 1] / m_cu1) + ri["lk_1"] * np.log(hb["k"][t - 1])
+                          + ri["lq_1"] * ((lq1 + g_inv) if g_inv else lq1)      # chantier A : production anticipée
                           + _cal(ex, "investissement", t))
                     # v0.6 : la dynamique de branche porte sur l'investissement hors effet du coût d'usage ; l'effet du coût
                     # d'usage est appliqué en niveau (en v0.5 il était réappliqué chaque année et se cumulait : effet de long
@@ -1110,7 +1183,7 @@ class Modele:
                 # v0.7 : épargne de précaution (variation du chômage) et taux d'intérêt réel (variation)
                 rr_t = _taux_prive(ex, "taux_prive_menages", t) - 100 * np.log(A["pc"][t - 1] / A["pc"][t - 2]) if (t - 2) in A["pc"] else 0.0
                 rr_1 = _taux_prive(ex, "taux_prive_menages", t - 1, ex.taux_long.iloc[0]) - 100 * np.log(A["pc"][t - 2] / A["pc"][t - 3]) if (t - 3) in A["pc"] else rr_t
-                dC = (rc["const"] + rc["dlrdb"] * np.log(rdbr / rdbr1) + rc.get("du", 0.0) * (u_cur - prev["u"]) + ecm("c", rc["ecart_1"] * (np.log(A["C"][t - 1]) - np.log(rdbr1))) + _cal(ex, "c", t)
+                dC = (rc["const"] + rc["dlrdb"] * np.log(rdbr / rdbr1) + rc.get("du", 0.0) * (u_cur - prev["u"]) + ecm("c", rc["ecart_1"] * (np.log(A["C"][t - 1]) - np.log(rdbr1) - g_con)) + _cal(ex, "c", t)
                       - _par(ex, "PSI_CHOMAGE") / 100 * (u_cur - prev["u"]) - _par(ex, "PSI_TAUX") / 100 * (rr_t - rr_1))
                 C_cn = A["C"][t - 1] * np.exp(dC)
                 if "C" in gel:
@@ -1205,9 +1278,13 @@ class Modele:
             cum_prod += 0.0 if ex.productivite is None else float(ex.productivite.get(t, 0.0))
             ly = float(np.log(A["pib"][t]))
             if SPEC["potentiel"] == "ces_marchand":
-                base_f = self.ln_potentiel_ces(t, k_agg, n_star, q_nm, n_nm) + cum_prod
+                if SPEC["choc_productivite"] == "efficience":   # chantier A : efficience du travail marchand
+                    base_f = self.ln_potentiel_ces(t, k_agg, n_star, q_nm, n_nm, choc_e=cum_prod)
+                else:
+                    base_f = self.ln_potentiel_ces(t, k_agg, n_star, q_nm, n_nm) + cum_prod
             else:
-                base_f = ALPHA_K * np.log(k_agg) + (1 - ALPHA_K) * np.log(n_star) + cum_prod
+                base_f = ALPHA_K * np.log(k_agg) + (1 - ALPHA_K) * np.log(n_star) + (
+                    (1 - ALPHA_K) * cum_prod if SPEC["choc_productivite"] == "efficience" else cum_prod)
             if ex.lpgf is not None and t in ex.lpgf.index:
                 gap_t = ly - (float(ex.lpgf[t]) + base_f)
             else:
@@ -1250,7 +1327,9 @@ class Modele:
                        capacite_menages=rdb - c_nom - i_men_nom, solde_exterieur=px * X_cn - pm_agg * M_cn + rev_prim)
             res.append(dict(annee=t, **ext, **offre, part_industrie=part_ind, emploi_industrie=sum(n_br[b] for b in IND),
                             vol_industrie=sum(q_br[b] for b in IND) / sum(H[b]["q"][B] for b in IND), supplement_demande_fermeture=Z_dem, tuc_industrie=tuc_m, revenus_patrimoine_menages=A["d4"][t], ebe_menages=A["ebe"][t], pib=A["pib"][t], c=C_cn, x=X_cn, m=M_cn, fbcf=m.fbcf[B] * I_tot / dem0["I"], emploi=emploi, chomage=u_cur,
-                            salaire=w, pc=pc, pva_m=pva_m, px=px, rdb=rdb, phi=phi, **fp))
+                            salaire=w, pc=pc, pva_m=pva_m, px=px, rdb=rdb, phi=phi, **fp,
+                            **({"ecart_offre": 100 * gs_A, "offre_exogene": 100 * s_A}
+                               if (SPEC["investissement_cible"] == "anticipee" or SPEC["conso_revenu"] == "permanent") else {})))
             if points is not None and t in points:
                 import copy as _copy
                 import types as _types

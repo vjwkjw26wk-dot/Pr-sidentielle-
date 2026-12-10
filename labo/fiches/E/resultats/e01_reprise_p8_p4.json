@@ -1,0 +1,92 @@
+{
+ "p8": {
+  "2025": {
+   "reprise_meme_exogenes": [
+    0.0,
+    null
+   ],
+   "reprise_calage_perturbe": [
+    0.0,
+    null
+   ],
+   "controle_sensibilite_perturbation": [
+    0.716170868295044,
+    "fp_are"
+   ]
+  },
+  "2026": {
+   "reprise_meme_exogenes": [
+    0.0,
+    null
+   ],
+   "reprise_calage_perturbe": [
+    0.0,
+    null
+   ],
+   "controle_sensibilite_perturbation": [
+    0.7535446650612907,
+    "fp_are"
+   ]
+  },
+  "2030": {
+   "reprise_meme_exogenes": [
+    0.0,
+    null
+   ],
+   "reprise_calage_perturbe": [
+    0.0,
+    null
+   ],
+   "controle_sensibilite_perturbation": [
+    1.8248508706037438,
+    "fp_are"
+   ]
+  },
+  "duree_s": 29.9
+ },
+ "p4": {
+  "2025": {
+   "reprise_meme_exogenes": [
+    0.0,
+    null
+   ],
+   "reprise_calage_perturbe": [
+    0.0,
+    null
+   ],
+   "controle_sensibilite_perturbation": [
+    0.7092372165098475,
+    "fp_are"
+   ]
+  },
+  "2026": {
+   "reprise_meme_exogenes": [
+    0.0,
+    null
+   ],
+   "reprise_calage_perturbe": [
+    0.0,
+    null
+   ],
+   "controle_sensibilite_perturbation": [
+    0.7453510335972676,
+    "fp_are"
+   ]
+  },
+  "2030": {
+   "reprise_meme_exogenes": [
+    0.0,
+    null
+   ],
+   "reprise_calage_perturbe": [
+    0.0,
+    null
+   ],
+   "controle_sensibilite_perturbation": [
+    1.8051831372379477,
+    "fp_are"
+   ]
+  },
+  "duree_s": 28.9
+ }
+}

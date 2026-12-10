@@ -1,0 +1,35 @@
+{
+ "p8": {
+  "2025": {
+   "reprise_meme_exogenes": [
+    0.0,
+    null
+   ],
+   "reprise_calage_perturbe": [
+    0.0,
+    null
+   ]
+  },
+  "2026": {
+   "reprise_meme_exogenes": [
+    0.0,
+    null
+   ],
+   "reprise_calage_perturbe": [
+    0.0,
+    null
+   ]
+  },
+  "2030": {
+   "reprise_meme_exogenes": [
+    0.0,
+    null
+   ],
+   "reprise_calage_perturbe": [
+    0.0,
+    null
+   ]
+  },
+  "duree_s": 26.9
+ }
+}

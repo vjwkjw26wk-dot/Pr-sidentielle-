@@ -158,7 +158,10 @@ def exogenes(mod, annees, H=None, convention="historique") -> M8.Exogenes:
         if t > FIN_OBSERVE:
             pa[t] = pa[FIN_OBSERVE] * act.population_active(t, "actuelle") / pa_ref
     if TRAJECTOIRE_OAT == "lot1":
-        tl = pd.Series({t: (float(m.taux_long[t]) if t <= FIN_OBSERVE else v) for t, v in trajectoire_oat_lot1(ans).items()})
+        tr1 = trajectoire_oat_lot1(ans)
+        if OAT_LOT1_HISTORIQUE:          # chantier B : années observées (≤ 2025) présentes dans la série (voir l'option)
+            tr1 = {**{t: float(m.taux_long[t]) for t in ans if t <= FIN_OBSERVE}, **tr1}
+        tl = pd.Series({t: (float(m.taux_long[t]) if t <= FIN_OBSERVE else v) for t, v in tr1.items()})
     else:
         tl = pd.Series({t: (float(m.taux_long[t]) if t <= FIN_OBSERVE else H["oat"][1]) for t in ans})
     if convention == "part_constante":
@@ -179,7 +182,26 @@ def exogenes(mod, annees, H=None, convention="historique") -> M8.Exogenes:
                      taux_is=pd.Series({t: float(M8.S.taux_is().get(t, 25.83)) for t in ans}),
                      prestations_volume=prol(obs.prestations_volume.dropna(), g_pr),
                      autres_depenses_pib=obs.autres_depenses_pib, fermeture_offre=M8.RHO_DEFAUT)
+    if POSTES_2026_PROLONGES:
+        ad = obs.autres_depenses_pib.copy()
+        for t in ans:
+            if t > FIN_OBSERVE:
+                ad[t] = float(ad[FIN_OBSERVE])
+        ex.autres_depenses_pib = ad.sort_index()
+    if TAUX_COURT_OBSERVE:
+        ex.taux_court = taux_court_observe_reference(ans)
     return ex
+
+
+def taux_court_observe_reference(ans) -> pd.Series:
+    """Chantier B (option TAUX_COURT_OBSERVE) : Euribor 3 mois observé (Eurostat irt_st_a, zone euro) jusqu'en 2025,
+    moyenne des mois observés de 2026, puis dernier mois observé maintenu (même convention que m24, `tc0` « observe »)."""
+    import m17_dette as D
+    import m23_regimes as G
+    moy26, (_mois, dernier) = G._taux_court_observe()
+    _lt, st = D.taux_observes()
+    return pd.Series({t: (float(st[t]) if t <= FIN_OBSERVE and t in st.index else (moy26 if t == 2026 else dernier))
+                      for t in ans}).sort_index()
 
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -310,6 +332,24 @@ def indice_besoins_age(ans) -> dict:
     return out
 PERSISTANCE_ECART_OAT = 0.5
 
+# Chantier B (déc. 2026), options désactivées par défaut (les configurations p6 à p8 restent identiques au bit près) :
+#  - OAT_LOT1_HISTORIQUE : erreur de la trajectoire « lot1 » — `trajectoire_oat_lot1` ne renvoie que les années ≥ 2026 ;
+#    la série `taux_long` des exogènes commence donc en 2026 et M8 (`ex.taux_long.get(t, ex.taux_long.iloc[-1])`) prend
+#    pour 2023-2025 le taux de 2047 (4,17 %) au lieu des taux observés (2,99 / 2,97 / 3,35 %) : émissions 2023-2025 trop
+#    chères (coupons fixes jusqu'à 50 ans), taux des crédits et coût du capital faux sur les années calées. True : années
+#    ≤ FIN_OBSERVE ajoutées (taux observés, comme dans la trajectoire « gel »).
+#  - TAUX_COURT_OBSERVE : taux à 3 mois de la référence observé (≤ 2025), moyenne 2026, puis dernier mois, au lieu de
+#    « OAT − écart moyen 2018-2022 (0,76 pt) » sur les années non pilotées par la règle de la BCE (≤ 2026).
+#  - POSTES_2026_PROLONGES : les « autres dépenses » (subventions, investissement, autres transferts ; part du PIB)
+#    observées s'arrêtent en 2025 ; M8 reprend ensuite la part de l'année de base 2022 (12,65 % du PIB, bouclier
+#    tarifaire compris) au lieu de 11,63 % en 2025 (+1,0 pt en 2026), et le terme de calage des dépenses repart de zéro
+#    en 2026 (−1,05 pt en 2025) ; le calage des recettes sur le solde du FMI 2026 absorbe les deux (+2,1 pts). Le solde
+#    est inchangé mais les recettes et les dépenses de 2026 et après sont surévaluées d'environ 2 points de PIB.
+#    True : part de 2025 maintenue et terme de calage des dépenses de 2025 reconduit en 2026.
+OAT_LOT1_HISTORIQUE = False
+TAUX_COURT_OBSERVE = False
+POSTES_2026_PROLONGES = False
+
 
 def trajectoire_oat_lot1(ans) -> dict:
     import json as _json
@@ -348,7 +388,8 @@ def caler(mod, ex, annees, H, iterations=7, journal=print):
             break
         ci = cibles[t]
         for k in cal:
-            cal[k][t] = cal[k].get(t - 1, 0.0) if ((t > ANNEE_FMI and k in ("recettes", "depenses")) or (t > FIN_OBSERVE and k in CLES_NIVEAU)) else 0.0
+            cal[k][t] = cal[k].get(t - 1, 0.0) if ((t > ANNEE_FMI and k in ("recettes", "depenses")) or (t > FIN_OBSERVE and k in CLES_NIVEAU)
+                                                   or (POSTES_2026_PROLONGES and t == ANNEE_FMI and k == "depenses")) else 0.0
         for it in range(iterations + (8 if t <= FIN_OBSERVE else 4)):
             r = mod.simuler(range(mod.B + 1, t + 1), ex, reprise=etat_prec)
             s = r.loc[t]
@@ -451,6 +492,12 @@ def compte_reference(mod, annees, journal=print, convention="historique"):
         spec_txt += f"|oat={TRAJECTOIRE_OAT}|persistance={PERSISTANCE_ECART_OAT}"
     if VIEILLISSEMENT_REFERENCE:
         spec_txt += f"|vieillissement={PART_EDUC_SANTE_CONSO_PUBLIQUE}"
+    if OAT_LOT1_HISTORIQUE:                              # chantier B : options désactivées par défaut
+        spec_txt += "|oat_historique"
+    if TAUX_COURT_OBSERVE:
+        spec_txt += "|taux_court_observe"
+    if POSTES_2026_PROLONGES:
+        spec_txt += "|postes_2026"
     cle = (mod.B, max(annees), spec_txt)
     if cle in _CACHE:
         return _CACHE[cle]

@@ -1,0 +1,88 @@
+{
+ "inflation_mondiale_+1pt": {
+  "2031": {
+   "inflation_conso_pt": 0.5454732291426623,
+   "salaire_reel_%": -1.1214472221425802,
+   "productivite_par_tete_%": 0.07887801452959309,
+   "salaire_reel_relatif_productivite_%": -1.2003252366721733,
+   "chomage_pt": -0.07923222911387917,
+   "pib_%": 0.16553653725768225,
+   "dette_pt": 0.15390771869977016
+  },
+  "2036": {
+   "inflation_conso_pt": 0.7776394914903204,
+   "salaire_reel_%": -2.4575547415281194,
+   "productivite_par_tete_%": 0.10578015280602315,
+   "salaire_reel_relatif_productivite_%": -2.5633348943341425,
+   "chomage_pt": -0.14263706403947474,
+   "pib_%": 0.2631864926395666,
+   "dette_pt": 2.4191994691147443
+  },
+  "2041": {
+   "inflation_conso_pt": 0.99900384875539,
+   "salaire_reel_%": -3.669355545043531,
+   "productivite_par_tete_%": 0.14005780196466588,
+   "salaire_reel_relatif_productivite_%": -3.809413347008197,
+   "chomage_pt": -0.11996894153942783,
+   "pib_%": 0.2729829163305997,
+   "dette_pt": 7.408766151563299
+  },
+  "2046": {
+   "inflation_conso_pt": 0.9596310530508183,
+   "salaire_reel_%": -4.5745084073042745,
+   "productivite_par_tete_%": 0.1869305520560971,
+   "salaire_reel_relatif_productivite_%": -4.761438959360372,
+   "chomage_pt": 0.02109751496560719,
+   "pib_%": 0.16367252054487746,
+   "dette_pt": 16.6301874763206
+  }
+ },
+ "croissance_productivite_+0.1pt": {
+  "2031": {
+   "inflation_conso_pt": -0.07876099838274205,
+   "salaire_reel_%": 0.4005078387019449,
+   "productivite_par_tete_%": 0.5558233697518844,
+   "salaire_reel_relatif_productivite_%": -0.1553155310499395,
+   "chomage_pt": 0.40346892697879966,
+   "pib_%": 0.11413508849806853,
+   "dette_pt": 0.8712768381224691
+  },
+  "2036": {
+   "inflation_conso_pt": -0.07463161332743155,
+   "salaire_reel_%": 0.9594820005356263,
+   "productivite_par_tete_%": 1.2643787374578608,
+   "salaire_reel_relatif_productivite_%": -0.3048967369222345,
+   "chomage_pt": 0.7312647983870431,
+   "pib_%": 0.45630879739597674,
+   "dette_pt": 2.5054443145470486
+  },
+  "2041": {
+   "inflation_conso_pt": -0.039493882470479844,
+   "salaire_reel_%": 1.50619689361451,
+   "productivite_par_tete_%": 1.9723515230529287,
+   "salaire_reel_relatif_productivite_%": -0.4661546294384186,
+   "chomage_pt": 1.003663425888691,
+   "pib_%": 0.8601479434287018,
+   "dette_pt": 5.067117226939416
+  },
+  "2046": {
+   "inflation_conso_pt": -0.049909653659453365,
+   "salaire_reel_%": 2.0762480091465063,
+   "productivite_par_tete_%": 2.729137348118904,
+   "salaire_reel_relatif_productivite_%": -0.652889338972398,
+   "chomage_pt": 1.251803531189454,
+   "pib_%": 1.3405512112727003,
+   "dette_pt": 9.478390552038462
+  }
+ },
+ "prediction_regime_permanent": {
+  "par_pt_inflation_%": -5.890149316069334,
+  "par_0.1pt_productivite_%": -0.5823185828140054,
+  "coefficients": {
+   "const": -0.03160700672825606,
+   "dlpc": 0.19481323754307228,
+   "dlprod": 0.20396718443903683,
+   "ecm_c_1": -0.1367005689075217
+  }
+ }
+}

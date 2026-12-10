@@ -1,0 +1,87 @@
+{
+ "niveau_+1%": {
+  "2030": {
+   "productivite_transmise_%": 1.0,
+   "d_ln_pot_par_emploi_struct_%": 1.0671260321876375,
+   "ratio_pot": 1.0671260321876375,
+   "d_ln_pib_par_emploi_%": 1.2998905610078104,
+   "ratio_obs": 1.2998905610078104,
+   "d_ln_K_%": 0.05181049862885581,
+   "d_ln_pot_%": 1.0671260321876317,
+   "dette_pt": 2.16063029998503
+  },
+  "2036": {
+   "productivite_transmise_%": 1.0,
+   "d_ln_pot_par_emploi_struct_%": 1.2466095346681527,
+   "ratio_pot": 1.2466095346681527,
+   "d_ln_pib_par_emploi_%": 1.4599454473791518,
+   "ratio_obs": 1.4599454473791518,
+   "d_ln_K_%": 0.36655226361003657,
+   "d_ln_pot_%": 1.2466095346681483,
+   "dette_pt": 3.2839987552554533
+  },
+  "2041": {
+   "productivite_transmise_%": 1.0,
+   "d_ln_pot_par_emploi_struct_%": 1.320498077809873,
+   "ratio_pot": 1.320498077809873,
+   "d_ln_pib_par_emploi_%": 1.4794217519058073,
+   "ratio_obs": 1.4794217519058073,
+   "d_ln_K_%": 0.5726475654538631,
+   "d_ln_pot_%": 1.3204980778098803,
+   "dette_pt": 4.491275519082052
+  },
+  "2046": {
+   "productivite_transmise_%": 1.0,
+   "d_ln_pot_par_emploi_struct_%": 1.3669696172062373,
+   "ratio_pot": 1.3669696172062373,
+   "d_ln_pib_par_emploi_%": 1.5287602346785611,
+   "ratio_obs": 1.5287602346785611,
+   "d_ln_K_%": 0.7170221803532912,
+   "d_ln_pot_%": 1.366969617206243,
+   "dette_pt": 6.682406735385996
+  }
+ },
+ "education_+10pts": {
+  "2030": {
+   "productivite_transmise_%": 0.06771010402495868,
+   "d_ln_pot_par_emploi_struct_%": 0.06694429533613544,
+   "ratio_pot": 0.9886898905288795,
+   "d_ln_pib_par_emploi_%": 0.047495061631597224,
+   "ratio_obs": 0.7014471815622972,
+   "d_ln_K_%": 0.0,
+   "d_ln_pot_%": 0.06694429533613998,
+   "dette_pt": 0.05251645317915177
+  },
+  "2036": {
+   "productivite_transmise_%": 0.510807585525881,
+   "d_ln_pot_par_emploi_struct_%": 0.5421717410841964,
+   "ratio_pot": 1.06140111550228,
+   "d_ln_pib_par_emploi_%": 0.6010822394549642,
+   "ratio_obs": 1.1767292743629574,
+   "d_ln_K_%": 0.03589934247691321,
+   "d_ln_pot_%": 0.5421717410842144,
+   "dette_pt": 1.1086419969184362
+  },
+  "2041": {
+   "productivite_transmise_%": 0.918921012944195,
+   "d_ln_pot_par_emploi_struct_%": 1.0258540624008106,
+   "ratio_pot": 1.1163680533477032,
+   "d_ln_pib_par_emploi_%": 1.1640988389289397,
+   "ratio_obs": 1.2668105555658178,
+   "d_ln_K_%": 0.15652942132440256,
+   "d_ln_pot_%": 1.0258540624008279,
+   "dette_pt": 2.7991181008015644
+  },
+  "2046": {
+   "productivite_transmise_%": 1.3432149094617072,
+   "d_ln_pot_par_emploi_struct_%": 1.5527436188756738,
+   "ratio_pot": 1.155990458368226,
+   "d_ln_pib_par_emploi_%": 1.7845930495467677,
+   "ratio_obs": 1.3285983032022348,
+   "d_ln_K_%": 0.34310357992884083,
+   "d_ln_pot_%": 1.5527436188756678,
+   "dette_pt": 5.7355694836994076
+  }
+ },
+ "ratio_theorique_long_terme_PGF": 1.5384615384615383
+}

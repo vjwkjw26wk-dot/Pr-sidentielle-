@@ -73,6 +73,8 @@ class RegleBudgetaire:
     d_recettes_ref: dict | None = None     # taux de prélèvement de la référence sans règle (C1 : mesures en recettes)
     d_clause_max: int = 2                  # lot 2 : durée maximale de la clause de récession (années consécutives) [H]
     d_clause_ancienne: bool = False        # True : clause v4.0 (toute baisse du PIB réel, sans report) — contrôle
+    d_report: bool = False                 # audit E (E-A4) : report explicite de l'effort (double compte avec la règle intégrale)
+    d_clause_repos: int = 3                # audit E (E-A1) : années hors clause avant un nouvel épisode [H]
 
     def __post_init__(self):
         assert self.type in ("aucune", "stabilisation", "ajustement", "regle_or_D"), self.type
@@ -258,7 +260,14 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                   # colinéaires ; le niveau nominal ne dépendait que de l'indexation et de la courbe de Phillips) ; γ
                   # recalibré pour que β = γ/λ = 0,018 (Mésange) avec λ (W4) ≈ −0,137
                   "p8": lambda: (M8.configurer_phase4(marche_travail="ws", salaires="cible_conso"), setattr(E, "PHILLIPS", PHILLIPS_W4),
-                                 setattr(RF, "TRAJECTOIRE_OAT", "lot1"), setattr(RF, "VIEILLISSEMENT_REFERENCE", True))}
+                                 setattr(RF, "TRAJECTOIRE_OAT", "lot1"), setattr(RF, "VIEILLISSEMENT_REFERENCE", True)),
+                  # p9 (lot 2, chantier A, L2-02) = p8 + absorption des chocs d'offre (M8.OPTIONS_A) : choc de productivité
+                  # traité comme un choc d'efficience du travail (cohérent avec la demande de travail CES et le potentiel),
+                  # cible de capital sur la production anticipée et consommation sur le revenu permanent (écart d'offre non
+                  # réalisé, nul face à un choc de demande). Même référence calibrée que p8 (options hors clé du cache).
+                  "p9": lambda: (M8.configurer_phase4(marche_travail="ws", salaires="cible_conso", **M8.OPTIONS_A),
+                                 setattr(E, "PHILLIPS", PHILLIPS_W4), setattr(RF, "TRAJECTOIRE_OAT", "lot1"),
+                                 setattr(RF, "VIEILLISSEMENT_REFERENCE", True))}
 
 
 class Environnement:
@@ -285,7 +294,7 @@ class Environnement:
         env = cls(conf, convention, mod, R, fin)
         RF.TRAJECTOIRE_OAT = "gel"                       # lot 1 : l'option n'agit que sur le calibrage (pas de fuite)
         RF.VIEILLISSEMENT_REFERENCE = False
-        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8"):
+        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8", "p9"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)
@@ -412,19 +421,30 @@ class AppliqueurBudgetaire:
         conj = (gap_a - gap_p < -1.0) or ((a - 1 in h.index) and float(h.pib[a]) < float(h.pib[a - 1]) and gap_a < -1.0)
         if r.d_clause_ancienne:
             conj = (a - 1 in h.index) and (float(h.pib[a]) < float(h.pib[a - 1]) or gap_a - gap_p < -1.0)
-        st.setdefault("report", 0.0); st.setdefault("n_clause", 0)
-        recession = conj and st["n_clause"] < r.d_clause_max and de > 0
+        # Lot 2 (audit E, 10 déc.) : la règle est intégrale (l'effort réagit au niveau de l'écart à la contrainte) : une
+        # année de clause est rattrapée d'elle-même ensuite ; le report explicite faisait double compte (E-A4) et se
+        # perdait à l'écrêtement (E-A2, E-A3). Il n'est gardé qu'en option (d_report). La clause dure au plus
+        # d_clause_max années consécutives, puis ne peut se réarmer qu'après d_clause_repos années hors clause (E-A1 :
+        # sinon l'effort, qui creuse lui-même l'écart de production, réarmait la clause une année sur trois).
+        st.setdefault("report", 0.0); st.setdefault("n_clause", 0); st.setdefault("repos", 0)
+        recession = conj and st["n_clause"] < r.d_clause_max and st["repos"] == 0 and de > 0
         if recession:
-            st["report"] += de if not r.d_clause_ancienne else 0.0
+            st["report"] += de if (r.d_report and not r.d_clause_ancienne) else 0.0
             st["n_clause"] += 1
             de = 0.0
         else:
+            if st["n_clause"] > 0:
+                st["repos"] = r.d_clause_repos
+            elif st["repos"] > 0:
+                st["repos"] -= 1
             st["n_clause"] = 0
             if st["report"] > 0 and not conj:
-                rattr = min(st["report"], st["report_init"] / 3 if st.get("report_init") else st["report"] / 3)
-                st.setdefault("report_init", st["report"])
-                de = min(de + rattr, r.d_plafond_effort) if de >= 0 else de + rattr
-                st["report"] -= rattr
+                if not st.get("report_init"):
+                    st["report_init"] = st["report"]
+                rattr = min(st["report"], st["report_init"] / 3)
+                de_new = min(de + rattr, r.d_plafond_effort) if de >= 0 else de + rattr
+                st["report"] -= de_new - de                     # seulement ce qui a été effectivement rattrapé
+                de = de_new
                 if st["report"] <= 1e-9:
                     st["report"], st["report_init"] = 0.0, None
         e = max(e_prec + de, 0.0)

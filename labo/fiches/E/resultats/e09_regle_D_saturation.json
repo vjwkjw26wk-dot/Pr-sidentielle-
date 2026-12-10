@@ -1,0 +1,44 @@
+{
+ "p5_plafond_0.6": {
+  "effort_2046": 11.4,
+  "rapport_effort_plafond": 19.0,
+  "annees_au_plafond_2028_2046": 19,
+  "dette_2046": 207.1,
+  "chomage_2046": 12.11
+ },
+ "p5_plafond_0.8": {
+  "effort_2046": 15.2,
+  "rapport_effort_plafond": 19.0,
+  "annees_au_plafond_2028_2046": 19,
+  "dette_2046": 189.0,
+  "chomage_2046": 13.75
+ },
+ "p5_plafond_1.2": {
+  "effort_2046": 19.876,
+  "rapport_effort_plafond": 16.56,
+  "annees_au_plafond_2028_2046": 13,
+  "dette_2046": 161.3,
+  "chomage_2046": 15.71
+ },
+ "p8_plafond_0.6": {
+  "effort_2046": 11.4,
+  "rapport_effort_plafond": 19.0,
+  "annees_au_plafond_2028_2046": 19,
+  "dette_2046": 192.7,
+  "chomage_2046": 12.27
+ },
+ "p8_plafond_0.8": {
+  "effort_2046": 15.2,
+  "rapport_effort_plafond": 19.0,
+  "annees_au_plafond_2028_2046": 19,
+  "dette_2046": 166.8,
+  "chomage_2046": 13.96
+ },
+ "p8_plafond_1.2": {
+  "effort_2046": 15.489,
+  "rapport_effort_plafond": 12.91,
+  "annees_au_plafond_2028_2046": 9,
+  "dette_2046": 136.2,
+  "chomage_2046": 13.73
+ }
+}

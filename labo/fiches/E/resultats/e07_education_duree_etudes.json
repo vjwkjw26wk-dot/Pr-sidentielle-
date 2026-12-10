@@ -1,0 +1,32 @@
+{
+ "2032": {
+  "emplois_retires_k": 173.88333549122606,
+  "perte_emploi_%": 0.6135588235733412,
+  "gain_productivite_M36_%": 0.2086177379651599,
+  "effet_net_potentiel_%": -0.19019549735751198
+ },
+ "2034": {
+  "emplois_retires_k": 231.84444732163473,
+  "perte_emploi_%": 0.8180784314311218,
+  "gain_productivite_M36_%": 0.3557240614893449,
+  "effet_net_potentiel_%": -0.17602691894088432
+ },
+ "2036": {
+  "emplois_retires_k": 231.84444732163473,
+  "perte_emploi_%": 0.8180784314311218,
+  "gain_productivite_M36_%": 0.5108075855258811,
+  "effet_net_potentiel_%": -0.020943394904348114
+ },
+ "2041": {
+  "emplois_retires_k": 231.84444732163473,
+  "perte_emploi_%": 0.8180784314311218,
+  "gain_productivite_M36_%": 0.918921012944195,
+  "effet_net_potentiel_%": 0.3871700325139658
+ },
+ "2046": {
+  "emplois_retires_k": 231.84444732163473,
+  "perte_emploi_%": 0.8180784314311218,
+  "gain_productivite_M36_%": 1.343214909461707,
+  "effet_net_potentiel_%": 0.8114639290314779
+ }
+}
