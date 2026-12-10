@@ -35,6 +35,7 @@ import pandas as pd
 import m7_equations as E
 import m8_modele as M8
 import m8_reference as RF
+import m9_retraites as R9
 
 INSTRUMENTS = ("conso_publique", "prestations", "impots_menages", "impots_produits")
 # règle d'or D : clés de répartition de l'effort [H] (rapport v4.0, chap. 7)
@@ -267,7 +268,17 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                   # réalisé, nul face à un choc de demande). Même référence calibrée que p8 (options hors clé du cache).
                   "p9": lambda: (M8.configurer_phase4(marche_travail="ws", salaires="cible_conso", **M8.OPTIONS_A),
                                  setattr(E, "PHILLIPS", PHILLIPS_W4), setattr(RF, "TRAJECTOIRE_OAT", "lot1"),
-                                 setattr(RF, "VIEILLISSEMENT_REFERENCE", True))}
+                                 setattr(RF, "VIEILLISSEMENT_REFERENCE", True)),
+                  # p10 (lot 1, 10 déc. 2026, chantier B) = p9 + corrections des finances publiques : OAT observées 2023-2025
+                  # dans la trajectoire lot1, λ de M17 estimé sur la charge d'intérêts publiée 2023-2025, Euribor observé,
+                  # régimes en points (M9 : pension à la liquidation des régimes complémentaires indexée sur les prix).
+                  # Charge d'intérêts 2025 : 2,80 → 2,09 % du PIB (publié 2,20) ; 2026 : 2,59 (PLF 2027 : 2,6).
+                  "p10": lambda: (M8.configurer_phase4(marche_travail="ws", salaires="cible_conso", dette_lambda="observe",
+                                                       **M8.OPTIONS_A),
+                                  setattr(E, "PHILLIPS", PHILLIPS_W4), setattr(RF, "TRAJECTOIRE_OAT", "lot1"),
+                                  setattr(RF, "VIEILLISSEMENT_REFERENCE", True), setattr(RF, "OAT_LOT1_HISTORIQUE", True),
+                                  setattr(RF, "TAUX_COURT_OBSERVE", True),
+                                  setattr(R9, "PART_REGIMES_POINTS", R9.PART_REGIMES_POINTS_DEFAUT))}
 
 
 class Environnement:
@@ -285,6 +296,9 @@ class Environnement:
     @classmethod
     def charger(cls, conf="p4", convention="part_constante", base=2022, fin=2047):
         M8.configurer_v08()
+        M8.SPEC.pop("dette_lambda", None)               # p10 : options du chantier B remises à leur défaut
+        RF.OAT_LOT1_HISTORIQUE = RF.TAUX_COURT_OBSERVE = RF.POSTES_2026_PROLONGES = False
+        R9.PART_REGIMES_POINTS = 0.0
         E.PHILLIPS = E.PHILLIPS_V12
         RF.TRAJECTOIRE_OAT = "gel"
         RF.VIEILLISSEMENT_REFERENCE = False
@@ -294,7 +308,8 @@ class Environnement:
         env = cls(conf, convention, mod, R, fin)
         RF.TRAJECTOIRE_OAT = "gel"                       # lot 1 : l'option n'agit que sur le calibrage (pas de fuite)
         RF.VIEILLISSEMENT_REFERENCE = False
-        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8", "p9"):
+        RF.OAT_LOT1_HISTORIQUE = RF.TAUX_COURT_OBSERVE = RF.POSTES_2026_PROLONGES = False
+        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8", "p9", "p10"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)

@@ -53,6 +53,23 @@ juste besoin, reprise automatique programmée si la limite est atteinte.
 | E, règle D | clause réarmée une année sur trois, report à double compte : corrigés ; référence doc 38 inchangée | corrigé |
 | Non-régression | p5 identique au bit ; programmes v4.0 et règle D de référence inchangés | OK |
 
+### Finances publiques : configuration p10 (10 décembre, soir)
+
+p10 = p9 + corrections du chantier B (OAT et Euribor observés, λ de M17 estimé sur la charge publiée) + régimes de
+retraite en points (M9). Écart de dette 2036 avec la Commission (DSM 2025, 144,0 %), récurrence de Shapley :
+
+| Monde | Dette 2036 | Écart | Taux | Croissance | Inflation | Solde primaire (niveau 2026 / dérive) |
+|---|---|---|---|---|---|---|
+| p8 (avant) | 162,2 | +18,8 | +9,6 | −1,8 | +2,8 | +7,9 (−1,6 / +9,5) |
+| p10, prime endogène | 167,4 | +24,0 | +6,5 | −1,8 | +2,9 | +16,1 (+6,8 / +9,3) |
+| p10, taux exogènes | 163,8 | +20,3 | +3,1 | −1,8 | +2,9 | +15,9 (+6,7 / +9,2) |
+
+Lecture : la charge d'intérêts est désormais juste (2025 : 2,09 % contre 2,20 publié ; 2026 : 2,59 contre 2,6). Le
+niveau du solde primaire 2026 (+6,7 pts) vient du point de départ de la Commission (déficit 2026 ≈ 4,8 %), révisé
+depuis à 5,4 % par le PLF 2027 : ce n'est pas une erreur du modèle. Reste la dérive 2026-2036 (+9,2 : pensions +5,8,
+prestations +2,8, consommation publique +1,5) et la prime souveraine endogène (+3,6 pts en 2036, dette 296 % en 2046
+sans règle) dont la pente estimée est fragile → **arbitrage méthodologique** signalé (registre L1-10).
+
 ## Lot 0 — sécurisation (9 décembre 2026)
 
 **État réel du dépôt.** Dernier commit poussé avant le lot 0 : `cf2b18b` (v3.0, 30 novembre). Les commits de la v4.0

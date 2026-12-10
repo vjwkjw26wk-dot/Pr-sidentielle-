@@ -828,3 +828,61 @@
     par L2-02 (le gain de productivité réduit l'emploi et accroît la dette : +5,7 pts en 2046 pour la politique
     d'éducation, coût de la politique non compté).
   historique: ["2026-12-10 matrice, départs, capital humain"]
+
+- id: L2-02
+  titre: Absorption lente des chocs d'offre par la demande
+  type: mecanisme
+  gravite: majeure
+  priorite: 1
+  statut: en_cours
+  description: >
+    p9 (chantier A) : choc de productivité traité comme un choc d'efficience du travail marchand (l'ancienne convention
+    élevait la productivité par tête de π/(1−σ)), cible de capital sur la production anticipée (θ_K = 1 [H], non
+    identifié : 0,24 ± 1,47), consommation sur le revenu permanent (θ_C = 0,65 [L], estimé 0,67 ± 0,43). Choc de niveau
+    +1 % (R2, 2046) : PIB +1,07 → +0,59 %, emploi −139 → −62 k, dette +6,6 → +1,4 pts ; chocs de demande inchangés.
+    Reste : PIB à 80 % du potentiel après 19 ans et chômage +0,18 pt (fermeture Z lente).
+  historique: ["2026-12-10 p9 intégré (options désactivées par défaut)"]
+
+- id: L1-08
+  titre: Charge d'intérêts 2023-2025 surestimée (série OAT et λ de M17)
+  type: erreur
+  gravite: majeure
+  priorite: 1
+  statut: integre
+  description: >
+    Les années observées manquaient dans la trajectoire OAT « lot1 » et λ (part du portefeuille d'origine) était calé
+    hors charge publiée. p10 : OAT observées, λ estimé sur la charge D41 2023-2025 (0,95 au lieu de 1,26), Euribor observé.
+    Charge 2025 : 2,80 → 2,09 % du PIB (publié 2,20) ; 2026 : 2,59 (PLF 2027 : 2,6). Le déficit 2026 reste calé sur 5,4 %
+    (PLF 2027), d'où un solde primaire 2026 plus dégradé (−2,8 %).
+  historique: ["2026-12-10 p10"]
+
+- id: L1-09
+  titre: Pensions M9 — indexation des régimes en points et dynamique de la pension moyenne
+  type: mecanisme
+  gravite: majeure
+  priorite: 1
+  statut: en_cours
+  description: >
+    M9 faisait suivre aux pensions à la liquidation les salaires pour tous les régimes. Option p10 : 28 % de la masse
+    (régimes en points, DREES) suivent les prix à la liquidation après 2024 [H : règles maintenues]. Effet faible
+    (pension moyenne réelle 0,76 → 0,67 %/an sur 2030-2045 ; dette 2036 −0,2 pt). La pension moyenne réelle de M9 croît
+    encore bien plus vite que celle du COR (0,1 %/an sur 2030-2045) et les retraités de M9 croissent de 0,9 %/an sur
+    2025-2030 (COR : 0,5). Dérive des pensions : +5,8 pts de dette en 2036. À instruire : effets de noria et de
+    composition du COR, salaires portés au compte, fonction publique. Erreur corrigée en passant : tri de la série des
+    salaires de M9 (hors trajectoire M8, la prolongation partait de 1940).
+  historique: ["2026-12-10 option régimes en points"]
+
+- id: L1-10
+  titre: Écart de dette 2036 avec la Commission — décomposition après corrections
+  type: confrontation
+  gravite: moyenne
+  priorite: 2
+  statut: en_cours
+  description: >
+    p10, taux exogènes (comparable au DSM) : 163,8 % contre 144,0 %, écart +20,3 pts = solde primaire +15,9 (dont niveau
+    2026 +6,7 : la Commission partait d'un déficit 2026 d'environ 4,8 %, révisé depuis à 5,4 % par le PLF 2027 ; dérive
+    2026-2036 +9,2, dont pensions +5,8, prestations hors pensions +2,8, consommation publique +1,5), inflation +2,9,
+    taux +3,1, croissance −1,8. La prime souveraine endogène (OLS : 3,1 pb par point de dette au-delà de 90 %) ajoute
+    3,6 pts (167,4 %) et mène à 296 % en 2046 sans règle : la pente est fragile (2SLS : 1,0 ± 1,7 pb) — arbitrage
+    méthodologique à trancher (régime central avec prime endogène ou non).
+  historique: ["2026-12-10"]

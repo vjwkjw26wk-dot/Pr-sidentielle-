@@ -110,7 +110,8 @@ après chaque simulation.
 | p6 | p5 + trajectoire OAT lot1 | lot 1 |
 | p7 | p6 + vieillissement dans la référence | lot 1 |
 | p8 | p7 + cible salariale en prix à la consommation (W4) | **configuration de travail** (avec `regime_lot1("R2")`) |
-| *p9* | *p8 + correction de l'absorption (L2-02)* | *chantier A* |
+| p9 | p8 + absorption des chocs d'offre (L2-02) | lot 2 |
+| p10 | p9 + OAT/Euribor observés, λ M17 estimé, régimes en points (M9) | **configuration de travail proposée** |
 
 ## 6. Tests par niveau (voir `tests/niveaux.py`)
 

@@ -8,6 +8,7 @@ donc la référence est recalibrée, ≈ 4 min) :
   lambda : m8_modele.SPEC["dette_lambda"] = "observe" (λ de M17 estimé sur la charge D41 publiée 2023-2025)
   tc     : m8_reference.TAUX_COURT_OBSERVE = True   (Euribor observé ≤ 2025, moyenne 2026, puis dernier mois)
   postes : m8_reference.POSTES_2026_PROLONGES = True (autres dépenses et calage des dépenses de 2025 reconduits en 2026)
+  points : m9_retraites.PART_REGIMES_POINTS = 0,28 (régimes en points : pension à la liquidation indexée sur les prix)
   origine : aucune correction.
 Un seul environnement par processus (les options de m8_reference ne sont pas remises à zéro par Environnement.charger)."""
 import pathlib, sys, time
@@ -18,7 +19,7 @@ import m8_reference as RF
 import m23_regimes as G
 
 OUT = pathlib.Path(__file__).parent / "resultats"
-CORRECTIONS = ("oat", "lambda", "tc", "postes")
+CORRECTIONS = ("oat", "lambda", "tc", "postes", "points")
 
 
 class _Options:
@@ -35,6 +36,8 @@ class _Options:
         RF.OAT_LOT1_HISTORIQUE = "oat" in self.corr
         RF.TAUX_COURT_OBSERVE = "tc" in self.corr
         RF.POSTES_2026_PROLONGES = "postes" in self.corr
+        import m9_retraites as R9
+        R9.PART_REGIMES_POINTS = R9.PART_REGIMES_POINTS_DEFAUT if "points" in self.corr else 0.0
 
     def __exit__(self, *a):
         RF.OAT_LOT1_HISTORIQUE = RF.TAUX_COURT_OBSERVE = RF.POSTES_2026_PROLONGES = False
@@ -48,7 +51,9 @@ def corrections(code):
 def simuler(conf="p7", code="origine", regime="R0"):
     with _Options(corrections(code)):
         env = G.Environnement.charger(conf, "part_constante")
-    r = G.simuler(env, G.regime_lot1(regime))["trajectoire"]
+    # « R0exo » : mêmes règles budgétaires, taux exogènes (pas de règle BCE ni de prime souveraine endogène)
+    reg = G.regime(regime[:-3]) if regime.endswith("exo") else G.regime_lot1(regime)
+    r = G.simuler(env, reg)["trajectoire"]
     ex = env.R["exogenes"]
     for k in ("recettes", "depenses", "dette"):
         r["calage_" + k] = pd.Series({t: float(ex.calage[k].get(t, float("nan"))) for t in r.index})

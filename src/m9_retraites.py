@@ -53,6 +53,15 @@ TRANCHES = [(55, 59), (60, 64), (65, 69), (70, 74)]
 # l'invalidité. L'écart de masse des pensions dû à une réforme d'âge est donc multiplié par 0,55 (moyenne des deux
 # rapports). Les effets sur l'activité ne sont pas modifiés (validés hors échantillon, 2020-2025).
 COEF_PENSION_MARGINALE = 0.55
+# Lot 1 (10 déc. 2026, écart aux projections du COR) : part de la masse des pensions de droit direct servie par des
+# régimes en points dont la valeur de service suit les prix et le prix d'achat les salaires (Agirc-Arrco, Ircantec,
+# RAFP). Plus de 100 Md€ sur ≈ 360 Md€ (DREES, « Les retraités et les retraites », éd. 2025) [D, ordre de grandeur].
+# Avec ces règles, le nombre de points acquis par année de carrière est constant en termes réels et la pension à la
+# liquidation suit les prix, non les salaires : le rendement baisse au rythme du salaire réel [H : règles maintenues,
+# sans pilotage ultérieur]. 0 = convention antérieure (toutes les pensions à la liquidation suivent les salaires).
+PART_REGIMES_POINTS = 0.0
+PART_REGIMES_POINTS_DEFAUT = 0.28
+ANNEE_REGLES_POINTS = 2024   # dernière année observée : la règle ne s'applique qu'aux liquidations postérieures
 
 # ------------------------------------------------------------------------------------------------------------------
 # Durée d'assurance requise et groupes de départ anticipé (finalisation, 24-25 novembre 2026)
@@ -380,7 +389,7 @@ class Pensions:
         for t in range(1994, 1939, -1):
             infl = (pc[t + 1] / pc[t]) if (t >= 1980 and t + 1 in pc.index) else 1.03
             sal[t] = sal[t + 1] / (1.01 * infl)
-        self.salaire = pd.Series(sal)
+        self.salaire = pd.Series(sal).sort_index()   # 10 déc. : tri (iloc[-1] renvoyait 1940 hors trajectoire M8)
         # indice des prix à la consommation hors tabac (Insee, base 2015, moyenne annuelle ; règle légale de
         # revalorisation des pensions) ; avant 1990 : prix de la consommation des comptes nationaux, raccordés
         ipc = S.bdm("001763852")
@@ -449,6 +458,10 @@ class Pensions:
                 tl = int(round(g + aod(g, regle)))
                 tl = min(tl, t)
                 sal = self._salaire_reference(tl, salaires, prix)
+                if PART_REGIMES_POINTS and tl > ANNEE_REGLES_POINTS:
+                    pp0 = (lambda a: prix.get(a, self._prix(a))) if prix is not None else self._prix
+                    sal_p = self._salaire_reference(ANNEE_REGLES_POINTS, salaires, prix) * pp0(tl) / pp0(ANNEE_REGLES_POINTS)
+                    sal = (1 - PART_REGIMES_POINTS) * sal + PART_REGIMES_POINTS * sal_p
                 # revalorisation au 1er janvier sur l'inflation de l'année précédente : indice des prix décalé d'un an
                 pp = (lambda a: prix.get(a, self._prix(a))) if prix is not None else self._prix
                 pa = pp(t - 1) / pp(tl - 1)

@@ -498,6 +498,9 @@ def compte_reference(mod, annees, journal=print, convention="historique"):
         spec_txt += "|taux_court_observe"
     if POSTES_2026_PROLONGES:
         spec_txt += "|postes_2026"
+    import m9_retraites as _R9
+    if _R9.PART_REGIMES_POINTS:
+        spec_txt += f"|points={_R9.PART_REGIMES_POINTS}"
     cle = (mod.B, max(annees), spec_txt)
     if cle in _CACHE:
         return _CACHE[cle]
