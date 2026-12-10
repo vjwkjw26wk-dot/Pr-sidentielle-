@@ -70,6 +70,21 @@ depuis à 5,4 % par le PLF 2027 : ce n'est pas une erreur du modèle. Reste la d
 prestations +2,8, consommation publique +1,5) et la prime souveraine endogène (+3,6 pts en 2036, dette 296 % en 2046
 sans règle) dont la pente estimée est fragile → **arbitrage méthodologique** signalé (registre L1-10).
 
+### Prime souveraine : scénarios retenus (arbitrage du 10 décembre, option 2)
+
+`G.regime_central(code, prime)` ; `regime_lot1` et les résultats historiques sont inchangés. Référence p10 :
+
+| Scénario | Pente / solde (pb/pt) | Dette 2036 R0 / R2 | Dette 2046 R0 / R2 |
+|---|---|---|---|
+| sans prime | 0 / 0 | 163,8 / 154,7 | 248 / 203 |
+| **centrale** | 1,0 / −13,7 (2SLS) | 166,8 / 156,7 | 280 / 218 |
+| haute | 2,7 / −13,7 | 168,6 / 158,2 | 310 / 236 |
+| historique (lot 1) | 3,1 / −4,0 | 167,4 / 157,6 | 296 / 232 |
+
+Programmes (R2, écart de dette 2036 / 2046, centrale) : Mélenchon −4,2 / +10,8 ; Philippe +7,0 / +13,7 ; Le Pen
++8,5 / +17,7. Activité insensible au scénario ; classement 2036 stable ; en 2046 Philippe passe devant Mélenchon sans
+prime. Détail : `labo/fiches/L1/resultats/l109_scenarios_prime.md`, registre L1-11.
+
 ## Lot 0 — sécurisation (9 décembre 2026)
 
 **État réel du dépôt.** Dernier commit poussé avant le lot 0 : `cf2b18b` (v3.0, 30 novembre). Les commits de la v4.0

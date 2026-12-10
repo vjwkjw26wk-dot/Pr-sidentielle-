@@ -886,3 +886,23 @@
     3,6 pts (167,4 %) et mène à 296 % en 2046 sans règle : la pente est fragile (2SLS : 1,0 ± 1,7 pb) — arbitrage
     méthodologique à trancher (régime central avec prime endogène ou non).
   historique: ["2026-12-10"]
+
+- id: L1-11
+  titre: Prime souveraine — scénarios retenus (arbitrage du 10 déc. 2026) et vérifications
+  type: hypothese
+  gravite: majeure
+  priorite: 1
+  statut: integre
+  description: >
+    regime_central(code, prime) : « centrale » 1,0 pb/pt au-delà de 90 % avec le terme de solde de la MÊME estimation
+    (2SLS panel complet : −13,7 pb/pt) ; « haute » 2,7 pb/pt (borne haute) ; « aucune » ; contrôles « centrale_solde_hc »
+    (spécification mixte, solde −4,0) et « historique » (= regime_lot1, inchangé). La 2SLS hors crise donne 3,5 pb/pt et
+    un solde de −4,2 : pente et solde doivent rester appariés. Vérifications (l109, M17) : (1) transmission — la prime
+    porte sur l'OAT 10 ans ; la courbe M17 (interpolation en log-maturité depuis le 3 mois) en transmet 56 % à 2 ans, 84 %
+    à 5 ans, 0 aux BTF ; choc permanent : taux apparent +0,44 pt à 5 ans et +0,82 à 20 ans (courbe entière : +0,58 /
+    +0,96 ; règle AFT reproduite) ; dans la référence R0 centrale, 46 % (2036) puis 57 % (2046) de la hausse de l'OAT
+    passe au taux apparent. (2) Pas de double compte : la prime est en écart au niveau de 2026 (l'écart structurel 2025
+    reste dans la trajectoire OAT) et les écarts de programmes se mesurent au sein du même scénario. (3) Stabilité :
+    PIB, emploi et RDB des programmes quasi insensibles ; écarts de dette 2036 stables (classement inchangé) ; en 2046
+    l'écart de dette varie de 5 à 10 pts selon le scénario et le classement Philippe/Mélenchon s'inverse sans prime.
+  historique: ["2026-12-10 l108, l109"]

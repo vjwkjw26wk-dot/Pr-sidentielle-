@@ -199,6 +199,29 @@ def regime_lot1(code: str = "R2", fisher: bool = False, **kw) -> Regime:
     return regime(code, monetaire={"type": "bce", "prime": "seuil_estime", "fisher": fisher}, **kw)
 
 
+# Lot 1 (10 déc. 2026, arbitrage de Jean : option 2) : scénarios de prime souveraine. Spécifications cohérentes (pente
+# au-delà du seuil et terme de solde issus de la MÊME estimation, labo/fiches/L1/l108_prime_2sls_hors_crise.py) :
+#  "centrale"   : 2SLS, panel complet (dette instrumentée par t−3) : 1,0 pb/pt au-delà de 90 %, solde −13,7 pb/pt [E] ;
+#  "haute"      : borne haute de la pente 2SLS (1,0 + 1,7 = 2,7 pb/pt), même terme de solde [E, borne] ;
+#  "centrale_solde_hc" : 1,0 pb/pt avec le terme de solde hors crise (−4,0) — spécification mixte, contrôle ;
+#  "historique" : OLS hors crise (3,1 pb/pt, solde −4,0) = regime_lot1 par défaut (résultats lot 1 inchangés) ;
+#  "aucune"     : sans prime endogène (règle de la BCE conservée) — isole l'effet propre du mécanisme.
+# La 2SLS hors crise donne 3,5 pb/pt (solde −4,2) : la pente basse du panel complet a pour contrepartie un canal du solde
+# trois fois plus fort ; les deux coefficients doivent rester appariés (pas de double compte ni d'omission).
+SCENARIOS_PRIME = {"centrale": {"prime_dette": 0.0, "prime_dette_sup": 0.010, "prime_solde": -0.1366},
+                   "haute": {"prime_dette": 0.0, "prime_dette_sup": 0.027, "prime_solde": -0.1366},
+                   "centrale_solde_hc": {"prime_dette": 0.0, "prime_dette_sup": 0.010, "prime_solde": -0.0403},
+                   "historique": {}}
+
+
+def regime_central(code: str = "R2", prime: str = "centrale", **kw) -> Regime:
+    """Régime central après l'arbitrage du 10 déc. 2026 : regime_lot1 avec le scénario de prime `prime`
+    (SCENARIOS_PRIME ou "aucune")."""
+    if prime == "aucune":
+        return regime(code, monetaire={"type": "bce", "prime": "aucune"}, **kw)
+    return regime(code, monetaire={"type": "bce", "prime": "seuil_estime", **SCENARIOS_PRIME[prime]}, **kw)
+
+
 REGIME_PRINCIPAL = "R2"
 # refonte v2 : vitesse de la fermeture des variantes sur l'écart de chômage au chômage structurel endogène (part de l'écart
 # résorbée par an) [C] : calibrée sur les profils de Mésange 2017 (labo/fiches/MAC/calibrage_rho.md) — 0,10 reproduit le
