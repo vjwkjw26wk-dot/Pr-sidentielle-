@@ -1,0 +1,66 @@
+# Chantier C4 (effets de richesse et transmission des taux, 11 déc. 2026) — entrées proposées pour
+# labo/registre_lacunes.yaml (même format). Rapport : labo/fiches/C4/RAPPORT.md ; module : src/m42_finance.py
+# (mécanisme finance_v1, configuration pC4) ; tests : tests/test_C4_finance.py.
+
+- id: C4-01
+  titre: Patrimoine des ménages, effet de richesse et taux réel en niveau dans la consommation (finance_v1)
+  type: mecanisme
+  gravite: majeure
+  priorite: 1
+  statut: teste
+  description: >
+    Stocks de patrimoine financier net et immobilier (comptes de patrimoine, Eurostat nasa_10_f_bs / nama_10_nfa_bs,
+    S14_S15, 2025 : 5 344 et 9 646 Md€), accumulés par la capacité de financement, l'investissement en logement et les
+    prix d'actifs (actions : −5 % par point de taux réel long [L/H] ; prix immobiliers / revenu : −0,10 par point de
+    taux réel des crédits [E], ajustement 0,11/an [E]). Cible de long terme de la consommation : PMC financière 0,02 [E
+    0,027, t = 2,7 ; L 0,01-0,03], immobilière 0 [E −0,007 ; L ≈ 0], taux réel des crédits en niveau −0,2 %/pt [L], en
+    écart à la référence du même régime (référence inchangée, identité 0,0). Effet : choc Euribor +1 pt, PIB à 2-4 ans
+    −0,07 à −0,095 % (pC1 : −0,06 à −0,07) ; OAT +1 pt −0,06 à −0,08 % (pC1 : ≈ 0). Ne fournit pas de force de rappel
+    vers l'équilibre (Pigou trop faible ; le canal du taux réel amplifie les chocs de demande en union monétaire).
+  test_falsification: "tests/test_C4_finance.py ; labo/fiches/C4/c4_chocs.py (4 configurations × 7 chocs)"
+  cible_externe: "Mésange / FR-BDF : PIB −0,2 à −0,5 % à 2-4 ans pour +1 pt de taux (repère E-B1) — NON ATTEINT"
+  depend_de: [Z2-06, V2-06, C4-02, C4-03]
+  historique: ["2026-12-11 chantier C4 : implémenté (pC4), testé"]
+
+- id: C4-02
+  titre: Investissement en logement insensible aux taux (crochet dIm manquant)
+  type: simplification
+  gravite: majeure
+  priorite: 1
+  statut: ouverte
+  description: >
+    L'équation de logement de M8 ne dépend que du revenu réel. Premier canal des taux dans Mésange/FR-BDF. Crochet
+    proposé (labo/propositions/C4_crochets.md) ; implémentation C4 prête (m42_finance._dIm, ε = 3 %/pt [L, NV]).
+    Calcul de bord : ≈ −0,1 % de PIB supplémentaire pour +1 pt d'Euribor à 3 ans.
+  test_falsification: "après ajout du crochet : c4_chocs.py, PIB 2030 du choc Euribor ≤ −0,15 %"
+  cible_externe: "Mésange 2017, FR-BDF (variantes de taux) [NV]"
+  historique: ["2026-12-11 chantier C4 : proposition"]
+
+- id: C4-03
+  titre: Transmission des taux de marché aux taux privés — ré-estimation mensuelle et coût composite des SNF
+  type: calibration
+  gravite: moyenne
+  priorite: 2
+  statut: teste
+  description: >
+    MCE mensuelle 2003-2025 (MIR, Euribor, OAT ; BCE) : SNF θ_i 0,71, θ_OAT 0,09 (confirme M24) ; habitat θ_i 0,34,
+    θ_OAT 0,51 (M24 : 0,50 / 0,39), demi-vie ≈ 10 mois ; homogénéité rejetée. Coût de financement des SNF pour le coût
+    d'usage : 67 % crédits (MIR) + 33 % obligations (OAT) [D : F3 718 Md€, crédits IFM 1 474 Md€]. Implémenté par
+    crochet en écart à la référence ; proposition d'intégration dans M24 : labo/propositions/C4_taux.md.
+  test_falsification: "tests/test_C4_finance.py::test_transmission_* ; c4_estimation.py"
+  historique: ["2026-12-11 chantier C4"]
+
+- id: C4-04
+  titre: Coût d'usage du capital en taux réel (Z2-06) — canal pro-cyclique en union monétaire
+  type: anomalie
+  gravite: moyenne
+  priorite: 2
+  statut: teste
+  description: >
+    Le crochet lcu de finance_v1 simule le coût d'usage comme il est estimé dans M7 (taux réel = taux − inflation du
+    prix de la FBCF, prix relatif FBCF/PIB), en écart à la référence. Conséquence : un choc de demande inflationniste
+    baisse le coût réel du capital et relance l'investissement (choc G +1 pt : FBCF 2031 +0,19 % contre +0,05 % en pC1) ;
+    Mélenchon : dette 2046 +13,1 → +10,2 pts. En mode « niveau » (diagnostic), la référence R2 change (PIB 2046 +0,5 %,
+    FBCF +1,5 %) : la calibration de pC1 n'est pas cohérente avec un coût d'usage réel en niveau.
+  test_falsification: "labo/fiches/C4/c4_sensibilite.py (mode_niveau)"
+  historique: ["2026-12-11 chantier C4"]

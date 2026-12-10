@@ -1267,6 +1267,8 @@ class Modele:
                 fbcf_br = sum(I_new[b] / self.hist[b].i[B] * self.hist[b].i_cp[B] for b in BR) * conv_I
                 dIm = (rl["const"] + c_log + rl["dlrdb"] * np.log(rdbr / rdbr1)
                        + ecm("log", rl["ecart_1"] * (np.log(A["Imen"][t - 1]) - np.log(rdbr1))) + _cal(ex, "logement", t))
+                if SPEC["mecanismes"]:                                   # consolidation C (C4) : taux réel et logement
+                    dIm = _crochet("dIm", dIm, locals())
                 Imen = A["Imen"][t - 1] * np.exp(dIm)
                 # FBCF « autres » (APU, ISBLSM, ménages) : l'indice exogène s'applique au total de l'année de base, de sorte que
                 # les mesures (investissement public, logements sociaux) gardent leur montant ; la part des ménages est

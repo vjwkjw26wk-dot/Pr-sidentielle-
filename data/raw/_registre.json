@@ -257,6 +257,30 @@
   "sha256": "3df14c80f69afb76a8c6d1f13cd2fb9e861ba9e162bc1e516c6fb2ed77338b00",
   "url": "https://static.data.gouv.fr/resources/limpot-sur-le-revenu-par-collectivite-territoriale-ircom/20260526-131537/ircom-2025-revenus-2024.zip"
  },
+ "ecb_bsi_fr_credits_snf_encours.csv": {
+  "date": "2026-12-10T22:21:19",
+  "octets": 17006,
+  "sha256": "bb4e1d258020e8d3ad31ec3e05bb827fcfffefad85925606ea854666f255a93c",
+  "url": "https://data-api.ecb.europa.eu/service/data/BSI/M.FR.N.A.A20.A.1.U2.2240.Z01.E?format=csvdata&startPeriod=2024-01"
+ },
+ "ecb_fm_euribor3m_mensuel.csv": {
+  "date": "2026-12-10T22:18:23",
+  "octets": 124618,
+  "sha256": "1e06c100ed8b2e94dcbe01c1afe98ca6fa77ad9908ae0cbca99c571f83da2e7e",
+  "url": "https://data-api.ecb.europa.eu/service/data/FM/M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA?format=csvdata&startPeriod=1999-01"
+ },
+ "ecb_irs_fr_oat10_mensuel.csv": {
+  "date": "2026-12-10T22:18:24",
+  "octets": 137810,
+  "sha256": "56b2c1e84872a86bcecbadd3e83a821ff4a752237943a47753c7c1aa0c879fc0",
+  "url": "https://data-api.ecb.europa.eu/service/data/IRS/M.FR.L.L40.CI.0000.EUR.N.Z?format=csvdata&startPeriod=1995-01"
+ },
+ "ecb_mir_fr_menages_conso.csv": {
+  "date": "2026-12-10T22:18:26",
+  "octets": 175111,
+  "sha256": "d42253fc8b0d2a9683e52f3f1963cb5def5237ea25d55a72087fcd4434096c9d",
+  "url": "https://data-api.ecb.europa.eu/service/data/MIR/M.FR.B.A2B.A.R.A.2250.EUR.N?format=csvdata&startPeriod=2003-01"
+ },
  "ecb_mir_fr_menages_habitat.csv": {
   "date": "2026-11-24T18:31:40",
   "octets": 192156,
@@ -569,6 +593,12 @@
   "sha256": "7e6a9c9fd7a0e4a761c17d2fd756be073f1a2063dd10b53c251dc2a54032af5c",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?format=JSON&geo=FR&geo=EU27_2020&geo=EA20&unit=CLV15_MEUR&unit=CP_MEUR&na_item=B1GQ&na_item=P3_S14&na_item=P3_S13&na_item=P51G&na_item=P6&na_item=P7&na_item=P3&na_item=P5G&sinceTimePeriod=1980"
  },
+ "eurostat_nama_10_nfa_bs_S14S15_FR.json": {
+  "date": "2026-12-10T22:16:30",
+  "octets": 8167,
+  "sha256": "0e21d8f94afdee551a22ec1730c4eba32bbb7909f4f553c19c008ee8a90ecd9c",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_nfa_bs?format=JSON&geo=FR&sector=S14_S15&unit=CP_MEUR&asset10=N1N&asset10=N11N&asset10=N111N&asset10=N2N&asset10=N211N"
+ },
  "eurostat_nama_10_nfa_st_FR.json": {
   "date": "2026-11-23T18:52:14",
   "octets": 31618,
@@ -629,6 +659,12 @@
   "sha256": "00138f71f665280ffae8c71a8fbfec21067ec89df1274c15212ba04ccfd6aa1c",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_f_bs?format=JSON&geo=FR&sector=S11&sector=S14_S15&sector=S13&na_item=F3&na_item=F4&na_item=F5&na_item=F2&unit=MIO_EUR&co_nco=NCO"
  },
+ "eurostat_nasa_10_f_bs_S14S15_FR.json": {
+  "date": "2026-12-10T22:15:56",
+  "octets": 9724,
+  "sha256": "af82d949102c5594c4bce1975fe57a9ed06dbb6b455e4db66f95acad45486938",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_f_bs?format=JSON&geo=FR&sector=S14_S15&co_nco=NCO&unit=MIO_EUR&na_item=F&na_item=F2&na_item=F3&na_item=F4&na_item=F5&na_item=F6&na_item=BF90&finpos=ASS&finpos=LIAB"
+ },
  "eurostat_nasa_10_f_tr_FR.json": {
   "date": "2026-11-23T18:52:17",
   "octets": 8424,
@@ -646,6 +682,12 @@
   "octets": 6708,
   "sha256": "834daa5e58b1bf3789e9829d83d489b9e12c2a63d2d633f501f5f2be9c95fc92",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_nf_tr?format=JSON&geo=FR&unit=CP_MEUR&sector=S11&direct=PAID&direct=RECV&na_item=B2A3G&na_item=D51&na_item=B1G&na_item=P51G&sinceTimePeriod=1995"
+ },
+ "eurostat_nasa_10_nf_tr_S14S15_FR.json": {
+  "date": "2026-12-10T22:16:10",
+  "octets": 11818,
+  "sha256": "389df070be6b6dcf54a3425200de9bb7be168fbdd110d8299c80f10a241f6402",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_nf_tr?format=JSON&geo=FR&sector=S14_S15&unit=CP_MEUR&direct=PAID&direct=RECV&na_item=B6G&na_item=P3&na_item=B8G&na_item=D41&na_item=D4"
  },
  "eurostat_nasa_10_nf_tr_S14_FR.json": {
   "date": "2026-11-23T18:52:20",
@@ -754,6 +796,12 @@
   "octets": 8164,
   "sha256": "5e9bf4ff5e5ece426d0d4455ee6e573dc8f7dad0cbd180fa6f9d43d7a7d452e2",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_aind?format=JSON&lang=en&unit=RCH_A_AVG&coicop=CP00&geo=DE&geo=EA20&geo=FR&geo=IT&geo=ES&geo=BE&geo=NL&geo=AT&geo=PT&geo=IE&geo=FI"
+ },
+ "eurostat_prc_hpi_a_FR.json": {
+  "date": "2026-12-10T22:16:31",
+  "octets": 3859,
+  "sha256": "44d56ad491b6a1972ca545117523689c05ba6187c350ab533b432611f5b287d6",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hpi_a?format=JSON&geo=FR&unit=I15_A_AVG&purchase=TOTAL&purchase=DW_EXST"
  },
  "eurostat_spr_exp_pens_FR.json": {
   "date": "2026-11-23T18:52:23",
