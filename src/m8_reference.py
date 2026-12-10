@@ -488,6 +488,17 @@ def compte_reference(mod, annees, journal=print, convention="historique"):
         spec_txt += f"|phillips={_E.PHILLIPS}"   # v0.9 : la spécification fait partie de la clé
     if convention != "historique":                       # phase 5 : la convention fait partie de la clé
         spec_txt += f"|depense={convention}"
+    # consolidation C (11 déc. 2026) : options de M8 hors clé par défaut, ajoutées seulement quand elles sont actives ;
+    # les mécanismes (modules m40-m42) entrent avec l'empreinte de leur code source
+    for _k in ("interets_detenteurs", "phi_borne_haute", "mecanismes"):
+        if M8.SPEC.get(_k) != M8.SPEC_DEFAUTS_V2.get(_k):
+            spec_txt += f"|{_k}={M8.SPEC.get(_k)}"
+    if M8.SPEC.get("mecanismes"):
+        import hashlib as _hl, pathlib as _pl
+        _src = _pl.Path(__file__).parent
+        _fic = {"commerce": "m40_commerce.py", "travail": "m41_travail.py", "finance": "m42_finance.py"}
+        _fs = sorted({_fic[n.split("_")[0]] for n in M8.SPEC["mecanismes"] if n.split("_")[0] in _fic})
+        spec_txt += "|code_mecanismes=" + _hl.sha256(b"".join((_src / f).read_bytes() for f in _fs)).hexdigest()[:12]
     if TRAJECTOIRE_OAT != "gel":                         # lot 1 : trajectoire de référence des taux
         spec_txt += f"|oat={TRAJECTOIRE_OAT}|persistance={PERSISTANCE_ECART_OAT}"
     if VIEILLISSEMENT_REFERENCE:

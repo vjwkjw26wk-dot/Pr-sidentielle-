@@ -1,0 +1,25 @@
+# Chantier C2 (11 déc. 2026) — entrées proposées au registre des lacunes (format de labo/registre_lacunes.yaml).
+# À recopier par le directeur technique dans labo/propositions/ ou le registre (fichier hors attribution de C2).
+- id: C2-01
+  titre: "Asymétrie des salaires appliquée à l'écart de chômage au lieu des baisses nominales"
+  statut: corrige_en_option   # travail_v1, PARAMS["asymetrie"] = "nominale" (pC2)
+  constat: "Le cœur divise la pente de Phillips par 2 dès que u > u_b ; la référence R2 est au-dessus de u* sur tout l'horizon : pente effective des variantes = moitié de Mésange."
+  correction: "Pente symétrique (β = 0,018) ; amortissement × ASYM des seules baisses nominales notionnelles."
+- id: C2-02
+  titre: "u* asymétrique (Z2-09)"
+  statut: corrige_en_option
+  constat: "u* = Σ/(β·ASYM) quel que soit le signe de Σ ; cotisations −1 pt de PIB : u* −2,93 pt (Mésange −1,51)."
+  correction: "u* = u_b + Σ/β, cohérent avec C2-01 ; cotisations : −1,46 pt."
+- id: C2-03
+  titre: "Transmission de l'offre de travail à l'emploi sans Z encore faible"
+  statut: ouvert
+  constat: "Z neutralisé, −1 % d'actifs : emploi −65 k en 20 ans (cœur −35 k) ; 23 % de l'écart u − u* résorbé (cœur 13 %). Mésange : PIB −0,88 % à long terme."
+  piste: "Canal de compétitivité (C3), cible salariale partiellement en prix de VA (W5 non identifiée), frontière des prix θ_b < 1."
+- id: C2-04
+  titre: "Pente de Phillips non identifiable sur données françaises annuelles"
+  statut: documente
+  constat: "W4 + (u − tendance HP), 1997-2024 : γ = +0,0042 (0,0038) ; en niveau : +0,0018 (0,0032). γ reste calibré sur Mésange (β = 0,018) [L]."
+- id: C2-05
+  titre: "Clé du cache de la référence : mécanismes exclus"
+  statut: a_signaler
+  constat: "SPEC['mecanismes'] est dans SPEC_DEFAUTS_V2, donc hors clé : pC2 réutilise le calage de pC1 (trajectoire resimulée avec travail_v1) ; le code de m41 n'entre pas dans l'empreinte."
