@@ -109,6 +109,11 @@ SPEC = {
     "investissement_cible": "effective",  # "anticipee" : la production de la cible de long terme de l'investissement des
                                   #   branches est la production effective + θ_K × écart d'offre non réalisé (voir
                                   #   Modele._ecart_offre) ; nul face à un choc de demande pur
+    "fermeture_comptable": False, # lot 2 (10 déc. 2026, audit global) : True = le supplément de demande de la fermeture
+                                  #   EN ÉCART À LA RÉFÉRENCE (Zdev, 60 % consommation, 40 % investissement) est attribué aux
+                                  #   secteurs : consommation des ménages (épargne, capacité de financement) et FBCF des
+                                  #   branches marchandes (capital, compte des sociétés). False : demande servie à la
+                                  #   production sans contrepartie dans les comptes d'agents (convention antérieure).
     "conso_revenu": "courant",    # "permanent" : la cible de long terme de la consommation est le revenu réel courant
                                   #   + θ_C × écart d'offre non réalisé (révision du revenu permanent par les ménages non
                                   #   contraints) ; nul face à un choc de demande pur
@@ -116,7 +121,7 @@ SPEC = {
 
 
 # refonte v2 : valeurs par défaut des interrupteurs ajoutés après la v1.2 (exclues de la clé du cache de la référence)
-SPEC_DEFAUTS_V2 = {"marche_travail": "v12",
+SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False,
                    # chantier A (L2-02) : sans effet sur la référence calibrée (nuls sans choc d'offre en écart à la
                    # référence du même régime) ; hors clé du cache de la référence, comme marche_travail
                    "choc_productivite": "brut", "investissement_cible": "effective", "conso_revenu": "courant"}
@@ -985,6 +990,9 @@ class Modele:
             if "Z" in gel:                                    # v0.9 (phase 4.1) : boucle de fermeture gelée
                 Z_dem = gel["Z"][t]
             self._Z_hist[t] = Z_dem
+            # lot 2 : part de la fermeture en écart à la référence (volume, unités du tableau entrées-sorties)
+            z_dev = (Z_dem - float(ex.z_reference[t])) if (SPEC["fermeture_comptable"] and ex.fermeture_ecart is not None
+                                                            and ex.z_reference is not None and t in ex.z_reference) else 0.0
             # chantier A (L2-02) : écart d'offre non réalisé (données de t − 1), pour l'investissement et la consommation
             g_inv = g_con = 0.0
             if SPEC["investissement_cible"] == "anticipee" or SPEC["conso_revenu"] == "permanent":
@@ -1259,7 +1267,10 @@ class Modele:
                 # capital : investissement de la branche + investissement de capacité (réindustrialisation), converti
                 # des prix de base du tableau en volume des comptes de branche au prorata de la FBCF de base
                 i_cap_vol = I_cap_br.get(b, 0.0) * self.hist[b].i[B] / max(self.hist[b].i_cp[B] * conv_I, 1e-9)
-                hb["k"][t] = hb["k"][t - 1] * (1 - delta) + I_new[b] + i_cap_vol
+                # lot 2 (fermeture comptable) : part investissement de Zdev répartie au prorata de la FBCF des branches
+                i_z = (0.4 * z_dev / conv_I * (I_new[b] / self.hist[b].i[B] * self.hist[b].i_cp[B] * conv_I) / max(fbcf_br, 1e-9)
+                       * self.hist[b].i[B] / max(self.hist[b].i_cp[B], 1e-9)) if z_dev else 0.0
+                hb["k"][t] = hb["k"][t - 1] * (1 - delta) + I_new[b] + i_cap_vol + i_z
             A["w"][t], A["pva_m"][t], A["prod_m"][t], A["pc"][t] = w, pva_m, prod_m, pc
             A["C"][t], A["rdb"][t], A["X"][t], A["M"][t], A["u"][t] = C_cn, rdb, X_cn, M_cn, u_cur
             A["rdbc"][t] = rdb_c
@@ -1308,7 +1319,7 @@ class Modele:
                            "q": dict(q_br), "q_nm": q_nm, "n_nm": n_nm, "u": u_cur}
             etat["phi"] = phi
             # FBCF des branches marchandes en valeur, rapportée à la base (compte des sociétés)
-            A.setdefault("fbcf_ent_ratio", {})[t] = fbcf_br * pi_idx / (fbcf_br_B * conv_I)
+            A.setdefault("fbcf_ent_ratio", {})[t] = (fbcf_br + 0.4 * z_dev) * pi_idx / (fbcf_br_B * conv_I)
             fp = self._finances(t, A, niv, mb, ab, ex, w, n_br, n_nm, pc, pib_vol, q_br, pva)
             tuc_m = sum(self._tuc(b, t, q_br[b], H) * H[b]["q"][B] for b in S.TUC_BRANCHE) / sum(H[b]["q"][B] for b in S.TUC_BRANCHE)
             IND = [b for b in BR if b.startswith("C")]
@@ -1320,13 +1331,14 @@ class Modele:
                 import m14_heterogeneite as H14
                 self._rp0 = H14.revenus_primaires_nets(B)
             rev_prim = self._rp0 * fp["pib_nominal"] - fp["dividendes_non_residents"]
-            c_nom = C_cn * pc
+            c_z = 0.6 * z_dev * m.c[B] / dem0["C"]               # lot 2 : consommation de la fermeture (volume des comptes)
+            c_nom = (C_cn + c_z) * pc
             i_men_nom = float(dl.i_cp[B]) * Imen / A["Imen"][B] * pi_idx
             ext = dict(rnb=fp["pib_nominal"] + rev_prim, revenus_primaires_nets=rev_prim, epargne_menages=rdb - c_nom,
                        taux_epargne=100 * (rdb - c_nom) / rdb, investissement_menages=i_men_nom,
                        capacite_menages=rdb - c_nom - i_men_nom, solde_exterieur=px * X_cn - pm_agg * M_cn + rev_prim)
             res.append(dict(annee=t, **ext, **offre, part_industrie=part_ind, emploi_industrie=sum(n_br[b] for b in IND),
-                            vol_industrie=sum(q_br[b] for b in IND) / sum(H[b]["q"][B] for b in IND), supplement_demande_fermeture=Z_dem, tuc_industrie=tuc_m, revenus_patrimoine_menages=A["d4"][t], ebe_menages=A["ebe"][t], pib=A["pib"][t], c=C_cn, x=X_cn, m=M_cn, fbcf=m.fbcf[B] * I_tot / dem0["I"], emploi=emploi, chomage=u_cur,
+                            vol_industrie=sum(q_br[b] for b in IND) / sum(H[b]["q"][B] for b in IND), supplement_demande_fermeture=Z_dem, conso_fermeture=c_z, tuc_industrie=tuc_m, revenus_patrimoine_menages=A["d4"][t], ebe_menages=A["ebe"][t], pib=A["pib"][t], c=C_cn, x=X_cn, m=M_cn, fbcf=m.fbcf[B] * I_tot / dem0["I"], emploi=emploi, chomage=u_cur,
                             salaire=w, pc=pc, pva_m=pva_m, px=px, rdb=rdb, phi=phi, **fp,
                             **({"ecart_offre": 100 * gs_A, "offre_exogene": 100 * s_A}
                                if (SPEC["investissement_cible"] == "anticipee" or SPEC["conso_revenu"] == "permanent") else {})))

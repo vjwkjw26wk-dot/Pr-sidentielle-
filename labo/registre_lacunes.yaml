@@ -906,3 +906,21 @@
     PIB, emploi et RDB des programmes quasi insensibles ; écarts de dette 2036 stables (classement inchangé) ; en 2046
     l'écart de dette varie de 5 à 10 pts selon le scénario et le classement Philippe/Mélenchon s'inverse sans prime.
   historique: ["2026-12-10 l108, l109"]
+
+- id: L2-03
+  titre: La fermeture des variantes (Z) est une demande sans contrepartie et porte une part majeure de certains résultats
+  type: mecanisme
+  gravite: critique
+  priorite: 1
+  statut: ouvert
+  description: >
+    Les variantes se ferment sur l'écart du chômage au chômage structurel par un supplément de demande intégral (Zdev,
+    ρ = 0,10, 60 % consommation, 40 % investissement) servi à la production mais attribué à aucun secteur. En 2046 (p10,
+    R2 centrale), Zdev vaut −7,6 % du PIB pour Mélenchon (effet total sur le PIB −4,1 %), +1,0 % pour Philippe, −0,4 %
+    pour Le Pen, +0,7 % pour un choc de productivité de +1 % (deux tiers du gain de PIB). L'attribuer aux secteurs (p11,
+    option fermeture_comptable) rend les comptes cohérents mais donne des comportements invraisemblables quand Zdev est
+    grand (Mélenchon : taux d'épargne +8 pts, capital −33 % en 2046) : la fermeture remplace un mécanisme absent. Piste :
+    retour à l'équilibre par les canaux explicites (courbe de Phillips et compétitivité-prix au sein de l'union monétaire,
+    richesse et taux réels), Z réduit à un résidu mesuré et publié avec chaque résultat. Effets liés : E-B1 (taux sans
+    effet durable), L2-02 (absorption), E-A5 (bouclage des capacités de financement).
+  historique: ["2026-12-10 diagnostic a6, option p11 (diagnostic, pas configuration de travail)"]
