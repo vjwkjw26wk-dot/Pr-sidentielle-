@@ -139,25 +139,32 @@ def test_choc_population_active_signe(chocs):
 
 
 # --------------------------------------------------------------------------------- 3. anomalies démontrées (xfail)
-@pytest.mark.xfail(strict=True, reason="E-A1 : clause de récession réarmée après une année (n_clause remis à 0)")
 def test_E_A1_clause_au_plus_deux_ans():
+    # corrigé le 10 déc. : au plus d_clause_max années consécutives, puis d_clause_repos (3) années hors clause
     r = RD.test_a1()
-    assert r["nb_clause"] <= r["nb_autorise_specification"]
+    an = r["annees_clause"]
+    episodes, cur = [], [an[0]]
+    for a in an[1:]:
+        if a == cur[-1] + 1:
+            cur.append(a)
+        else:
+            episodes.append(cur); cur = [a]
+    episodes.append(cur)
+    assert max(len(e) for e in episodes) <= r["nb_autorise_specification"]
+    assert all(e2[0] - e1[-1] - 1 >= 3 for e1, e2 in zip(episodes, episodes[1:]))
 
 
-@pytest.mark.xfail(strict=True, reason="E-A2 : rattrapage écrêté par le plafond, report perdu")
+@pytest.mark.xfail(strict=True, reason="E-A2 : quand le plafond de variation lie chaque année, l'effort non fait pendant la clause n'est jamais rattrapé (propriété du plafond, assumée ; le report explicite est désormais en option d_report)")
 def test_E_A2_report_non_perdu():
     r = RD.test_a2()
     assert abs(r["perte"]) < 1e-6
 
 
-@pytest.mark.xfail(strict=True, reason="E-A3 : report_init non réinitialisé (setdefault) au 2e épisode")
 def test_E_A3_rattrapage_trois_ans_a_chaque_episode():
     r = RD.test_a3()
     assert r["report_3_ans_apres_episode_1"] == 0.0 and r["report_3_ans_apres_episode_2"] < 1e-9
 
 
-@pytest.mark.xfail(strict=True, reason="E-A4 : report ajouté à une règle intégrale (double compte, dépassement de la cible)")
 def test_E_A4_pas_de_depassement_apres_clause():
     r = RD.test_a4()
     assert r["depassement_cible_max_avec_report_pt"] < 0.01
