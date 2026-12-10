@@ -17,6 +17,23 @@ Registre des lacunes : `labo/registre_lacunes.yaml` (entrées L0-*, L1-*, L2-*).
 | 6 Optimisation | non commencé | MVPF, Pareto | — |
 | 7 Interface | non commencé | trois niveaux | — |
 
+## Organisation parallèle (mandat du 10 décembre, 8 h 55)
+
+Cinq chantiers simultanés dans le même dépôt, avec des fichiers attribués à chacun (consignes :
+`labo/AGENTS_DEC2026.md`). Seul le directeur technique intègre, teste et commite. Les propositions d'entrées au
+registre arrivent dans `labo/propositions/registre_<chantier>.yaml`.
+
+| Chantier | Objet | Fichiers attribués | État |
+|---|---|---|---|
+| A macro | L2-02 : investissement ancré sur le potentiel, revenu permanent, configuration p9 | `src/m8_modele.py`, `m7_equations`, `m21`, p9 dans `m23` | lancé 9 h 05 |
+| B finances publiques | charge d'intérêts, pensions face au COR, trajectoire face à la Commission | `m17`, `m9`, `m8_reference` (options) | lancé 9 h 05 |
+| C travail | lot 3 : métiers ↔ branches, sorties de formation, apprentissage, tensions, leviers | `m36`, `m37` | lancé 9 h 05 |
+| D énergie-industrie | flux énergétiques par branche, dépendances (FIGARO), capacités, souveraineté | `m38`, `m39` | lancé 9 h 05 |
+| E audit | erreurs des lots 0-2, tests de cohérence macro | lecture seule + `tests/test_E_*` | lancé 9 h 05 |
+
+Livrables transverses du directeur : `doc/CARTOGRAPHIE_MODELE.md` (modules, variables, équations, flux),
+`doc/REVUE_MECANISMES.md` (21 mécanismes notés et classés), `tests/niveaux.py` (six niveaux de tests).
+
 ## Lot 0 — sécurisation (9 décembre 2026)
 
 **État réel du dépôt.** Dernier commit poussé avant le lot 0 : `cf2b18b` (v3.0, 30 novembre). Les commits de la v4.0
