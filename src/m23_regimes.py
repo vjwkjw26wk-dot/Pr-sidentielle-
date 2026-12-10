@@ -322,7 +322,24 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                   "pZ0": lambda: (CONFIGURATIONS["p13"](), M8.SPEC.update({"fermeture_variantes": "aucune"})),
                   "pZb05": lambda: (CONFIGURATIONS["p13"](), M8.SPEC.update({"fermeture_variantes": "bornee", "fermeture_borne": 0.5})),
                   "pZb1": lambda: (CONFIGURATIONS["p13"](), M8.SPEC.update({"fermeture_variantes": "bornee", "fermeture_borne": 1.0})),
-                  "pZr05": lambda: CONFIGURATIONS["p13"]()}
+                  "pZr05": lambda: CONFIGURATIONS["p13"](),
+                  # ---- consolidation C (11 déc. 2026), configurations EXPÉRIMENTALES versionnées (labo/fiches/C) ----
+                  # pC1 = p13 + corrections comptables : intérêts publics versés aux détenteurs, borne de φ relevée
+                  "pC1": lambda: (CONFIGURATIONS["p13"](), M8.SPEC.update({"interets_detenteurs": True, "phi_borne_haute": 6.0})),
+                  # pC2 = pC1 + marché du travail (population active → emploi → salaires → production) : m41_travail
+                  "pC2": lambda: (CONFIGURATIONS["pC1"](), _mecanismes("travail_v1")),
+                  # pC3 = pC1 + commerce extérieur et compétitivité : m40_commerce
+                  "pC3": lambda: (CONFIGURATIONS["pC1"](), _mecanismes("commerce_v1")),
+                  # pC4 = pC1 + effets de richesse et transmission des taux : m42_finance
+                  "pC4": lambda: (CONFIGURATIONS["pC1"](), _mecanismes("finance_v1")),
+                  # pC5 = pC1 + les trois mécanismes (candidate consolidée ; réduction de Z réglée dans charger)
+                  "pC5": lambda: (CONFIGURATIONS["pC1"](), _mecanismes("travail_v1", "commerce_v1", "finance_v1"))}
+
+
+def _mecanismes(*noms):
+    """Consolidation C : importe les modules de mécanismes (enregistrement dans M8.MECANISMES) et les active."""
+    import m40_commerce, m41_travail, m42_finance  # noqa: F401
+    M8.SPEC["mecanismes"] = tuple(noms)
 
 
 class Environnement:
@@ -356,7 +373,7 @@ class Environnement:
         RF.VIEILLISSEMENT_REFERENCE = False
         RF.OAT_LOT1_HISTORIQUE = RF.TAUX_COURT_OBSERVE = RF.POSTES_2026_PROLONGES = False
         if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13",
-                    "pZ0", "pZb05", "pZb1", "pZr05"):
+                    "pZ0", "pZb05", "pZb1", "pZr05", "pC1", "pC2", "pC3", "pC4", "pC5"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)

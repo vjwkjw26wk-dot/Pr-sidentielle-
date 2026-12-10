@@ -127,11 +127,40 @@ SPEC = {
                                   #   explicites) ; "bornee" : l'état intégral Zdev est borné (anti-emballement) à
                                   #   ± fermeture_borne % du PIB en volume de l'année précédente [H, expérimental]
     "fermeture_borne": None,      # borne de |Zdev| en % du PIB (option "bornee" ; Z1 : 0,5 et 1) [H]
+    # ---- consolidation C (10-11 déc. 2026) ----------------------------------------------------------------------------
+    "mecanismes": (),             # noms de mécanismes enregistrés dans MECANISMES (modules m40-m42) : chaque mécanisme
+                                  #   remplace ou corrige une équation par un « crochet » (voir _crochet). () = cœur inchangé
+    "interets_detenteurs": False, # C1 : la variation de la charge d'intérêts des APU (écart à sa part du PIB de l'année
+                                  #   de base) est versée à ses détenteurs : non-résidents (revenus primaires du reste du
+                                  #   monde), ménages (revenus de la propriété, via l'assurance-vie, avec un an de retard),
+                                  #   reste aux sociétés financières (non modélisées) [A, parts ci-dessous]
+    "phi_borne_haute": 3.0,       # C1 : borne haute de la recherche du facteur commun des parts importées (Z2-04)
 }
+
+# C1 : répartition de la détention de la dette publique (variations de la charge d'intérêts) [A] : non-résidents ≈ 50 %
+# de la dette négociable de l'État (Banque de France, AFT, 2024-2025) ; ménages ≈ 17 % (assurance-vie en euros : les
+# assureurs détiennent ≈ 20 % de la dette publique, taux de reversement ≈ 85 %) ; le reste (banques, assureurs,
+# Eurosystème) reste dans les sociétés financières, hors champ des comptes d'agents du modèle.
+PART_INTERETS_RDM = 0.50
+PART_INTERETS_MENAGES = 0.17
+
+# Registre des mécanismes de la consolidation (remplis par les modules m40-m42 à leur import). Un mécanisme est un dict
+# {nom_du_crochet: fonction(valeur_par_defaut, ctx) -> valeur}, ctx = variables locales au point d'appel (lecture seule,
+# sauf les dictionnaires d'état A, H, niv, etat et l'objet modèle ctx["self"], où un mécanisme peut garder ses stocks).
+MECANISMES = {}
+
+
+def _crochet(nom, defaut, ctx):
+    for m_ in SPEC["mecanismes"]:
+        f = MECANISMES[m_].get(nom)
+        if f is not None:
+            defaut = f(defaut, ctx)
+    return defaut
 
 
 # refonte v2 : valeurs par défaut des interrupteurs ajoutés après la v1.2 (exclues de la clé du cache de la référence)
-SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False,
+SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecanismes": (), "interets_detenteurs": False,
+                   "phi_borne_haute": 3.0,
                    # chantier Z1 : options de la fermeture des variantes (sans effet sur la référence calibrée)
                    "fermeture_variantes": "z", "fermeture_borne": None,
                    # chantier A (L2-02) : sans effet sur la référence calibrée (nuls sans choc d'offre en écart à la
@@ -734,7 +763,8 @@ class Modele:
         # V7-PA-04 (audit V7) : au-dessus du chômage structurel, l'équation de salaire réduit l'effet du chômage
         # (ASYM_SALAIRES) ; la pente effective est β × ASYM, cohérente avec la cible de la fermeture
         b_eff = self.beta_ws() * (_par(ex, "ASYM_SALAIRES") if SPEC.get("ustar_asymetrie", True) else 1.0)
-        return self._deplacement_ws(ex, t) / b_eff
+        d = self._deplacement_ws(ex, t) / b_eff
+        return _crochet("decalage_ustar", d, locals()) if SPEC["mecanismes"] else d
 
     def _ecart_initial(self, theta, recul=4):
         T, B = self.tables, self.B
@@ -1108,6 +1138,8 @@ class Modele:
                 if ex.choc_salaire is not None:
                     dlw += float(ex.choc_salaire.get(t, 0.0))
                 dlw += _cal(ex, "salaire", t)
+                if SPEC["mecanismes"]:
+                    dlw = _crochet("dlw", dlw, locals())
                 w_new = A["w"][t - 1] * np.exp(dlw)
                 if "prix_salaires" in gel:
                     w_new = gel["prix_salaires"]["w"][t]
@@ -1138,6 +1170,8 @@ class Modele:
                     dn = (self.c_emp[b] + re["dlq"] * (lq - lq1) + re["dlq_1"] * (lq1 - lq2) + re["dlh_1"] * (np.log(hb["n"][t - 1]) - np.log(hb["n"][t - 2]))
                           + ecm(("n", b), re["ecm_1"] * (np.log(hb["n"][t - 1]) - lq1 + E.SIGMA_TRAVAIL * lrc1 + self.g_prod[b] * (t - 1 - B) + f_e * cum_prod + cible_k))  # v0.7 : choc de productivité cumulé dans la cible de long terme (auparavant effacé par la correction d'erreur)
                           - f_e * (g_b - self.g_prod[b]) + _cal(ex, "emploi", t) * _part_calage_emploi(ex, b, t))
+                    if SPEC["mecanismes"]:
+                        dn = _crochet("dn", dn, locals())
                     n_new[b] = hb["n"][t - 1] * np.exp(dn)
                     if "emploi" in gel:
                         n_new[b] = gel["emploi"][b][t]
@@ -1158,6 +1192,8 @@ class Modele:
                                                           - (1 - self._theta_b[b]) * self._lck(b, t - 1, A, H) - mk_1) if "ecm_f" in rp
                                            else rp["ecm_1"] * (np.log(hb["pva"][t - 1]) - np.log(clu1) - mk_1))) + _cal(ex, "prix", t)
                           + mk_t - mk_1 + (0.0 if b in S.TUC_BRANCHE else kappa_p * gap_hist[t - 1]))
+                    if SPEC["mecanismes"]:
+                        dp = _crochet("dp", dp, locals())
                     pva_new[b] = hb["pva"][t - 1] * np.exp(dp)
                     if "prix_salaires" in gel:
                         pva_new[b] = gel["prix_salaires"]["pva"][b][t]
@@ -1169,11 +1205,15 @@ class Modele:
                     # v0.6 : la dynamique de branche porte sur l'investissement hors effet du coût d'usage ; l'effet du coût
                     # d'usage est appliqué en niveau (en v0.5 il était réappliqué chaque année et se cumulait : effet de long
                     # terme d'une baisse d'IS environ 3,5 fois l'élasticité estimée)
+                    if SPEC["mecanismes"]:
+                        di = _crochet("di", di, locals())
                     I_new[b] = hb["i"][t - 1] / m_cu1 * np.exp(di)
                 # effet du coût d'usage (IS, taux) : élasticité de long terme agrégée, ajustement à la vitesse des branches
                 tau = float(ex.taux_is.get(t, ex.taux_is.iloc[-1])); tau0 = float(ex.taux_is.get(B, tau))
                 rr_ = _taux_prive(ex, "taux_prive_entreprises", t); rr0 = float(ex.taux_long.get(B, rr_))
                 lcu = np.log((max(rr_, -5) / 100 + E.DELTA_USAGE) / (1 - tau / 100)) - np.log((max(rr0, -5) / 100 + E.DELTA_USAGE) / (1 - tau0 / 100))
+                if SPEC["mecanismes"]:
+                    lcu = _crochet("lcu", lcu, locals())
                 eps_cu = self.eq["investissement_snf"].lr["long terme : élasticité au coût d'usage du capital"]
                 if alt and t >= alt.get("debut", 2026) and "investissement_snf" in alt.get("params", {}):
                     pa = alt["params"]["investissement_snf"]
@@ -1212,12 +1252,16 @@ class Modele:
                 rr_1 = _taux_prive(ex, "taux_prive_menages", t - 1, ex.taux_long.iloc[0]) - 100 * np.log(A["pc"][t - 2] / A["pc"][t - 3]) if (t - 3) in A["pc"] else rr_t
                 dC = (rc["const"] + rc["dlrdb"] * np.log(rdbr / rdbr1) + rc.get("du", 0.0) * (u_cur - prev["u"]) + ecm("c", rc["ecart_1"] * (np.log(A["C"][t - 1]) - np.log(rdbr1) - g_con)) + _cal(ex, "c", t)
                       - _par(ex, "PSI_CHOMAGE") / 100 * (u_cur - prev["u"]) - _par(ex, "PSI_TAUX") / 100 * (rr_t - rr_1))
+                if SPEC["mecanismes"]:
+                    dC = _crochet("dC", dC, locals())
                 C_cn = A["C"][t - 1] * np.exp(dC)
                 if "C" in gel:
                     C_cn = gel["C"][t]
                 rx = r["exportations"]
                 pw = float(ex.prix_mondial[t]) / float(ex.prix_mondial[t - 1])
                 dX = rx["const"] + rx["dldm"] * np.log(float(ex.demande_mondiale[t]) / float(ex.demande_mondiale[t - 1])) + rx["dlprel"] * (np.log(px / A["px"][t - 1]) - np.log(pw)) + _cal(ex, "x", t)
+                if SPEC["mecanismes"]:
+                    dX = _crochet("dX", dX, locals())
                 X_cn = A["X"][t - 1] * np.exp(dX)
                 G_idx = float(ex.conso_publique[t]) / float(ex.conso_publique[B])
                 fbcf_br = sum(I_new[b] / self.hist[b].i[B] * self.hist[b].i_cp[B] for b in BR) * conv_I
@@ -1243,9 +1287,11 @@ class Modele:
                 dM = (rm["const"] + rm["dld"] * np.log(D / A["D"][t - 1]) + rm["dlprel"] * (lprel - lprel1)
                       + ecm("m", rm["lm_1"] * np.log(A["M"][t - 1]) + rm["ld_1"] * np.log(A["D"][t - 1]) + rm["lprel_1"] * lprel1)
                       + rm["t"] * (t - 2010) + _cal(ex, "m", t) + mu_imp * (gap_hist[t - 1] - gap_hist.get(t - 2, gap_hist[t - 1])))
+                if SPEC["mecanismes"]:
+                    dM = _crochet("dM", dM, locals())
                 M_cn = A["M"][t - 1] * np.exp(dM)
                 M_cible = M_B * M_cn / m.m[B]
-                lo, hi = 0.3, 3.0
+                lo, hi = 0.3, SPEC["phi_borne_haute"]
                 for _ in range(40):
                     phi_ = 0.5 * (lo + hi)
                     x, Mtot, Ad, Am = self._leontief(phi_, fact_eff)
@@ -1298,6 +1344,8 @@ class Modele:
             A["px"][t], A["pm_agg"][t], A["D"][t], A["ppib"][t] = px, pm_agg, D, ppib_est
             A["pm_nc"][t] = pm_nc
             A["ebe"][t], A["d4"][t] = self._revenus_patrimoine(t, A, ex, pc)
+            if SPEC["mecanismes"]:
+                _crochet("fin_annee", None, locals())
             pib_vol = (sum(q_br.values()) / sum(H[b]["q"][B] for b in BR) * self._facteur_va_seniors(ex, t, A)
                        * sum(self.va_br0[b] for b in BR) + q_nm) / sum(self.va_br0.values())
             A["pib"][t] = m.pib[B] * pib_vol
@@ -1350,6 +1398,11 @@ class Modele:
                 import m14_heterogeneite as H14
                 self._rp0 = H14.revenus_primaires_nets(B)
             rev_prim = self._rp0 * fp["pib_nominal"] - fp["dividendes_non_residents"]
+            if SPEC["interets_detenteurs"]:
+                # C1 : écart de la charge d'intérêts à sa part du PIB de l'année de base (observée)
+                int_pib0 = float(self.apu.loc[B, "d41pay"]) / float(m.pib_cp[B])
+                A.setdefault("d41_ecart", {})[t] = fp["interets"] - int_pib0 * fp["pib_nominal"]
+                rev_prim -= PART_INTERETS_RDM * A["d41_ecart"][t]
             c_z = 0.6 * z_dev * m.c[B] / dem0["C"]               # lot 2 : consommation de la fermeture (volume des comptes)
             c_nom = (C_cn + c_z) * pc
             i_men_nom = float(dl.i_cp[B]) * Imen / A["Imen"][B] * pi_idx
@@ -1357,7 +1410,7 @@ class Modele:
                        taux_epargne=100 * (rdb - c_nom) / rdb, investissement_menages=i_men_nom,
                        capacite_menages=rdb - c_nom - i_men_nom, solde_exterieur=px * ((X_cn + z_ext * m.x[B] / dem0["X"]) if z_ext else X_cn) - pm_agg * M_cn + rev_prim)
             res.append(dict(annee=t, **ext, **offre, part_industrie=part_ind, emploi_industrie=sum(n_br[b] for b in IND),
-                            vol_industrie=sum(q_br[b] for b in IND) / sum(H[b]["q"][B] for b in IND), supplement_demande_fermeture=Z_dem, conso_fermeture=c_z, export_fermeture=z_ext * m.x[B] / dem0["X"], tuc_industrie=tuc_m, revenus_patrimoine_menages=A["d4"][t], ebe_menages=A["ebe"][t], pib=A["pib"][t], c=C_cn, x=X_cn, m=M_cn, fbcf=m.fbcf[B] * I_tot / dem0["I"], emploi=emploi, chomage=u_cur,
+                            vol_industrie=sum(q_br[b] for b in IND) / sum(H[b]["q"][B] for b in IND), supplement_demande_fermeture=Z_dem, phi_imports=phi, phi_en_butee=float(phi > 0.999 * SPEC["phi_borne_haute"]), conso_fermeture=c_z, export_fermeture=z_ext * m.x[B] / dem0["X"], tuc_industrie=tuc_m, revenus_patrimoine_menages=A["d4"][t], ebe_menages=A["ebe"][t], pib=A["pib"][t], c=C_cn, x=X_cn, m=M_cn, fbcf=m.fbcf[B] * I_tot / dem0["I"], emploi=emploi, chomage=u_cur,
                             salaire=w, pc=pc, pva_m=pva_m, px=px, rdb=rdb, phi=phi, **fp,
                             **({"ecart_offre": 100 * gs_A, "offre_exogene": 100 * s_A}
                                if (SPEC["investissement_cible"] == "anticipee" or SPEC["conso_revenu"] == "permanent") else {})))
@@ -1391,6 +1444,8 @@ class Modele:
         prest = (A["pc"][t - 1] / A["pc"][B]) * float(ex.prestations_volume[t]) / float(ex.prestations_volume[B])
         d1 = mb.d1 * masse + (_niv(ex, "salaire_public", t)) * self.apu.loc[B].d1pay * self._idx_w_public(A, t, w) * (niv["n_nm"] / self.n_nm0)
         ebe, d4 = self._revenus_patrimoine(t, A, ex, pc)
+        if SPEC["interets_detenteurs"]:
+            d4 = d4 + PART_INTERETS_MENAGES * A.get("d41_ecart", {}).get(t - 1, 0.0)      # C1 (assurance-vie, un an de retard)
         autres = ebe + d4 + (mb.d7 + mb.autres) * pib_nom
         mm = ex.mesure_menages or {}
         d62 = mb.d62 * prest + self._extra(ex, "ajust_prestations", t) + mm.get("prestations", 0.0) * self._idx_mesure(mm, pib_nom, t) \
