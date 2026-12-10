@@ -105,8 +105,12 @@ Z retire 7,6 % du PIB pour Mélenchon (baisse de l'emploi structurel de 1,75 mil
 | Philippe | +1,3 % / +13,7 | +1,4 % / +13,0 | +1,6 % / +14,9 |
 | Le Pen | −3,2 % / +17,7 | −3,2 % / +17,4 | −3,2 % / +17,8 |
 
-Arbitrage méthodologique demandé (registre L2-03) ; recommandation technique : p12 à court terme, puis remplacement
-de Z par les canaux prix-compétitivité explicites.
+**Arbitrage de Jean (10 déc., 20 h)** : pas d'attribution automatique au commerce extérieur (p11 et p12 restent des
+diagnostics) ; Z conservé dans p13 comme fermeture résiduelle provisoire, à décomposer en mécanismes explicites puis à
+borner, mesurer et documenter ; le commerce extérieur reste déterminé par ses propres équations. p13 = configuration de
+référence pendant les travaux ; nouveaux mécanismes dans des configurations expérimentales `pZ*`.
+Chantiers lancés : Z1 (diagnostic de Z, scénarios de fermeture, écart +10,8 / −9,6 de Mélenchon) ; Z2 (canaux de
+transmission, doubles comptes, cohérence sectorielle, plan de transition).
 
 ## Lot 0 — sécurisation (9 décembre 2026)
 
