@@ -71,6 +71,8 @@ class RegleBudgetaire:
     d_ccf_fbcf: float = 0.86
     d_fbcf_pib: float = 4.4                # FBCF des APU, % du PIB [F 2025] (+ investissement additionnel des programmes)
     d_recettes_ref: dict | None = None     # taux de prélèvement de la référence sans règle (C1 : mesures en recettes)
+    d_clause_max: int = 2                  # lot 2 : durée maximale de la clause de récession (années consécutives) [H]
+    d_clause_ancienne: bool = False        # True : clause v4.0 (toute baisse du PIB réel, sans report) — contrôle
 
     def __post_init__(self):
         assert self.type in ("aucune", "stabilisation", "ajustement", "regle_or_D"), self.type
@@ -218,6 +220,7 @@ P5X_ELAST_X, P5X_ELAST_M, P5X_MU_IMPORT = None, 0.35, 1.0
 # refonte v2 : effet d'un point d'écart de chômage sur la croissance du salaire, recalibré pour que la semi-élasticité de
 # long terme implicite β = γ/λ (λ ré-estimé avec γ) égale celle de Mésange 2017 (0,018) [C/L] ; v1.2 : −0,004 (β = 0,044)
 PHILLIPS_V2 = -0.0019
+PHILLIPS_W4 = -0.0025    # lot 2 : même cible β = 0,018 avec l'équation W4 (cible en prix à la consommation, λ ≈ −0,137) [C]
 
 
 # ------------------------------------------------------------------------------------------------------- programmes
@@ -248,6 +251,13 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                                  setattr(RF, "TRAJECTOIRE_OAT", "lot1")),
                   # p7 = p6 + dépenses d'éducation et de santé liées à la structure par âge dans la référence
                   "p7": lambda: (M8.configurer_phase4(marche_travail="ws"), setattr(E, "PHILLIPS", PHILLIPS_V2),
+                                 setattr(RF, "TRAJECTOIRE_OAT", "lot1"), setattr(RF, "VIEILLISSEMENT_REFERENCE", True)),
+                  # p8 (lot 2, L2-00) = p7 + cible salariale de long terme en salaire réel de consommation (M19 W4, convention
+                  # de Mésange) au lieu de la part des salaires en prix de VA : supprime l'indétermination nominale de la
+                  # boucle prix-salaires (la cible v0.9 w = pva·prod et la règle de prix pva = w/prod·marge sont
+                  # colinéaires ; le niveau nominal ne dépendait que de l'indexation et de la courbe de Phillips) ; γ
+                  # recalibré pour que β = γ/λ = 0,018 (Mésange) avec λ (W4) ≈ −0,137
+                  "p8": lambda: (M8.configurer_phase4(marche_travail="ws", salaires="cible_conso"), setattr(E, "PHILLIPS", PHILLIPS_W4),
                                  setattr(RF, "TRAJECTOIRE_OAT", "lot1"), setattr(RF, "VIEILLISSEMENT_REFERENCE", True))}
 
 
@@ -275,7 +285,7 @@ class Environnement:
         env = cls(conf, convention, mod, R, fin)
         RF.TRAJECTOIRE_OAT = "gel"                       # lot 1 : l'option n'agit que sur le calibrage (pas de fuite)
         RF.VIEILLISSEMENT_REFERENCE = False
-        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7"):
+        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)
@@ -394,15 +404,35 @@ class AppliqueurBudgetaire:
         active = "C1" if ecart_c1 >= ecart_c2 else ("C3 frein" if st["F"] > 0 else "C2")
         ecart = max(ecart_c1, ecart_c2)
         de = float(np.clip(r.d_reaction * ecart, -r.d_plafond_effort, r.d_plafond_effort))
-        recession = (a - 1 in h.index) and (float(h.pib[a]) < float(h.pib[a - 1]) or
-                                            float(h.ecart_production[a]) - float(h.ecart_production[a - 1]) < -1.0)
-        if recession and de > 0:
+        # Lot 2 (déc. 2026) : clause de récession réservée aux chocs CONJONCTURELS. Une baisse du PIB réel due à une
+        # baisse du potentiel (dégradation structurelle) ne déclenche plus la clause : il faut que l'écart de production
+        # se dégrade de plus d'un point, ou que le PIB baisse avec un écart de production inférieur à −1 point. La clause
+        # dure au plus d_clause_max années consécutives et l'effort non réalisé est reporté (rattrapé sur 3 ans ensuite).
+        gap_a = float(h.ecart_production[a]); gap_p = float(h.ecart_production[a - 1]) if a - 1 in h.index else gap_a
+        conj = (gap_a - gap_p < -1.0) or ((a - 1 in h.index) and float(h.pib[a]) < float(h.pib[a - 1]) and gap_a < -1.0)
+        if r.d_clause_ancienne:
+            conj = (a - 1 in h.index) and (float(h.pib[a]) < float(h.pib[a - 1]) or gap_a - gap_p < -1.0)
+        st.setdefault("report", 0.0); st.setdefault("n_clause", 0)
+        recession = conj and st["n_clause"] < r.d_clause_max and de > 0
+        if recession:
+            st["report"] += de if not r.d_clause_ancienne else 0.0
+            st["n_clause"] += 1
             de = 0.0
+        else:
+            st["n_clause"] = 0
+            if st["report"] > 0 and not conj:
+                rattr = min(st["report"], st["report_init"] / 3 if st.get("report_init") else st["report"] / 3)
+                st.setdefault("report_init", st["report"])
+                de = min(de + rattr, r.d_plafond_effort) if de >= 0 else de + rattr
+                st["report"] -= rattr
+                if st["report"] <= 1e-9:
+                    st["report"], st["report_init"] = 0.0, None
         e = max(e_prec + de, 0.0)
         if r.d_effort_max is not None:
             e = min(e, r.d_effort_max)
         return e, {"contrainte_active": active, "ecart_c1": ecart_c1, "ecart_c2": ecart_c2, "scn_ajuste": scn_aj,
                    "cible_c2": cible_c2, "frein": st["F"], "ccf_pib": 100 * ccf / pibn, "recession": recession,
+                   "report_effort": st.get("report", 0.0),
                    "delta_effort": e - e_prec}
 
     def _calculer(self, t, res):

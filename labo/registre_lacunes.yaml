@@ -762,3 +762,52 @@
     Valeur centrale 3,1 pb conservée (hors crise), intervalle [1,0 ; 4,2] pour le lot 5. Persistance de l'écart
     excédentaire estimée : ρ annuel 0,54 (résidus du panel), 0,42 (série française mensuelle) ; 0,5 retenu [E].
   historique: ["2026-12-10 L1-05"]
+
+- id: L2-01
+  titre: Boucle prix-salaires sans ancrage nominal (cible salariale en prix de VA)
+  type: erreur
+  gravite: majeure
+  priorite: 1
+  statut: teste
+  description: >
+    Source du défaut L2-00. Avec la cible v0.9 (part des salaires en prix de VA, w = pva·prod) et la règle de prix
+    (pva = w/prod × marge), salaires et prix de VA sont colinéaires à long terme : le niveau nominal dépend seulement de
+    l'indexation et de la courbe de Phillips. Choc de productivité de niveau +1 % : prix de VA −2,8 % (plus que le gain),
+    salaire réel revenu à +0,02 % en 2046, dette +15,4 pts. Correction à la source (configuration p8) : cible en salaire
+    réel de consommation (équation M19 W4, convention de Mésange), γ recalibré (β = 0,018). Même choc : salaire réel
+    +0,44 % en 2046 et suit la productivité dans le choc de croissance (+2,1 % pour +2,7 %), dette +6,7 pts.
+    Effet sur les programmes (dette 2046, R2 figé, lot 1) : Mélenchon −26,4 → −8,6 (moins d'inflation, RDB réel +2,5 →
+    +1,2 %) ; Le Pen +21,9 → +21,1 ; Philippe +29,7 → +23,6. La spécification salariale est donc un paramètre déterminant
+    des comparaisons (à porter au lot 5).
+  test_falsification: "à long terme, le salaire réel de consommation suit la productivité (choc de niveau : écart < 0,5 pt à 20 ans) — non encore atteint (absorption lente, L2-02)"
+  historique: ["2026-12-10 diagnostic et correction p8"]
+
+- id: L2-02
+  titre: Absorption lente des chocs d'offre (la demande ne rejoint pas le potentiel)
+  type: mecanisme
+  gravite: majeure
+  priorite: 1
+  statut: ouverte
+  description: >
+    Même avec p8, un gain de productivité laisse un écart de production négatif (−1,05 pt en 2046 pour le choc de
+    croissance) et de l'emploi en moins (−1,4 %) : l'investissement suit la production effective (pas le potentiel),
+    la consommation le revenu courant, les importations (élasticité de long terme à la demande élevée) captent une
+    partie de la demande ; seul le terme de fermeture Z ramène lentement vers le potentiel (V2-07, MAC-03). Correction à
+    la source envisagée : cible de capital fondée sur la production potentielle (anticipations), consommation sur revenu
+    permanent ; à ré-estimer et confronter à Mésange.
+  historique: ["2026-12-10 ouverture"]
+
+- id: L1-06
+  titre: Règle d'or D — clause de récession contournable par une baisse durable de l'activité
+  type: erreur
+  gravite: majeure
+  priorite: 1
+  statut: integre
+  description: >
+    Clause v4.0 : toute baisse du PIB réel suspendait le durcissement, sans report. Un programme qui réduit l'activité
+    obtenait un allègement permanent (Mélenchon, p5 : effort −6,4 pts en 2046, dette +16,6 pts). Clause lot 2 : seulement
+    pour une dégradation conjoncturelle (écart de production −1 pt en un an, ou PIB en baisse avec écart < −1 pt), deux
+    ans au plus, effort reporté puis rattrapé sur 3 ans. Mélenchon (p5) : effort −0,8, dette −6,7 pts. L'écart résiduel
+    de −0,8 pt commun aux trois programmes vient du plafond de variation (un pas de retard quand le programme améliore
+    d'abord le solde). Contrôle : d_clause_ancienne=True.
+  historique: ["2026-12-10 intégré (L1-07)"]
