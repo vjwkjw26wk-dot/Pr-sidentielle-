@@ -811,3 +811,20 @@
     de −0,8 pt commun aux trois programmes vient du plafond de variation (un pas de retard quand le programme améliore
     d'abord le solde). Contrôle : d_clause_ancienne=True.
   historique: ["2026-12-10 intégré (L1-07)"]
+
+- id: L3-01
+  titre: Pas de qualifications ni de métiers dans le modèle
+  type: mecanisme
+  gravite: majeure
+  priorite: 1
+  statut: en_cours
+  description: >
+    M36 (recensement 2022) : matrice 29 branches × 29 domaines de métiers (PCS 2020 à 2 positions) × 5 diplômes ;
+    départs en fin de carrière 622 000 par an sur 2022-2032 (Métiers en 2030 : ≈ 700 000, 2019-2030, champ métropole) ;
+    indice de capital humain par génération (contribution à la productivité 0,18 pt/an en 2026 → 0,02 en 2046 ;
+    politique +10 pts de diplômés du supérieur dès les sortants 2030 : +0,5 % de productivité en 2036, +1,3 % en 2046).
+    Reste : demande par métier liée aux branches du modèle, offre par les sorties de formation (DEPP, SIES),
+    apprentissage, tensions et pertes de production, immigration professionnelle. La transmission à la macro est bridée
+    par L2-02 (le gain de productivité réduit l'emploi et accroît la dette : +5,7 pts en 2046 pour la politique
+    d'éducation, coût de la politique non compté).
+  historique: ["2026-12-10 matrice, départs, capital humain"]

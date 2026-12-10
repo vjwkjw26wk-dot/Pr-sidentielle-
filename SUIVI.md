@@ -9,9 +9,9 @@ Registre des lacunes : `labo/registre_lacunes.yaml` (entrées L0-*, L1-*, L2-*).
 | Lot | État | Critère de passage | Validé ? |
 |---|---|---|---|
 | 0 Sécurisation | **terminé** | v4.0 reproductible, configurations isolées | oui : tableau du doc 38 reproduit (écarts ≤ 0,1 pt), isolation, figeage, non-régression, temps |
-| 1 Dette | en cours | taux endogènes, référence crédible | taux endogènes : oui (p6 + regime_lot1) ; référence : partiellement |
-| 2 Croissance | commencé | décomposition EU KLEMS | décomposition 1995-2019 reproduite (L2-01) ; composition du travail (L2-02) |
-| 3 Métiers | non commencé | tensions et apprentissage | — |
+| 1 Dette | **largement fait** | taux endogènes, référence crédible | taux endogènes : oui ; écart à la Commission décomposé (L1-06) ; vieillissement (p7) ; règle D corrigée |
+| 2 Croissance | en cours | décomposition EU KLEMS | décomposition reproduite ; défaut de productivité : 1re cause corrigée (p8), 2e ouverte (L2-02) |
+| 3 Métiers | commencé | tensions et apprentissage | matrice et départs (Métiers 2030 : ordre de grandeur) |
 | 4 Ménages | non commencé | micro-macro < 1 %, niveau de vie élargi | — |
 | 5 Incertitude | non commencé | intervalles, émulateur | — |
 | 6 Optimisation | non commencé | MVPF, Pareto | — |
@@ -85,13 +85,40 @@ centrales publiées (Oxford Economics ≈ 125 % en 2035 ; Scope ≈ 129 % en 203
 inflation 1,8 %), taux apparent 4,2 % en 2036, déficit primaire ≈ 2 points. Les leviers d'écart sont la croissance
 potentielle (productivité 0,7 % du COR, population active en baisse) et le niveau des taux.
 
+## Séquence du 10 décembre
+
+Configurations : `p6` (taux lot 1) → `p7` (+ vieillissement dans la référence) → `p8` (+ cible salariale en prix à la
+consommation). **Configuration de travail proposée : p8 avec `regime_lot1("R2")`.** p5 reste la référence v4.0
+reproductible.
+
+| Sujet | Résultat | Confiance |
+|---|---|---|
+| Prime souveraine (L1-05) | seuil mal identifié (60-100 %) ; pente au-delà de 90 % : 3,3 (OLS) ; 1,0 ± 1,7 (2SLS) ; intervalle [1 ; 4,2] pb | moyenne |
+| Persistance de l'écart OAT-Bund | ρ annuel 0,54 (panel), 0,42 (France mensuel) : 0,5 désormais estimé | bonne |
+| Écart à la Commission 2036 (L1-06) | 161,0 % contre 144,0 % : taux apparent +9,5, solde primaire +6,9, inflation +2,9, croissance −1,8 | bonne (décomposition) |
+| Vieillissement (p7) | besoins d'éducation et de santé par habitant +0,9 % d'ici 2046 ; dette +0,6 pt en 2036 | moyenne |
+| Défaut de productivité (L2-01) | cause 1 : boucle prix-salaires sans ancrage ; corrigée par la cible en prix à la consommation (p8) ; choc de niveau : dette +15,4 → +6,7 pts en 2046 | bonne |
+| Absorption des chocs d'offre (L2-02) | encore lente : la demande ne rejoint pas le potentiel ; à corriger à la source (investissement et consommation) | — |
+| Règle d'or D (L1-07) | clause de récession réservée au conjoncturel, avec report ; Mélenchon (p5) : dette +16,6 → −6,7 pts | bonne |
+| Effet de p8 sur les programmes (dette 2046) | Mélenchon −26,4 → −8,6 ; Le Pen +21,9 → +21,1 ; Philippe +29,7 → +23,6 | la spécification salariale est déterminante |
+| Capital humain (M36) | composition, rendement (EU KLEMS) et part causale (0,8 [L]) séparés ; effet de composition qui s'épuise d'ici 2046 | moyenne |
+| Métiers (M36) | 622 000 départs par an (Métiers 2030 : ≈ 700 000) | moyenne |
+
 ## Difficultés
 
 - Les calculs longs n'avancent que pendant les commandes en cours : les campagnes dynamiques (plusieurs heures) sont
   lancées en arrière-plan et suivies par des commandes d'attente.
 - Le gain de productivité augmente la dette (L2-00) : à traiter au début du lot 2.
 
-## Prochaines actions
+## Prochaines actions (mise à jour du 10 décembre)
+
+1. L2-02 : ancrer l'investissement sur la production potentielle et la consommation sur le revenu permanent ;
+   ré-estimer ; confronter aux chocs d'offre de Mésange. Condition pour utiliser les canaux de croissance.
+2. Lot 3 : demande par métier reliée aux branches du modèle ; offre par les sorties de formation ; tensions.
+3. Lot 1 : réconcilier la charge d'intérêts 2025 (2,8 contre 2,3 % du PIB) et les pensions M9 avec le COR.
+4. Lot 4, énergie, industrie : à engager après le point 1.
+
+## Prochaines actions (9 décembre)
 
 2. Lot 1 : dépenses liées à l'âge dans la référence ; campagne des trois programmes sous `regime_lot1` (p6).
 3. Lot 2 : corriger L2-00, puis module de croissance (EU KLEMS).
