@@ -1,0 +1,82 @@
+# Chantier C3 (consolidation C, commerce extérieur et compétitivité, 11 déc. 2026) — entrées proposées pour
+# labo/registre_lacunes.yaml (même format). Rapport : labo/fiches/C3/RAPPORT.md ; mécanisme : src/m40_commerce.py
+# (« commerce_v1 », configuration pC3) ; tests : tests/test_C3_commerce.py (10 passent, 1 xfail strict).
+
+- id: C3-01
+  titre: Exportations à correction d'erreur (parts de marché, élasticité-prix de long terme) — Z2-05 / lot 2 du plan Z2
+  type: mecanisme
+  gravite: majeure
+  priorite: 1
+  statut: teste
+  description: >
+    Δln X = a + 0,83 Δln DM − 0,39 Δln(px/pw) − 0,25 [ln X − ln DM + 0,73 ln(px/pw)]₋₁ + c h(t) ; élasticité LT à la
+    demande 1 [L Mésange/FR-BDF], prix −0,73 [L Mésange 2017 G2017/04 p. 78], λ −0,25 [H, non identifiée en annuel],
+    dynamique et tendance de parts de marché (−1,44 %/an, amortie) estimées conditionnellement 1997-2019 [E].
+    Rétrosimulation 2000-2019 : RMSE 3,9 % (cœur M7 5,0 %). Dépréciation de 10 % : profil des exportations proche de
+    Mésange jusqu'à 5 ans (1,9 / 2,2 / 2,3 / 2,4 contre 1,3 / 2,2 / 2,4 / 2,3).
+  test_falsification: tests/test_C3_commerce.py (élasticités de long terme, signes) ; labo/fiches/C3/c3_chocs.py
+  cible_externe: "Mésange 2017 (G2017/04) §3.6.1, §4.2.2-4.2.3 ; FR-BDF (BdF WP 736, 2019) tab. 4.6.20"
+  depend_de: [Z2-05]
+  historique: ["2026-12-11 chantier C3"]
+
+- id: C3-02
+  titre: Importations κ = 1, élasticité-prix −0,35, tendance de pénétration amortie (demi-vie 10 ans)
+  type: mecanisme
+  gravite: majeure
+  priorite: 1
+  statut: teste
+  description: >
+    κ (élasticité LT à la demande pondérée) 1,37 → 1 ; η_m −0,16 → −0,35 [L Mésange ; estimation κ = 1 1983-2019 −0,27
+    (0,14) sans cointégration] ; tendance τ = 1,35 %/an [E] amortie au-delà de 2025 (demi-vie 10 ans [H]). Référence
+    pC3 (calibrée sur ses équations) : M/PIB en volume 2046 0,46 (pC1 : 0,75) ; φ 1,57 (3,88) ; produits saturés par φ
+    13 (22). Le reste de la hausse de M/PIB vient des exportations de référence calées (+3,5 %/an de calage, C3-04).
+  test_falsification: tests/test_C3_commerce.py::test_integration_reference_pC3
+  cible_externe: "M/PIB en volume ≤ 0,45-0,48 en 2046 (tendance 2000-2019 prolongée, critère Z2)"
+  depend_de: [Z2-04, Z2-05]
+  historique: ["2026-12-11 chantier C3"]
+
+- id: C3-03
+  titre: Parts importées par produit encore écrêtées à 100 % (φ linéaire du cœur)
+  type: simplification
+  gravite: moyenne
+  priorite: 2
+  statut: ouverte
+  description: >
+    _leontief multiplie les parts importées des produits concurrents par φ et les écrête à 1 : avec φ = 1,57 (pC3,
+    2046), 13 produits deviennent entièrement importés pour au moins un emploi final (textile, chimie, pharmacie,
+    métallurgie, électronique, machines, automobile…). Forme logistique proposée (s φ / (1 − s + s φ)) : aucun produit
+    saturé par φ (contrôle hors cœur, labo/fiches/C3/c3_dependances.py). Crochet manquant : labo/propositions/C3_crochets.md P2.
+  test_falsification: tests/test_C3_commerce.py::test_integration_aucun_produit_sature_par_phi (xfail strict)
+  depend_de: [C3-02]
+  historique: ["2026-12-11 chantier C3"]
+
+- id: C3-04
+  titre: Les exportations et l'investissement de référence servent de variable d'ajustement de la croissance (calage)
+  type: incoherence
+  gravite: majeure
+  priorite: 1
+  statut: ouverte
+  description: >
+    m8_reference.caler ajoute après 2025 +1,6 × écart de croissance du PIB aux taux de croissance des exportations et
+    de l'investissement : 2032-2047, en moyenne +3,5 %/an chacun (pC1 et pC3). En pC1 (forme en différences) ce terme se
+    cumule (X/PIB 0,35 → 0,72 ; principal moteur de M/PIB 0,75, et non la tendance de pénétration) ; en pC3 il est
+    rappelé par la correction d'erreur. Contraire à la décision de Jean (le commerce n'est pas une variable
+    d'ajustement). Solde des biens et services de référence 2046 : −9,3 % du PIB (pC3 R0), −9,2 % (pC1).
+  test_falsification: labo/fiches/C3/c3_reference.py (tableau des termes de calage)
+  depend_de: []
+  historique: ["2026-12-11 chantier C3"]
+
+- id: C3-05
+  titre: La clé du cache de la référence ignore « mecanismes », « interets_detenteurs », « phi_borne_haute »
+  type: bogue
+  gravite: majeure
+  priorite: 0
+  statut: ouverte
+  description: >
+    p13, pC1, pC2, pC3, pC4, pC5 partagent le fichier de cache de p13 (1630515c) : leurs références sont simulées avec les
+    termes de calage de p13 ; avec commerce_v1, 2023-2025 n'est plus reproduit (M/PIB 2025 0,313 au lieu de 0,340). La
+    modification d'un module m40-m42 n'invalide pas non plus le cache. Correctif local (C3) et proposé :
+    labo/propositions/C3_crochets.md P1. Les résultats C2/C4 produits avec c1_comptable.py sans correctif sont concernés.
+  test_falsification: tests/test_C3_commerce.py::test_integration_reference_pC3 (années 2023-2025 reproduites)
+  depend_de: []
+  historique: ["2026-12-11 chantier C3"]
