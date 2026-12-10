@@ -1,0 +1,41 @@
+[    25 s] G_+1pt       Z actif                      pic -1.192 (2029) demi-vie 11 résidu 2046 +0.30 | PIB 2031 +0.75 2046 -0.21 | Zdev 2046 -2.27
+[    34 s] G_+1pt       Z gelé, tous canaux          pic -1.339 (2032) demi-vie None résidu 2046 +0.94 | PIB 2031 +1.23 2046 +0.92 | Zdev 2046 +0.00
+[    43 s] G_+1pt       Z gelé, sans commerce-prix   pic -1.579 (2047) demi-vie None résidu 2046 +0.99 | PIB 2031 +1.34 2046 +1.26 | Zdev 2046 +0.00
+[    53 s] G_+1pt       Z gelé, sans Phillips        pic -1.357 (2032) demi-vie None résidu 2046 +0.90 | PIB 2031 +1.28 2046 +1.02 | Zdev 2046 +0.00
+[    67 s] G_+1pt       Z gelé, sans taux            pic -1.345 (2034) demi-vie None résidu 2046 +0.99 | PIB 2031 +1.23 2046 +0.96 | Zdev 2046 +0.00
+[    81 s] G_+1pt       Z gelé, aucun canal          pic -1.373 (2035) demi-vie None résidu 2046 +0.95 | PIB 2031 +1.29 2046 +1.08 | Zdev 2046 +0.00
+[    93 s] G_+1pt       Z gelé, commerce-prix seul   pic -1.361 (2034) demi-vie None résidu 2046 +0.95 | PIB 2031 +1.29 2046 +1.07 | Zdev 2046 +0.00
+[   107 s] G_+1pt       Z gelé, Phillips seul        pic -1.665 (2047) demi-vie None résidu 2046 +0.99 | PIB 2031 +1.34 2046 +1.35 | Zdev 2046 +0.00
+[   119 s] G_+1pt       Z gelé, taux seul            pic -1.359 (2032) demi-vie None résidu 2046 +0.91 | PIB 2031 +1.28 2046 +1.02 | Zdev 2046 +0.00
+[   124 s] cotis_-1pt   Z actif                      pic +2.758 (2027) demi-vie 5 résidu 2046 +0.30 | PIB 2031 +2.31 2046 +2.78 | Zdev 2046 +3.60
+[   128 s] cotis_-1pt   Z gelé, tous canaux          pic +2.758 (2027) demi-vie None résidu 2046 +0.72 | PIB 2031 +1.39 2046 +1.37 | Zdev 2046 +0.00
+[   133 s] cotis_-1pt   Z gelé, sans commerce-prix   pic +2.816 (2027) demi-vie None résidu 2046 +0.86 | PIB 2031 +0.94 2046 +0.89 | Zdev 2046 +0.00
+[   137 s] cotis_-1pt   Z gelé, sans taux            pic +2.758 (2027) demi-vie None résidu 2046 +0.69 | PIB 2031 +1.39 2046 +1.44 | Zdev 2046 +0.00
+[   142 s] cotis_-1pt   Z gelé, Phillips seul        pic +2.815 (2027) demi-vie None résidu 2046 +0.84 | PIB 2031 +0.94 2046 +0.97 | Zdev 2046 +0.00
+[   146 s] bund_+1pt    Z actif                      pic +0.014 (2031) demi-vie None résidu 2046 +0.75 | PIB 2031 -0.02 2046 -0.01 | Zdev 2046 +0.03
+[   151 s] bund_+1pt    Z gelé, tous canaux          pic +0.023 (2047) demi-vie None résidu 2046 +0.94 | PIB 2031 -0.02 2046 -0.02 | Zdev 2046 +0.00
+[   155 s] bund_+1pt    Z gelé, sans commerce-prix   pic +0.030 (2047) demi-vie None résidu 2046 +0.93 | PIB 2031 -0.03 2046 -0.03 | Zdev 2046 +0.00
+[   159 s] bund_+1pt    Z gelé, sans Phillips        pic +0.024 (2047) demi-vie None résidu 2046 +0.94 | PIB 2031 -0.03 2046 -0.02 | Zdev 2046 +0.00
+[   163 s] bund_+1pt    Z gelé, sans taux            pic +0.003 (2047) demi-vie None résidu 2046 +0.94 | PIB 2031 -0.00 2046 -0.00 | Zdev 2046 +0.00
+[   167 s] bund_+1pt    Z gelé, aucun canal          pic +0.003 (2047) demi-vie None résidu 2046 +0.94 | PIB 2031 -0.00 2046 -0.00 | Zdev 2046 +0.00
+[   172 s] bund_+1pt    Z gelé, commerce-prix seul   pic +0.003 (2047) demi-vie None résidu 2046 +0.95 | PIB 2031 -0.00 2046 -0.00 | Zdev 2046 +0.00
+[   176 s] bund_+1pt    Z gelé, Phillips seul        pic +0.003 (2047) demi-vie None résidu 2046 +0.93 | PIB 2031 -0.00 2046 -0.00 | Zdev 2046 +0.00
+[   180 s] bund_+1pt    Z gelé, taux seul            pic +0.028 (2047) demi-vie None résidu 2046 +0.93 | PIB 2031 -0.03 2046 -0.03 | Zdev 2046 +0.00
+[   185 s] euribor_+1pt Z actif                      pic +0.101 (2047) demi-vie None résidu 2046 +1.00 | PIB 2031 -0.10 2046 -0.07 | Zdev 2046 +0.20
+[   189 s] euribor_+1pt Z gelé, tous canaux          pic +0.178 (2047) demi-vie None résidu 2046 +0.97 | PIB 2031 -0.11 2046 -0.17 | Zdev 2046 +0.00
+[   193 s] euribor_+1pt Z gelé, sans commerce-prix   pic +0.218 (2047) demi-vie None résidu 2046 +0.96 | PIB 2031 -0.12 2046 -0.23 | Zdev 2046 +0.00
+[   197 s] euribor_+1pt Z gelé, sans Phillips        pic +0.206 (2047) demi-vie None résidu 2046 +0.96 | PIB 2031 -0.12 2046 -0.16 | Zdev 2046 +0.00
+[   202 s] euribor_+1pt Z gelé, sans taux            pic +0.008 (2047) demi-vie None résidu 2046 +0.97 | PIB 2031 -0.01 2046 -0.01 | Zdev 2046 +0.00
+[   207 s] euribor_+1pt Z gelé, aucun canal          pic +0.007 (2047) demi-vie None résidu 2046 +0.97 | PIB 2031 -0.01 2046 -0.01 | Zdev 2046 +0.00
+[   211 s] euribor_+1pt Z gelé, commerce-prix seul   pic +0.007 (2047) demi-vie None résidu 2046 +0.97 | PIB 2031 -0.01 2046 -0.01 | Zdev 2046 +0.00
+[   215 s] euribor_+1pt Z gelé, Phillips seul        pic +0.009 (2047) demi-vie None résidu 2046 +0.96 | PIB 2031 -0.01 2046 -0.01 | Zdev 2046 +0.00
+[   219 s] euribor_+1pt Z gelé, taux seul            pic +0.246 (2047) demi-vie None résidu 2046 +0.95 | PIB 2031 -0.12 2046 -0.22 | Zdev 2046 +0.00
+[   223 s] DM_+1%       Z actif                      pic -0.165 (2047) demi-vie None résidu 2046 +0.96 | PIB 2031 +0.09 2046 +0.24 | Zdev 2046 -0.16
+[   228 s] DM_+1%       Z gelé, tous canaux          pic -0.229 (2047) demi-vie None résidu 2046 +0.94 | PIB 2031 +0.11 2046 +0.32 | Zdev 2046 +0.00
+[   232 s] DM_+1%       Z gelé, sans commerce-prix   pic -0.241 (2047) demi-vie None résidu 2046 +0.93 | PIB 2031 +0.11 2046 +0.34 | Zdev 2046 +0.00
+[   237 s] DM_+1%       Z gelé, sans Phillips        pic -0.219 (2047) demi-vie None résidu 2046 +0.94 | PIB 2031 +0.12 2046 +0.33 | Zdev 2046 +0.00
+[   241 s] DM_+1%       Z gelé, sans taux            pic -0.235 (2047) demi-vie None résidu 2046 +0.94 | PIB 2031 +0.11 2046 +0.32 | Zdev 2046 +0.00
+[   245 s] DM_+1%       Z gelé, aucun canal          pic -0.218 (2047) demi-vie None résidu 2046 +0.93 | PIB 2031 +0.11 2046 +0.33 | Zdev 2046 +0.00
+[   249 s] DM_+1%       Z gelé, commerce-prix seul   pic -0.226 (2047) demi-vie None résidu 2046 +0.94 | PIB 2031 +0.12 2046 +0.33 | Zdev 2046 +0.00
+[   254 s] DM_+1%       Z gelé, Phillips seul        pic -0.249 (2047) demi-vie None résidu 2046 +0.93 | PIB 2031 +0.11 2046 +0.34 | Zdev 2046 +0.00
+[   258 s] DM_+1%       Z gelé, taux seul            pic -0.210 (2047) demi-vie None résidu 2046 +0.94 | PIB 2031 +0.11 2046 +0.32 | Zdev 2046 +0.00

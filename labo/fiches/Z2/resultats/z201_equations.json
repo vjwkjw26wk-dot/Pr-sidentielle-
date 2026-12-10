@@ -1,0 +1,512 @@
+{
+ "spec": {
+  "demande_travail": "ces_heures",
+  "cible_k": false,
+  "potentiel": "ces_marchand",
+  "sigma": 0.45,
+  "non_marchand": "branches",
+  "salaire_public": "instrument",
+  "dette": "cohortes",
+  "cout_travail": "net_subventions",
+  "prix_va": "frontiere",
+  "salaires": "cible_conso",
+  "indexation_salaires": null,
+  "tension_prix": "aucune",
+  "capacites": "v09",
+  "indexation_retard": 0.0,
+  "marche_travail": "ws",
+  "societes": "compte",
+  "choc_productivite": "efficience",
+  "investissement_cible": "anticipee",
+  "fermeture_comptable": false,
+  "conso_revenu": "permanent",
+  "fermeture_variantes": "z",
+  "fermeture_borne": null,
+  "dette_lambda": "observe"
+ },
+ "equations": {
+  "emploi": {
+   "nom": "Demande de travail (emploi en personnes), 25 branches",
+   "nobs": 575,
+   "r2": 0.6618072272436359,
+   "coef": {
+    "const": [
+     -0.4436596090949625,
+     0.0669535433811563,
+     -6.62637982532569
+    ],
+    "dlq": [
+     0.25560487138520005,
+     0.04347790055613784,
+     5.878960762035138
+    ],
+    "dlq_1": [
+     0.018079655081287997,
+     0.018150351176667887,
+     0.9961049736893923
+    ],
+    "dlh_1": [
+     0.3135228575785358,
+     0.05780675477961463,
+     5.423637060648467
+    ],
+    "ecm_1": [
+     -0.19484688203768716,
+     0.030220423471830456,
+     -6.447523219497931
+    ],
+    "rupture_2008": [
+     0.002858001434661054,
+     0.0005656485645477643,
+     5.052609718803096
+    ]
+   },
+   "long_terme": {
+    "élasticité de court terme aux volumes": 0.25560487138520005,
+    "vitesse d'ajustement λ": -0.19484688203768716,
+    "élasticité de long terme aux volumes (contrainte)": 1.0,
+    "élasticité de long terme au coût réel (calibrée)": -0.45,
+    "version libre : élasticité de long terme aux volumes": 0.45421168824611374,
+    "version libre : élasticité au coût réel": -0.21801290471393506
+   }
+  },
+  "prix_va": {
+   "nom": "Prix de la valeur ajoutée, 25 branches",
+   "nobs": 550,
+   "r2": 0.418264955262056,
+   "coef": {
+    "const": [
+     0.01191815820209334,
+     0.016820507058042965,
+     0.7085492821926853
+    ],
+    "dlclu": [
+     0.7211380403487533,
+     0.0756421035414952,
+     9.53355349184805
+    ],
+    "dlq": [
+     0.1351742539969932,
+     0.05614093967298228,
+     2.4077661468506832
+    ],
+    "tucd": [
+     0.0017959083017333249,
+     0.0008416787848855064,
+     2.1337217166256868
+    ],
+    "ecm_f": [
+     -0.10365566118851431,
+     0.029556567523384248,
+     -3.5070263523159495
+    ]
+   },
+   "long_terme": {
+    "transmission de court terme du coût salarial unitaire": 0.670046416375063,
+    "effet de court terme de la demande (volume)": 0.10931017466047088,
+    "effet d'un point de TUC au-dessus de la normale (industrie)": 0.0014790884037391035,
+    "vitesse de retour de la marge λ": -0.11713077140831538,
+    "version libre : transmission de long terme (1 = homogénéité)": 0.7445257777599525
+   }
+  },
+  "investissement": {
+   "nom": "Investissement (FBCF en volume), 25 branches : accélérateur",
+   "nobs": 575,
+   "r2": 0.29759795683710843,
+   "coef": {
+    "const": [
+     -0.7341737164847301,
+     0.5084810198622941,
+     -1.4438566786299274
+    ],
+    "dlq": [
+     0.6703142720214192,
+     0.2041716599635216,
+     3.283091650139795
+    ],
+    "dlq_1": [
+     0.2560961268337205,
+     0.09697866491137425,
+     2.6407470866685854
+    ],
+    "li_1": [
+     -0.2853563407734326,
+     0.10876763510743871,
+     -2.623540913540712
+    ],
+    "lk_1": [
+     0.1914853582749784,
+     0.09629495668335408,
+     1.9885294606304058
+    ],
+    "lq_1": [
+     0.1128516781170042,
+     0.04813738549004899,
+     2.344366586763068
+    ]
+   },
+   "long_terme": {
+    "élasticité de court terme aux volumes": 0.6703142720214192,
+    "vitesse λ": -0.2853563407734326,
+    "long terme : élasticité aux volumes": 0.39547632903873775,
+    "long terme : élasticité au capital installé": 0.6710394370630581
+   }
+  },
+  "investissement_snf": {
+   "nom": "Investissement des sociétés non financières (agrégat)",
+   "nobs": 23,
+   "r2": 0.8240452971780926,
+   "coef": {
+    "const": [
+     -1.023740347813479,
+     0.3335739925967548,
+     -3.06900528978301
+    ],
+    "dlq": [
+     1.945660699826233,
+     0.33315827052677677,
+     5.840049225702338
+    ],
+    "dlq_1": [
+     0.2579080426539893,
+     0.38350103364133303,
+     0.6725093807574877
+    ],
+    "ecm_1": [
+     -0.3952070198347032,
+     0.1392188780799886,
+     -2.8387459034660223
+    ],
+    "tm_1": [
+     0.7390410454652616,
+     0.5378330092771149,
+     1.3741087525635223
+    ],
+    "lcu_1": [
+     -0.07277572990600367,
+     0.02435633660678155,
+     -2.9879587838238644
+    ]
+   },
+   "long_terme": {
+    "élasticité de court terme à la valeur ajoutée": 1.945660699826233,
+    "vitesse λ": -0.3952070198347032,
+    "long terme : élasticité au coût d'usage du capital": -0.1841458431999573,
+    "long terme : semi-élasticité au taux de marge (par point de VA)": 0.018700099147387825,
+    "long terme : effet d'une baisse de 1 point du taux d'IS (≈ 25 %)": 0.0024390534482571884
+   }
+  },
+  "salaires": {
+   "nom": "Salaire moyen par tête, secteur marchand",
+   "nobs": 22,
+   "r2": 0.39889249385131265,
+   "coef": {
+    "const": [
+     -0.03160700672825606,
+     0.02025068595743416,
+     -1.5607869676460475
+    ],
+    "dlpc": [
+     0.19481323754307228,
+     0.19590841018302219,
+     0.9944097722046401
+    ],
+    "dlprod": [
+     0.20396718443903683,
+     0.14757356636551122,
+     1.3821390203029282
+    ],
+    "ecm_c_1": [
+     -0.1367005689075217,
+     0.0568535203973996,
+     -2.404434553076052
+    ]
+   },
+   "long_terme": {
+    "indexation de court terme sur les prix à la consommation": 0.5283387976710592,
+    "effet de court terme de la productivité": 0.004258532989141743,
+    "vitesse de retour de la part des salaires λ": -0.10284027630286204,
+    "effet d'un point d'écart de chômage (calibré)": -0.0025,
+    "effet estimé librement (biaisé par la composition de l'emploi)": 0.001324145974352973
+   }
+  },
+  "consommation": {
+   "nom": "Consommation des ménages (volume)",
+   "nobs": 23,
+   "r2": 0.6199923946311428,
+   "coef": {
+    "const": [
+     -0.03657217109244242,
+     0.03988830286697208,
+     -0.9168645558676941
+    ],
+    "dlrdb": [
+     0.8532473530932122,
+     0.20540296555117887,
+     4.154016719299091
+    ],
+    "ecart_1": [
+     -0.21784916304814067,
+     0.21087572473461644,
+     -1.0330689477051007
+    ]
+   },
+   "long_terme": {
+    "propension marginale de court terme (élasticité)": 0.8532473530932122,
+    "vitesse λ": -0.21784916304814067
+   }
+  },
+  "importations": {
+   "nom": "Importations (volume)",
+   "nobs": 23,
+   "r2": 0.963814094763919,
+   "coef": {
+    "const": [
+     -3.0548077276327787,
+     1.089473208303082,
+     -2.8039310231325647
+    ],
+    "dld": [
+     1.4645323832020858,
+     0.09192849607259167,
+     15.931212254855257
+    ],
+    "dlprel": [
+     -0.11422733623579953,
+     0.10138765493241292,
+     -1.126639493851059
+    ],
+    "lm_1": [
+     -0.6609952889077638,
+     0.14947222531727244,
+     -4.422194742232032
+    ],
+    "ld_1": [
+     0.9058394205943409,
+     0.22581719069918424,
+     4.011383800275101
+    ],
+    "lprel_1": [
+     -0.10760650325544902,
+     0.07310489293527377,
+     -1.4719466636894274
+    ],
+    "t": [
+     0.0038545591454781374,
+     0.0013022574363322295,
+     2.959905651477324
+    ]
+   },
+   "long_terme": {
+    "élasticité à la demande, court terme": 1.4645323832020858,
+    "élasticité à la demande, long terme": 1.3704173627185154,
+    "élasticité-prix, long terme": -0.16279465990333944,
+    "tendance annuelle de pénétration": 0.005831447228387142,
+    "vitesse λ": -0.6609952889077638
+   }
+  },
+  "exportations": {
+   "nom": "Exportations (volume)",
+   "nobs": 23,
+   "r2": 0.8499135343507751,
+   "coef": {
+    "const": [
+     0.0017693408720686815,
+     0.004684014526166103,
+     0.3777402615181253
+    ],
+    "dldm": [
+     0.7112063327179831,
+     0.09437090768105218,
+     7.536287932311361
+    ],
+    "dlprel": [
+     -0.5946672455637243,
+     0.17103178541496397,
+     -3.4769399390933065
+    ]
+   },
+   "long_terme": {
+    "élasticité à la demande mondiale": 0.7112063327179831,
+    "élasticité-prix": -0.5946672455637243,
+    "tendance des parts de marché (% par an)": 0.17693408720686815,
+    "forme à correction d'erreur : λ (t)": "-0.247 (-1.6)"
+   }
+  },
+  "transmission": {
+   "nom": "Transmission des prix d'importation aux prix à la consommation",
+   "nobs": 27,
+   "r2": 0.6868415952097866,
+   "coef": {
+    "const": [
+     0.009109487876131932,
+     0.002033275853559361,
+     4.480202654344846
+    ],
+    "dlpm": [
+     0.1803446953725935,
+     0.05659337252255675,
+     3.1866751765096253
+    ],
+    "dlpm_1": [
+     0.18677630783316382,
+     0.07809145332263956,
+     2.3917637575713466
+    ],
+    "dlclu": [
+     -0.1779029901742864,
+     0.1835856007897621,
+     -0.9690465341996877
+    ],
+    "dlclu_1": [
+     0.12209908928683588,
+     0.12664237627809152,
+     0.9641250652050375
+    ],
+    "dlpc_1": [
+     0.21869803250209596,
+     0.06219926169448119,
+     3.516087274095419
+    ]
+   },
+   "long_terme": {
+    "transmission immédiate b0": 0.1803446953725935,
+    "transmission l'année suivante b1": 0.18677630783316382,
+    "part transmise l'année même θ": 0.49124047329843773,
+    "sur 1998-2019 seulement : b0": 0.27540999870759214,
+    "sur 1998-2019 seulement : b1": -0.054930156870632366
+   }
+  },
+  "logement": {
+   "nom": "Investissement des ménages (logement)",
+   "nobs": 23,
+   "r2": 0.25713804867672274,
+   "coef": {
+    "const": [
+     -0.6677014907974308,
+     0.4825379554203695,
+     -1.3837284368972667
+    ],
+    "dlrdb": [
+     1.483665505043019,
+     0.35041806210746795,
+     4.23398695866311
+    ],
+    "ecart_1": [
+     -0.28195059659016547,
+     0.20211514451786197,
+     -1.3949998515091382
+    ]
+   },
+   "long_terme": {
+    "élasticité de court terme au revenu disponible réel": 1.483665505043019,
+    "vitesse λ": -0.28195059659016547
+   }
+  },
+  "revenus_d4": {
+   "nom": "Revenus de la propriété nets des ménages",
+   "nobs": 23,
+   "r2": 0.5969420319223825,
+   "coef": {
+    "const": [
+     -1.2376354092035142,
+     0.6095860440733363,
+     -2.0302882935663473
+    ],
+    "dpibn": [
+     0.8736959768549765,
+     0.7608702566441172,
+     1.1482850975256762
+    ],
+    "dpc": [
+     3.045432653289064,
+     1.0106443331457726,
+     3.013357472464845
+    ],
+    "ecm_1": [
+     -0.36620041616133736,
+     0.1866102752025857,
+     -1.962380773319085
+    ],
+    "r_1": [
+     0.020939066519242856,
+     0.01173291542056519,
+     1.7846430975323773
+    ]
+   },
+   "long_terme": {
+    "élasticité de court terme au PIB nominal": 0.8736959768549765,
+    "effet des prix": 3.045432653289064,
+    "vitesse λ": -0.36620041616133736,
+    "long terme : semi-élasticité au taux long (par point)": 0.05717925375054109
+   }
+  },
+  "revenus_ebe": {
+   "nom": "Excédent brut et revenu mixte des ménages",
+   "nobs": 23,
+   "r2": 0.8956495012540084,
+   "coef": {
+    "const": [
+     -0.46640487667908737,
+     0.2998608172966537,
+     -1.5554045402926746
+    ],
+    "dpibn": [
+     0.8896857462612672,
+     0.19041520070111828,
+     4.672346235938097
+    ],
+    "dpc": [
+     0.824102481912468,
+     0.23412656135567425,
+     3.5199017024835966
+    ],
+    "ecm_1": [
+     -0.22817313462837968,
+     0.15243748111030825,
+     -1.4968309169532057
+    ],
+    "r_1": [
+     0.004721576699097294,
+     0.0021967935376559504,
+     2.1493038003632186
+    ]
+   },
+   "long_terme": {
+    "élasticité de court terme au PIB nominal": 0.8896857462612672,
+    "effet des prix": 0.824102481912468,
+    "vitesse λ": -0.22817313462837968,
+    "long terme : semi-élasticité au taux long (par point)": 0.020692956279832052
+   }
+  }
+ },
+ "parametres": {
+  "E.PHILLIPS (gamma)": -0.0025,
+  "beta_ws = gamma/lambda": 0.018288146274586883,
+  "E.SIGMA_TRAVAIL": 0.45,
+  "KAPPA_PRIX": 0.1,
+  "MU_IMPORT": 0.0,
+  "PSI_CHOMAGE": 0.3,
+  "PSI_TAUX": 0.2,
+  "ASYM_SALAIRES": 0.5,
+  "OKUN": 1.5,
+  "SIGMA_W": 1.0,
+  "ALPHA_K": 0.35,
+  "THETA_TRESORERIE": 0.1,
+  "THETA_K_ANTICIPATION": 1.0,
+  "THETA_C_PERMANENT": 0.65,
+  "THETA_ANTICIPATION": 0.75,
+  "RHO_V2 (fermeture_ecart)": 0.1,
+  "fermeture_offre (reference)": 0.2,
+  "theta_import": 0.49124047329843773,
+  "ELAST_DELOC_ENERGIE": 0.15,
+  "DELTA_USAGE": 0.07,
+  "CONTENU_IMPORT": {
+   "c": 0.13,
+   "g": 0.06,
+   "fbc": 0.23,
+   "x": 0.33
+  },
+  "comportements_env": null
+ }
+}
