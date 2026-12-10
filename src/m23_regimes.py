@@ -305,7 +305,10 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                   # p11 (lot 2, 10 déc. 2026, audit global) = p10 + fermeture comptable : la demande ajoutée ou retirée par
                   # la fermeture des variantes (Zdev) est attribuée aux ménages (consommation, épargne) et aux branches
                   # (FBCF, capital, compte des sociétés). Même référence calibrée que p10.
-                  "p11": lambda: (CONFIGURATIONS["p10"](), M8.SPEC.update({"fermeture_comptable": True}))}
+                  "p11": lambda: (CONFIGURATIONS["p10"](), M8.SPEC.update({"fermeture_comptable": "secteurs"})),
+                  # p12 = p10 + fermeture par l'extérieur : Zdev = variation des exportations nettes (contrepartie : solde
+                  # extérieur), lecture « union monétaire » de la fermeture (diagnostic L2-03)
+                  "p12": lambda: (CONFIGURATIONS["p10"](), M8.SPEC.update({"fermeture_comptable": "exterieur"}))}
 
 
 class Environnement:
@@ -336,7 +339,7 @@ class Environnement:
         RF.TRAJECTOIRE_OAT = "gel"                       # lot 1 : l'option n'agit que sur le calibrage (pas de fuite)
         RF.VIEILLISSEMENT_REFERENCE = False
         RF.OAT_LOT1_HISTORIQUE = RF.TAUX_COURT_OBSERVE = RF.POSTES_2026_PROLONGES = False
-        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8", "p9", "p10", "p11"):
+        if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8", "p9", "p10", "p11", "p12"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)

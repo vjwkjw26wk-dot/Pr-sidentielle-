@@ -109,11 +109,15 @@ SPEC = {
     "investissement_cible": "effective",  # "anticipee" : la production de la cible de long terme de l'investissement des
                                   #   branches est la production effective + θ_K × écart d'offre non réalisé (voir
                                   #   Modele._ecart_offre) ; nul face à un choc de demande pur
-    "fermeture_comptable": False, # lot 2 (10 déc. 2026, audit global) : True = le supplément de demande de la fermeture
+    "fermeture_comptable": False, # lot 2 (10 déc. 2026, audit global) : "secteurs" = le supplément de demande de la fermeture
                                   #   EN ÉCART À LA RÉFÉRENCE (Zdev, 60 % consommation, 40 % investissement) est attribué aux
                                   #   secteurs : consommation des ménages (épargne, capacité de financement) et FBCF des
                                   #   branches marchandes (capital, compte des sociétés). False : demande servie à la
                                   #   production sans contrepartie dans les comptes d'agents (convention antérieure).
+                                  #   "exterieur" : Zdev est une variation des exportations nettes (perte ou gain de
+                                  #   compétitivité non modélisé par ailleurs, fuite de la demande vers l'extérieur dans
+                                  #   l'union monétaire) : contrepartie dans le solde extérieur ; consommation et
+                                  #   investissement gardent la seule part de référence.
     "conso_revenu": "courant",    # "permanent" : la cible de long terme de la consommation est le revenu réel courant
                                   #   + θ_C × écart d'offre non réalisé (révision du revenu permanent par les ménages non
                                   #   contraints) ; nul face à un choc de demande pur
@@ -993,6 +997,8 @@ class Modele:
             # lot 2 : part de la fermeture en écart à la référence (volume, unités du tableau entrées-sorties)
             z_dev = (Z_dem - float(ex.z_reference[t])) if (SPEC["fermeture_comptable"] and ex.fermeture_ecart is not None
                                                             and ex.z_reference is not None and t in ex.z_reference) else 0.0
+            z_ext = z_dev if SPEC["fermeture_comptable"] == "exterieur" else 0.0
+            z_dev = 0.0 if z_ext else z_dev                    # "secteurs" : z_dev ; "exterieur" : z_ext
             # chantier A (L2-02) : écart d'offre non réalisé (données de t − 1), pour l'investissement et la consommation
             g_inv = g_con = 0.0
             if SPEC["investissement_cible"] == "anticipee" or SPEC["conso_revenu"] == "permanent":
@@ -1214,12 +1220,12 @@ class Modele:
                 I_tot = (fbcf_br + (I_autres_B - I_men_B) * float(ex.autres_investissements[t]) / float(ex.autres_investissements[B])
                          + I_men_B * Imen / A["Imen"][B] + I_cap
                          + _par(ex, "THETA_TRESORERIE") * self._profits(ex, t)["conserve"] / pi_idx)
-                self.dem = {"C": dem0["C"] * C_cn / m.c[B] + 0.6 * Z_dem, "G": dem0["G"] * G_idx, "I": I_tot + 0.4 * Z_dem, "S": dem0["S"] + _cal(ex, "stocks", t) * sum(self.va0),
-                            "X": dem0["X"] * X_cn / m.x[B]}
+                self.dem = {"C": dem0["C"] * C_cn / m.c[B] + 0.6 * (Z_dem - z_ext), "G": dem0["G"] * G_idx, "I": I_tot + 0.4 * (Z_dem - z_ext), "S": dem0["S"] + _cal(ex, "stocks", t) * sum(self.va0),
+                            "X": dem0["X"] * X_cn / m.x[B] + z_ext}
                 # ---- 5. importations (équation agrégée) et production
                 rm = r["importations"]
                 D = sum(w_ * v for w_, v in zip(E.CONTENU_IMPORT.values(), (self.dem["C"] / dem0["C"] * m.c[B], self.dem["G"] / dem0["G"] * m.g[B],
-                                                                            (self.dem["I"] + self.dem["S"]) / (dem0["I"] + dem0["S"]) * m.fbc[B], X_cn)))
+                                                                            (self.dem["I"] + self.dem["S"]) / (dem0["I"] + dem0["S"]) * m.fbc[B], (X_cn + z_ext * m.x[B] / dem0["X"]) if z_ext else X_cn)))
                 lprel, lprel1 = np.log(pm_nc / ppib_est), np.log(A["pm_nc"][t - 1] / A["ppib"][t - 1])
                 dM = (rm["const"] + rm["dld"] * np.log(D / A["D"][t - 1]) + rm["dlprel"] * (lprel - lprel1)
                       + ecm("m", rm["lm_1"] * np.log(A["M"][t - 1]) + rm["ld_1"] * np.log(A["D"][t - 1]) + rm["lprel_1"] * lprel1)
@@ -1336,9 +1342,9 @@ class Modele:
             i_men_nom = float(dl.i_cp[B]) * Imen / A["Imen"][B] * pi_idx
             ext = dict(rnb=fp["pib_nominal"] + rev_prim, revenus_primaires_nets=rev_prim, epargne_menages=rdb - c_nom,
                        taux_epargne=100 * (rdb - c_nom) / rdb, investissement_menages=i_men_nom,
-                       capacite_menages=rdb - c_nom - i_men_nom, solde_exterieur=px * X_cn - pm_agg * M_cn + rev_prim)
+                       capacite_menages=rdb - c_nom - i_men_nom, solde_exterieur=px * ((X_cn + z_ext * m.x[B] / dem0["X"]) if z_ext else X_cn) - pm_agg * M_cn + rev_prim)
             res.append(dict(annee=t, **ext, **offre, part_industrie=part_ind, emploi_industrie=sum(n_br[b] for b in IND),
-                            vol_industrie=sum(q_br[b] for b in IND) / sum(H[b]["q"][B] for b in IND), supplement_demande_fermeture=Z_dem, conso_fermeture=c_z, tuc_industrie=tuc_m, revenus_patrimoine_menages=A["d4"][t], ebe_menages=A["ebe"][t], pib=A["pib"][t], c=C_cn, x=X_cn, m=M_cn, fbcf=m.fbcf[B] * I_tot / dem0["I"], emploi=emploi, chomage=u_cur,
+                            vol_industrie=sum(q_br[b] for b in IND) / sum(H[b]["q"][B] for b in IND), supplement_demande_fermeture=Z_dem, conso_fermeture=c_z, export_fermeture=z_ext * m.x[B] / dem0["X"], tuc_industrie=tuc_m, revenus_patrimoine_menages=A["d4"][t], ebe_menages=A["ebe"][t], pib=A["pib"][t], c=C_cn, x=X_cn, m=M_cn, fbcf=m.fbcf[B] * I_tot / dem0["I"], emploi=emploi, chomage=u_cur,
                             salaire=w, pc=pc, pva_m=pva_m, px=px, rdb=rdb, phi=phi, **fp,
                             **({"ecart_offre": 100 * gs_A, "offre_exogene": 100 * s_A}
                                if (SPEC["investissement_cible"] == "anticipee" or SPEC["conso_revenu"] == "permanent") else {})))

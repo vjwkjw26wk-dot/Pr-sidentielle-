@@ -85,6 +85,21 @@ Programmes (R2, écart de dette 2036 / 2046, centrale) : Mélenchon −4,2 / +10
 +8,5 / +17,7. Activité insensible au scénario ; classement 2036 stable ; en 2046 Philippe passe devant Mélenchon sans
 prime. Détail : `labo/fiches/L1/resultats/l109_scenarios_prime.md`, registre L1-11.
 
+### Cohérence globale : la fermeture des variantes (L2-03, 10 décembre, soir)
+
+Les variantes reviennent au chômage structurel par un supplément de demande Z sans contrepartie sectorielle. En 2046,
+Z retire 7,6 % du PIB pour Mélenchon (baisse de l'emploi structurel de 1,75 million : départ à 62 ans, SMIC), ajoute
+1,0 % pour Philippe et 0,7 % pour un choc de productivité. Selon le secteur auquel on l'attribue (`a6`) :
+
+| 2046, R2 centrale | p10 hors comptes | p11 ménages et entreprises | p12 extérieur |
+|---|---|---|---|
+| Mélenchon : PIB / dette | −4,1 % / +10,8 | −4,7 % / +20,4 (capital −33 %) | −4,2 % / −9,6 |
+| Philippe | +1,3 % / +13,7 | +1,4 % / +13,0 | +1,6 % / +14,9 |
+| Le Pen | −3,2 % / +17,7 | −3,2 % / +17,4 | −3,2 % / +17,8 |
+
+Arbitrage méthodologique demandé (registre L2-03) ; recommandation technique : p12 à court terme, puis remplacement
+de Z par les canaux prix-compétitivité explicites.
+
 ## Lot 0 — sécurisation (9 décembre 2026)
 
 **État réel du dépôt.** Dernier commit poussé avant le lot 0 : `cf2b18b` (v3.0, 30 novembre). Les commits de la v4.0

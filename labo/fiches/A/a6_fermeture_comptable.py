@@ -1,4 +1,4 @@
-"""Lot 2 (10 déc. 2026, audit global) — fermeture comptable (p11) contre fermeture hors comptes (p10).
+"""Lot 2 (10 déc. 2026, audit global) — fermeture comptable (p11) contre fermeture hors comptes (p10) et par l extérieur (p12).
 Choc de productivité de niveau +1 % et programmes (R2 centrale, effort de la référence imposé) : écarts à la référence
 du même monde, et résidu de bouclage des capacités de financement (ménages + sociétés + APU − solde extérieur, % du PIB)
 en écart à la référence : il doit être nul si la demande de la fermeture a une contrepartie."""
@@ -24,7 +24,7 @@ def prod(mod, ex):
 
 
 rows = []
-for conf in ("p10", "p11"):
+for conf in ("p10", "p11", "p12"):
     env = G.Environnement.charger(conf, "part_constante")
     reg = G.regime_central("R2", "centrale"); r = G.simuler(env, reg); b = r["trajectoire"]
     progs = {c: P.programme(trads[c][0]) for c in CAND}
@@ -37,12 +37,13 @@ for conf in ("p10", "p11"):
                      taux_epargne_pt=float(a.taux_epargne[t] - b.taux_epargne[t]),
                      zdev_pib=float(100 * (a.supplement_demande_fermeture[t] - b.supplement_demande_fermeture[t]) / b.pib[t]),
                      residu_bouclage_pt=float(residu(a)[t] - residu(b)[t]),
-                     capital_pct=float(100 * np.log(a.capital_marchand[t] / b.capital_marchand[t])))
+                     capital_pct=float(100 * np.log(a.capital_marchand[t] / b.capital_marchand[t])),
+                     solde_ext_pt=float(100 * (a.solde_exterieur[t] / a.pib_nominal[t] - b.solde_exterieur[t] / b.pib_nominal[t])))
             rows.append(x)
     print(conf, "fait", flush=True)
 df = pd.DataFrame(rows); df.to_csv(OUT / "a6_fermeture_comptable.csv", index=False)
-cols = ["PIB_pct", "emploi_k", "chomage_pt", "rdb_reel_pct", "taux_epargne_pt", "capital_pct", "dette_pt", "zdev_pib", "residu_bouclage_pt"]
-L = ["# A6 — Fermeture comptable (p11) contre fermeture hors comptes (p10), R2 centrale", ""]
+cols = ["PIB_pct", "emploi_k", "chomage_pt", "rdb_reel_pct", "taux_epargne_pt", "capital_pct", "solde_ext_pt", "dette_pt", "zdev_pib", "residu_bouclage_pt"]
+L = ["# A6 — Fermeture comptable (p11) contre fermeture hors comptes (p10) et par l extérieur (p12), R2 centrale", ""]
 for t in (2036, 2046):
     L += [f"## {t}", "", "| Programme | Config | " + " | ".join(cols) + " |", "|---|---|" + "---|" * len(cols)]
     for _, x in df[df.annee == t].sort_values(["programme", "conf"]).iterrows():
