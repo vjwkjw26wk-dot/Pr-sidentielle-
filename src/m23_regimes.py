@@ -344,7 +344,12 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                   "pD1_ecart": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"travail_regle": "ecart"})),
                   "pD1_aucune": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"travail_regle": "aucune"})),
                   # D2 : fermeture limitée à l'emploi marchand (même référence que pC5 : option sans effet sur la référence)
-                  "pD2": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"fermeture_perimetre": "marchand"}))}
+                  "pD2": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"fermeture_perimetre": "marchand"})),
+                  # pD3_* (arbitrage de Jean, 11 déc. : option C) : une part φ de la variation de l'emploi public (et des
+                  # emplois directement financés) modifie durablement le chômage d'équilibre ; φ non identifié à ce stade
+                  # → scénarios 0 (= pC5), 0,25, 0,5, 1 (= pD2) [H, voir labo/fiches/D2/SYNTHESE_D.md]
+                  "pD3_25": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"fermeture_part_publique": 0.25})),
+                  "pD3_50": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"fermeture_part_publique": 0.5}))}
 
 
 def _mecanismes(*noms):
@@ -385,7 +390,7 @@ class Environnement:
         RF.VIEILLISSEMENT_REFERENCE = False
         RF.OAT_LOT1_HISTORIQUE = RF.TAUX_COURT_OBSERVE = RF.POSTES_2026_PROLONGES = False
         if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13",
-                    "pZ0", "pZb05", "pZb1", "pZr05", "pC1", "pC2", "pC3", "pC4", "pC5", "pC5x", "pD1_p13", "pD1_ecart", "pD1_aucune", "pD2"):
+                    "pZ0", "pZb05", "pZb1", "pZr05", "pC1", "pC2", "pC3", "pC4", "pC5", "pC5x", "pD1_p13", "pD1_ecart", "pD1_aucune", "pD2", "pD3_25", "pD3_50"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)

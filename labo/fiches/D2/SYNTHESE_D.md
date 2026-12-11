@@ -64,3 +64,36 @@ robuste : plusieurs scénarios de ρ à conserver. Étude à poursuivre (série 
 ## Non traités à ce stade
 D4 (demande mondiale, compétitivité hors prix), D5 (position extérieure nette, cohérence stocks-flux, intérêts aux
 banques et assureurs) : à faire.
+
+## Arbitrages de Jean (11 déc., 8 h 38) et résultats associés
+
+- Rigidité salariale : règle pC5 centrale ; variante de sensibilité `pD1_ecart` (freinage quand u > u*).
+- Emploi public : option C, coefficient φ à estimer empiriquement (substitution public/privé, retour à l'emploi des
+  agents, sorties d'activité, délais, effets indirects, participation). **Estimation non réalisée à ce stade**
+  (limite d'utilisation) : scénarios documentés φ = 0 (pC5), 0,25 (pD3_25), 0,5 (pD3_50), 1 (pD2). Repères de
+  littérature à vérifier [NV] : éviction de l'emploi privé par l'emploi public proche de 1 à long terme dans les panels
+  OCDE (Algan, Cahuc, Zylberberg 2002), plus faible à court terme ; à confronter aux données françaises (emploi public
+  par versant, DGAFP ; emplois aidés, Dares ; panels régionaux).
+- Philippe : deux traductions — « annoncée + hypothèse centrale » (H11 : 25 Md€ d'allègements supprimés, [H]) et
+  « alternative » (aides supprimées non assimilées à des allègements : H11 neutre). Mesure annoncée : baisse de 50 Md€
+  des impôts de production financée par 50 Md€ de baisse des aides ; composition des aides non publiée (hypothèse).
+
+### Résultats 2046 (R2 centrale) — `resultats/d3_scenarios.csv|md`
+
+| Dette (pts de PIB) | φ = 0 (pC5) | φ = 0,25 | φ = 0,5 | φ = 1 (pD2) | pC5 + freinage (pD1_ecart) |
+|---|---|---|---|---|---|
+| Mélenchon | +4,8 | +5,4 | +6,1 | +7,4 | +9,9 |
+| Le Pen | +17,5 | +23,9 | +31,3 | +48,3 | +17,6 |
+| Philippe (hypothèse centrale) | +5,4 | +5,0 | +4,6 | +3,7 | +1,5 |
+| Philippe (alternative) | −9,6 | −10,3 | −10,9 | −12,3 | −14,3 |
+| Conso. publique +1 pt PIB | +15,1 | +11,2 | +7,3 | −0,6 | — |
+
+Le Pen (φ 0 → 1) : emploi public −316 → −389 k, emploi marchand −788 → −1 275 k, chômage −0,7 → +1,0 pt.
+Philippe : l'hypothèse de traduction H11 pèse 15 pts de dette et 1,1 pt de chômage ; c'est la première incertitude
+du programme, devant la règle salariale (4 pts) et φ (2 pts).
+
+## État de reprise (11 déc., 9 h 10)
+Fait : D1 (règles salariales), D2/D3 scénarios φ, Philippe à deux traductions, vitesse historique (début).
+À faire : estimation empirique de φ ; recalibrage de Z (scénarios de ρ, série Insee depuis 1975) ; demande mondiale
+et compétitivité hors prix ; position extérieure nette, cohérence stocks-flux, intérêts aux banques et assureurs ;
+configuration candidate pD (pC5 + scénarios φ + corrections D4-D5) et comparatif complet.

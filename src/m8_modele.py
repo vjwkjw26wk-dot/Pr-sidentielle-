@@ -162,6 +162,7 @@ def _crochet(nom, defaut, ctx):
 
 # refonte v2 : valeurs par défaut des interrupteurs ajoutés après la v1.2 (exclues de la clé du cache de la référence)
 SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecanismes": (), "fermeture_perimetre": "total",
+                   "fermeture_part_publique": 0.0,
                    "travail_regle": None, "interets_detenteurs": False,
                    "phi_borne_haute": 3.0,
                    # chantier Z1 : options de la fermeture des variantes (sans effet sur la référence calibrée)
@@ -1030,11 +1031,12 @@ class Modele:
                 # refonte v2 : fermeture en écart à la référence sur l'écart de chômage au chômage structurel endogène ; pas
                 # d'anticipation du potentiel (θ) ; la référence n'est pas modifiée (sa trajectoire Z est reprise telle quelle)
                 g1 = (hist_vol[t - 1]["u"] - u_star(t - 1)) - (float(ex.u_reference[t - 1]) - float(ex.ustar_reference[t - 1]))
-                if SPEC["fermeture_perimetre"] == "marchand" and getattr(ex, "nnm_reference", None) and (t - 1) in ex.nnm_reference:
+                _phi_pub = 1.0 if SPEC["fermeture_perimetre"] == "marchand" else float(SPEC.get("fermeture_part_publique") or 0.0)
+                if _phi_pub and getattr(ex, "nnm_reference", None) and (t - 1) in ex.nnm_reference:
                     # consolidation D (11 déc. 2026) : la fermeture ne corrige pas la baisse du chômage due aux emplois publics
                     # et aux emplois directement financés (emploi_additionnel) : elle ne porte que sur l'emploi marchand
                     d_pub = (hist_vol[t - 1]["n_nm"] - float(ex.nnm_reference[t - 1]) + self._extra(ex, "emploi_additionnel", t - 1))
-                    g1 += 100 * d_pub / float(ex.population_active[t - 1])
+                    g1 += _phi_pub * 100 * d_pub / float(ex.population_active[t - 1])   # D2-C : part φ (scénarios)
                 niv["Zdev"] = niv.get("Zdev", 0.0) + ex.fermeture_ecart * g1 * OKUN / 100
                 if SPEC["fermeture_variantes"] == "aucune":     # chantier Z1 : Z gelé à la référence
                     niv["Zdev"] = 0.0
