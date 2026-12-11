@@ -96,6 +96,7 @@ du programme, devant la règle salariale (4 pts) et φ (2 pts).
 Fait : D1 (règles salariales), D2/D3 scénarios φ, Philippe à deux traductions, vitesse historique (début),
 D4 estimation empirique de φ (labo/fiches/D4 : φ = 1 rejeté, 0,2-0,6 en panel, 0 à −0,33 dans la littérature ;
 scénarios 0 / 0,25 / 0,5 conservés, central à arbitrer par Jean).
-À faire : recalibrage de Z (scénarios de ρ, série Insee depuis 1975) ; demande mondiale
+Fait aussi (consolidation E) : φ documenté et décomposé (participation p), vitesse de Z (D5), commerce (D6),
+candidate pE3 et comparatif (labo/fiches/D4/SYNTHESE_E.md). Ancien « à faire » : recalibrage de Z (scénarios de ρ, série Insee depuis 1975) ; demande mondiale
 et compétitivité hors prix ; position extérieure nette, cohérence stocks-flux, intérêts aux banques et assureurs ;
 configuration candidate pD (pC5 + scénarios φ + corrections D4-D5) et comparatif complet.

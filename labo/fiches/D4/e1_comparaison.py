@@ -7,9 +7,10 @@ OUTD = pathlib.Path(__file__).parent / "resultats"; OUTD.mkdir(exist_ok=True)
 alt = pickle.load(open(pathlib.Path(__file__).parents[1] / "D2" / "resultats" / "traduction_philippe_alt.pkl", "rb"))
 nom, confs = sys.argv[1], sys.argv[2:]
 refs, lignes = [], []
+# les traductions chargent les environnements p5 (et réinitialisent les options globales) : à faire AVANT tout chargement
+progs = dict(programmes()); progs["philippe_alt"] = P.programme(alt[0])
 for conf in confs:
     env = G.Environnement.charger(conf, "part_constante")
-    progs = dict(programmes()); progs["philippe_alt"] = P.programme(alt[0])
     for code in ("R2", "RD"):
         r = G.simuler(env, G.regime_central(code, "centrale")); b = r["trajectoire"]
         for t in (2036, 2046):

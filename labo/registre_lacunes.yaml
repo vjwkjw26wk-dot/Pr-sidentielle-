@@ -1298,3 +1298,51 @@
     un φ constant dans le ciblage de Z. Un φ décroissant (court terme 0,6, long terme 0,25) serait plus fidèle.
   critere_succes: "φ dépendant du délai depuis la variation d'emploi public, testé sur Le Pen et le choc de dépense publique."
   historique: ["2026-12-11 chantier D4"]
+- id: L2-E1
+  titre: Les résultats des programmes dépendent fortement de la vitesse de rappel de Z (ρ)
+  type: parametre
+  gravite: haute
+  priorite: 1
+  statut: ouvert
+  description: >
+    pE3 (11 déc. 2026) : dette 2046 de Mélenchon +2 (ρ 0,10), +23 (ρ 0,20), +37 (ρ 0,35), −39 sans Z ; Philippe +7, −2, −8,
+    +23. Données 1975-2025 : demi-vie de l'écart de chômage 2 à 5 ans (ρ 0,2-0,35), non identifiée de façon unique.
+    Les mécanismes explicites ne ramènent qu'un tiers de l'écart après un choc de demande permanent. Voir labo/fiches/D5 et D4/SYNTHESE_E.md.
+  critere_succes: "Arbitrage de ρ par Jean, ou mécanismes explicites de retour vers u* (prix relatifs, crédit, anticipations) rendant Z secondaire."
+  historique: ["2026-12-11 consolidation E"]
+- id: L2-E2
+  titre: Projection du commerce mélangeant deux métriques de demande mondiale (corrigé dans pE2)
+  type: erreur
+  gravite: haute
+  priorite: 2
+  statut: corrige_experimental
+  description: >
+    Parts de marché estimées sur les importations de l'UE (−1,44 %/an) mais demande projetée avec une élasticité 1,5 au
+    PIB de la zone euro (historique 2,46) ; pénétration prolongée à 1,35 %/an (0,73 en 2012-2024). Solde extérieur de
+    référence 2046 : −14,5 % (pC5) → −2,9 % (pE2). Voir labo/fiches/D6.
+  critere_succes: "Élasticité de la demande mondiale et tendances de projection fondées sur une seule métrique, validées."
+  historique: ["2026-12-11 consolidation E"]
+- id: L2-E3
+  titre: Résidu stocks-flux de la référence (fermeture non attribuée) et position extérieure nette non suivie
+  type: mecanisme
+  gravite: moyenne
+  priorite: 2
+  statut: ouvert
+  description: >
+    Résidu (ménages + sociétés + APU + S12 − solde extérieur) de la référence RD 2046 : +5,9 points de PIB, lié à Z de
+    référence. L'option « secteurs » (pE4) ne traite que l'écart des variantes. Revenus primaires : seuls les intérêts de
+    la dette publique détenue à l'étranger varient ; pas de stock de position extérieure nette ni de revenus associés.
+  critere_succes: "Résidu < 0,5 point de PIB sur toute la période dans la référence et les variantes ; PEN suivie en stock."
+  historique: ["2026-12-11 consolidation E"]
+- id: L2-E4
+  titre: Exécutions parallèles et ordre de chargement corrompant des résultats
+  type: erreur
+  gravite: moyenne
+  priorite: 2
+  statut: corrige
+  description: >
+    Les traductions de programmes chargent l'environnement p5 et réinitialisent les options globales : appelées après le
+    chargement d'une configuration, elles faussent la première configuration simulée (pE3 : dette de référence 262 au lieu
+    de 209). Corrigé dans e1_comparaison.py (traductions avant tout chargement) ; résultats concernés écartés.
+  critere_succes: "Traductions mises en cache sans effet de bord sur l'état global."
+  historique: ["2026-12-11 consolidation E"]

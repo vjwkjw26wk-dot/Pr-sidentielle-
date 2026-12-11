@@ -17,6 +17,13 @@ Registre des lacunes : `labo/registre_lacunes.yaml` (entrées L0-*, L1-*, L2-*).
 | 6 Optimisation | non commencé | MVPF, Pareto | — |
 | 7 Interface | non commencé | trois niveaux | — |
 
+## Consolidation E (11 décembre 2026)
+
+Candidate provisoire **pE3** = pC5 + φ 0,25 et participation p 0,65 sur l'emploi public (D4) + demande mondiale et
+tendances de commerce cohérentes (D6) + vitesse de Z ρ = 0,20 (D5). p13 et pC5 inchangées ; non-régression p5 : 0,0.
+Synthèse : `labo/fiches/D4/SYNTHESE_E.md`. Point à arbitrer : ρ (Mélenchon +2 à +37 points de dette 2046 selon
+ρ = 0,10-0,35 ; L2-E1). Ne pas lancer deux comparaisons en parallèle pendant une recalibration de référence (L2-E4).
+
 ## Organisation parallèle (mandat du 10 décembre, 8 h 55)
 
 Cinq chantiers simultanés dans le même dépôt, avec des fichiers attribués à chacun (consignes :
