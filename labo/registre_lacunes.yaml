@@ -1275,3 +1275,26 @@
     maintenus ou fin d'une mesure de la traduction : à vérifier).
   critere_succes: "Saut expliqué par une mesure datée ou supprimé."
   historique: ["2026-12-10 chantier Z1"]
+- id: L2-D4a
+  titre: Part φ de l'emploi public qui modifie le chômage d'équilibre non identifiée de façon robuste
+  type: parametre
+  gravite: haute
+  priorite: 1
+  statut: documente
+  description: >
+    Panel OCDE EO120 (22 pays, 1970-2025, EF pays et année) : φ 0,19 à 0,59 selon la spécification, φ = 1 rejeté ;
+    littérature publiée φ ≈ 0 (Behar-Mok) à −0,33 (Algan-Cahuc-Zylberberg 2002). France seule non interprétable
+    (emploi public contracyclique). Scénarios conservés : 0 / 0,25 / 0,5 ; 1 en sensibilité extrême. Voir labo/fiches/D4.
+  critere_succes: "Choix d'un scénario central arbitré par Jean, ou identification causale (variation exogène d'emploi public)."
+  historique: ["2026-12-11 chantier D4"]
+- id: L2-D4b
+  titre: φ constant alors que l'effet de l'emploi public sur le chômage décroît avec le temps
+  type: mecanisme
+  gravite: moyenne
+  priorite: 3
+  statut: ouvert
+  description: >
+    Profil des retards (D4, S2) : effet sur le chômage ≈ 0,67 l'année du choc, ≈ 0,27 en cumul à 4 ans. Le modèle applique
+    un φ constant dans le ciblage de Z. Un φ décroissant (court terme 0,6, long terme 0,25) serait plus fidèle.
+  critere_succes: "φ dépendant du délai depuis la variation d'emploi public, testé sur Le Pen et le choc de dépense publique."
+  historique: ["2026-12-11 chantier D4"]
