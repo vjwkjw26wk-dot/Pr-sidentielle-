@@ -77,3 +77,86 @@ Le choix du scénario central modifie les conclusions sur le programme Le Pen
 donc de l'arbitrage de Jean. Si un central est nécessaire, 0,25 est la valeur
 la mieux soutenue par les estimations de long terme en panel, mais la
 littérature publiée pointe plus bas.
+
+---
+
+## Documentation demandée par Jean (11 déc., 9 h 37) avant intégration
+
+### 1. Définition mathématique et unité
+
+Notations : EG emploi public (administrations publiques et emplois directement financés, `emploi_additionnel`),
+EP emploi privé, LF population active, U chômeurs ; toutes en personnes. Pour une variation durable ΔEG :
+
+    φ = −ΔU / ΔEG          (sans unité : chômeurs en moins par emploi public en plus)
+    p =  ΔLF / ΔEG         (actifs en plus par emploi public en plus)
+    c = −ΔEP / ΔEG         (emplois privés évincés par emploi public)
+    identité : φ = 1 − c − p
+
+Dans le modèle (m8, bloc de fermeture), la cible de Z devient
+`g1 = (u − u*) − (u_ref − u*_ref) + φ · 100 · ΔEG(t−1) / LF(t−1)` ; Z annule g1 à long terme, donc
+Δu = −φ · 100 · ΔEG / LF (u en points). φ est appliqué avec un an de retard, à l'écart d'emploi public par rapport
+à la trajectoire de référence du même régime.
+
+### 2. Méthode économétrique
+
+- Échantillon : 22 pays OCDE (EO120), annuel 1970-2025, 1 001 observations en différences annuelles.
+- Normalisation : chaque variable divisée par la population de 15-74 ans (et non par la population active, ce qui
+  permet de mesurer p séparément).
+- Spécifications : différences premières (S1), retards distribués 0-4 ans (S2), différences longues de 5 ans non
+  chevauchantes (S3), niveaux (S12) ; effets fixes pays et année dans toutes (les effets année absorbent les cycles
+  communs) ; sous-périodes et sous-échantillons (S6-S8).
+- Contrôles : aucun dans la spécification de base ; S11 ajoute la croissance du PIB (comparabilité avec Behar-Mok ;
+  c'est un « mauvais contrôle », car il absorbe une partie de l'effet de demande de l'emploi public).
+- Endogénéité : (i) effets fixes année ; (ii) S4 instrumente par la variation retardée d'un an (instrument interne,
+  faible si l'emploi public suit le cycle avec retard) ; (iii) pas d'instrument externe disponible. Les cycles propres
+  à chaque pays restent une source de biais (vers le haut pour φ en panel, vers le bas pour la France seule).
+- Inférence : écarts-types groupés par pays (22 groupes).
+
+| Spécification | φ | IC 90 % |
+|---|---|---|
+| S1 différences annuelles | 0,59 | [0,36 ; 0,82] |
+| S2 retards 0-4 ans (cumul) | 0,27 | [0,02 ; 0,51] |
+| S3 différences 5 ans | 0,52 | [0,22 ; 0,82] |
+| S4 instrument retardé | 0,82 | [0,36 ; 1,28] |
+| S6 1990-2025 | 0,19 | [−0,25 ; 0,63] |
+| S7 1971-1999 | 0,58 | [0,30 ; 0,86] |
+| S8 Europe continentale et nordique | 0,34 | [0,16 ; 0,52] |
+| S11 contrôle de la croissance | 0,50 | [0,30 ; 0,70] |
+| S12 niveaux (forme de la littérature) | −0,09 | [−0,29 ; 0,11] |
+
+### 3. Court terme et long terme
+
+Profil des retards (S2) : dU/dEG = −0,67 l'année même, −0,15 à un an, puis +0,10, +0,35 et +0,10 : l'effet sur le
+chômage est fort à l'impact et se résorbe aux deux tiers en 3-4 ans. Court terme : φ ≈ 0,6-0,7 ; long terme : φ ≈
+0,2-0,35 en différences, ≈ 0 en niveaux. Dans le modèle, la phase transitoire n'est pas portée par φ mais par la
+dynamique de Z (vitesse ρ, chantier D5) : φ ne doit donc représenter que l'effet de long terme, d'où 0,25.
+
+### 4. Comparabilité avec la littérature
+
+- Algan, Cahuc et Zylberberg (2002) : 17 pays OCDE, 1960-2000, données annuelles en coupe et en séries regroupées ;
+  100 emplois publics éviceraient environ 150 emplois privés et ajouteraient environ 33 chômeurs (φ ≈ −0,33), avec une
+  légère baisse de la participation.
+- Behar et Mok (FMI 2013) : jusqu'à 139 pays dont les économies avancées, moyennes sur 4 ans 1988-2011, niveaux avec
+  effets fixes pays et période, contrôles (croissance, urbanisation, ouverture, réglementation des licenciements),
+  GMM en robustesse ; variables rapportées à la population active ; pas de régression séparée pour les pays avancés ;
+  éviction proche de 1 (100 emplois publics pour environ 98 emplois privés), soit φ ≈ 0.
+- **Notre forme en niveaux (S12) retrouve ces ordres de grandeur** : éviction 0,62, φ ≈ −0,09. L'écart avec nos
+  différences tient donc surtout à la spécification. Les niveaux mesurent des corrélations de long terme, exposées à
+  des tendances communes (régressions potentiellement fallacieuses sur des séries non stationnaires) ; les différences
+  mesurent des effets de court et moyen terme, exposés aux cycles nationaux. Ni l'une ni l'autre n'identifie à coup sûr
+  l'effet d'équilibre. φ = 0,25 se situe entre les deux familles ; φ = 0 (niveaux, littérature) et φ = 0,5
+  (différences) encadrent l'incertitude.
+
+### 5. Double compte avec les mécanismes du modèle
+
+| Mécanisme | Présent ailleurs dans le modèle ? | Traitement |
+|---|---|---|
+| Participation | Non : la population active est exogène (projections Insee, composantes des mesures de programme dans m30, sans lien avec l'emploi public) | Modélisée séparément : option `participation_publique` p (m8), qui ajoute p · ΔEG(t−1) à la population active |
+| Chômage transitoire, reconversion | Oui : la résorption progressive de l'écart de chômage passe par Z (ρ) et par la courbe de salaire | Non portée par φ ; φ = effet de long terme seulement |
+| Effets indirects de demande (masse salariale publique, consommation) | Oui : équations de demande explicites | φ n'entre que dans la cible de Z, pas dans les équations de demande ; ces effets jouent pendant la transition et ne s'ajoutent pas à long terme |
+| Chômage structurel (coin socio-fiscal, SMIC) | Oui (u* endogène, travail_v1) | Indépendant : l'emploi public ne modifie pas le coin |
+
+Décomposition retenue dans pE1 : φ = 0,25 (cible de long terme du chômage) et p = 0,65 (participation, panel S2, S3,
+S8 : 0,65-0,71), d'où une éviction implicite c = 0,10. Sans p (pE1_p0, équivalent à pD3_25), le modèle attribuerait à
+une éviction d'emplois privés (c = 0,75) ce que les données attribuent surtout à la participation : chômage identique,
+mais emploi total, potentiel et PIB sous-estimés de 0,65 emploi par emploi public.

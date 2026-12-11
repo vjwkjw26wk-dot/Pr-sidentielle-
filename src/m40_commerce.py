@@ -40,7 +40,12 @@ PARAMS = {
     # tendances (pénétration des importations, parts de marché à l'export) au-delà de la dernière année observée
     "demi_vie_tendance": 10.0,   # années ; None = tendance linéaire prolongée (comportement à éviter, variante)
     "annee_fin_observee": 2025,  # T0 si l'ancrage des exogènes n'est pas défini
+    # D6 (11 déc. 2026) : tendances de long terme retenues en projection (%/an, avant amortissement) ; None = tendances
+    # estimées ci-dessus (−1,44 %/an pour les parts de marché, +1,35 %/an pour la pénétration des importations)
+    "x_tendance_projection": None,
+    "m_tendance_projection": None,
 }
+PARAMS_DEFAUT = dict(PARAMS)
 PARAMS_DOC = {
     "x_eta": "[L] Mésange 2017 (élasticité-prix LT des exportations ≈ 0,73, valeur du registre du dépôt m23/Z2, non "
              "revérifiée sur le document source) ; non identifiée sur données annuelles 1997-2019 (λ non significatif, "
@@ -75,6 +80,15 @@ def temps_effectif(t, t0):
     return float(t0 - 2010) + d * (1 - d ** n) / (1 - d)
 
 
+def _terme_tendance(coef, lam, cle, t, t0):
+    """coef · h(t) ; au-delà de t0, pente remplacée par −λ · tendance de projection si PARAMS[cle] est défini (D6)."""
+    h = temps_effectif(t, t0)
+    cible = PARAMS.get(cle)
+    if cible is None or t <= t0:
+        return coef * h
+    return coef * float(t0 - 2010) + (-lam * cible / 100) * (h - float(t0 - 2010))
+
+
 def _t0(ex):
     a = getattr(ex, "ancrage", None)
     return a if a is not None else PARAMS["annee_fin_observee"]
@@ -90,7 +104,8 @@ def exportations(dX, ctx):
     lrp, lrp1 = np.log(px / pw), np.log(A["px"][t - 1] / pw1)
     e1 = np.log(A["X"][t - 1]) - np.log(dm1) - P["x_eta"] * lrp1
     return (P["x_const"] + P["x_beta"] * np.log(dm / dm1) + P["x_gamma"] * (lrp - lrp1)
-            + ctx["ecm"]("x_c3", P["x_lambda"] * e1) + P["x_coef_t"] * temps_effectif(t, _t0(ex)) + M8._cal(ex, "x", t))
+            + ctx["ecm"]("x_c3", P["x_lambda"] * e1) + _terme_tendance(P["x_coef_t"], P["x_lambda"], "x_tendance_projection", t, _t0(ex))
+            + M8._cal(ex, "x", t))
 
 
 def importations(dM, ctx):
@@ -101,7 +116,8 @@ def importations(dM, ctx):
     e1 = np.log(A["M"][t - 1]) - np.log(A["D"][t - 1]) - P["m_eta"] * lprel1
     gap_hist = ctx["gap_hist"]
     return (P["m_const"] + P["m_beta"] * np.log(D / A["D"][t - 1]) + P["m_eps"] * (lprel - lprel1)
-            + ctx["ecm"]("m_c3", P["m_lambda"] * e1) + P["m_coef_t"] * temps_effectif(t, _t0(ex)) + M8._cal(ex, "m", t)
+            + ctx["ecm"]("m_c3", P["m_lambda"] * e1) + _terme_tendance(P["m_coef_t"], P["m_lambda"], "m_tendance_projection", t, _t0(ex))
+            + M8._cal(ex, "m", t)
             + ctx["mu_imp"] * (gap_hist[t - 1] - gap_hist.get(t - 2, gap_hist[t - 1])))
 
 

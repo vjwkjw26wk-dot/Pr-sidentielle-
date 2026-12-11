@@ -228,6 +228,9 @@ REGIME_PRINCIPAL = "R2"
 # long terme de la variante population active (0,89 contre 0,88) et la variante cotisations à 10 ans (1,30 contre 1,29).
 # La v0.8 estimait ρ = 0,2 pour la fermeture sur l'écart de PIB avec anticipation (θ) : concept différent.
 RHO_V2 = 0.10
+# D5 (11 déc. 2026) : vitesse de rappel de Z par configuration (demi-vie d'un écart de chômage après un choc de demande
+# permanent : ρ 0,10 → ≈ 9 ans ; 0,20 → ≈ 5 ans ; 0,35 → ≈ 2-3 ans ; données 1975-2025 : 2 à 5 ans, labo/fiches/D5)
+RHO_CONF = {"pZr05": 0.05, "pE3": 0.20, "pE4": 0.20, "pE3_sansZ": 0.20, "pE3_r10": 0.10, "pE3_r35": 0.35}
 # refonte v2 (V2-02) : maintien dans l'emploi des seniors après un relèvement de l'âge (part k de M9, estimée) [E] ;
 # False = variante « absorption par le marché du travail » (comportement de la v1.2 et de la première version de p5)
 RETENTION_SENIORS_V2 = True
@@ -349,7 +352,42 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                   # emplois directement financés) modifie durablement le chômage d'équilibre ; φ non identifié à ce stade
                   # → scénarios 0 (= pC5), 0,25, 0,5, 1 (= pD2) [H, voir labo/fiches/D2/SYNTHESE_D.md]
                   "pD3_25": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"fermeture_part_publique": 0.25})),
-                  "pD3_50": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"fermeture_part_publique": 0.5}))}
+                  "pD3_50": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"fermeture_part_publique": 0.5})),
+                  # D4 (11 déc. 2026) : φ central provisoire 0,25 (arbitrage de Jean) décomposé : participation p = 0,65
+                  # (panel OCDE, labo/fiches/D4), éviction implicite c = 1 − φ − p = 0,10
+                  "pE1": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"fermeture_part_publique": 0.25, "emploi_public_strict": True,
+                                                                           "participation_publique": 0.65})),
+                  "pE1_p0": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"fermeture_part_publique": 0.25, "emploi_public_strict": True})),
+                  "pE1_phi0": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"participation_publique": 0.65, "emploi_public_strict": True})),
+                  "pE1_phi50": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"fermeture_part_publique": 0.5, "emploi_public_strict": True,
+                                                                                 "participation_publique": 0.65})),
+                  # D6 (11 déc. 2026) : demande mondiale et compétitivité hors prix cohérentes en projection.
+                  # pE2 : demande adressée (importations de l'UE) projetée avec son élasticité historique au PIB de la zone
+                  # euro (2,46 sur 2012-2024 au lieu de 1,5), parts de marché à l'export dans la même métrique (−1,44 %/an
+                  # amortie, inchangée), pénétration des importations à sa tendance 2012-2024 (+0,73 %/an au lieu de 1,35).
+                  "pE2": lambda: (CONFIGURATIONS["pE1"](), setattr(RF, "ELAST_COMMERCE", 2.46),
+                                  _m40(m_tendance_projection=0.73)),
+                  # pE2_dm : variante « demande adressée FMI » : élasticité 1,5 conservée, parts de marché à leur tendance
+                  # 2012-2024 mesurée sur la demande mondiale adressée à la France (−0,61 %/an), pénétration 0,73
+                  "pE2_dm": lambda: (CONFIGURATIONS["pE1"](), _m40(x_tendance_projection=-0.61, m_tendance_projection=0.73)),
+                  # pE2_m135 : pE2 avec la pénétration estimée sur 1983-2019 (sensibilité)
+                  "pE2_m135": lambda: (CONFIGURATIONS["pE1"](), setattr(RF, "ELAST_COMMERCE", 2.46)),
+                  "pE1_sansZ": lambda: (CONFIGURATIONS["pE1"](), M8.SPEC.update({"fermeture_variantes": "aucune"})),
+                  # pE3 : candidate consolidée = pE2 (φ 0,25, p 0,65, commerce cohérent) + ρ = 0,20 (D5)
+                  "pE3": lambda: CONFIGURATIONS["pE2"](),
+                  "pE3_r10": lambda: CONFIGURATIONS["pE2"](),
+                  "pE3_r35": lambda: CONFIGURATIONS["pE2"](),
+                  # pE4 : pE3 + attribution comptable de l'écart de Z aux secteurs (60 % consommation des ménages, 40 %
+                  # investissement des sociétés, option lot 2 « secteurs ») : cohérence stocks-flux des variantes
+                  "pE4": lambda: (CONFIGURATIONS["pE2"](), M8.SPEC.update({"fermeture_comptable": "secteurs"})),
+                  "pE3_sansZ": lambda: (CONFIGURATIONS["pE2"](), M8.SPEC.update({"fermeture_variantes": "aucune"})),
+                  "pE2_sansZ": lambda: (CONFIGURATIONS["pE2"](), M8.SPEC.update({"fermeture_variantes": "aucune"})),
+                  "pC5_sansZ": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"fermeture_variantes": "aucune"}))}
+
+
+def _m40(**kw):
+    import m40_commerce as M40
+    M40.PARAMS.update(kw)
 
 
 def _mecanismes(*noms):
@@ -377,6 +415,9 @@ class Environnement:
         RF.OAT_LOT1_HISTORIQUE = RF.TAUX_COURT_OBSERVE = RF.POSTES_2026_PROLONGES = False
         R9.PART_REGIMES_POINTS = 0.0
         RF.CALAGE_EXPORT_PROJECTION = True
+        RF.ELAST_COMMERCE = 1.5
+        import m40_commerce as M40
+        M40.PARAMS.clear(); M40.PARAMS.update(M40.PARAMS_DEFAUT)
         for _k, _v in R9.DEFAUTS_OPTIONS_P.items():         # chantier P : options de M9 à leur défaut
             setattr(R9, _k, _v)
         E.PHILLIPS = E.PHILLIPS_V12
@@ -390,11 +431,11 @@ class Environnement:
         RF.VIEILLISSEMENT_REFERENCE = False
         RF.OAT_LOT1_HISTORIQUE = RF.TAUX_COURT_OBSERVE = RF.POSTES_2026_PROLONGES = False
         if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13",
-                    "pZ0", "pZb05", "pZb1", "pZr05", "pC1", "pC2", "pC3", "pC4", "pC5", "pC5x", "pD1_p13", "pD1_ecart", "pD1_aucune", "pD2", "pD3_25", "pD3_50"):
+                    "pZ0", "pZb05", "pZb1", "pZr05", "pC1", "pC2", "pC3", "pC4", "pC5", "pC5x", "pD1_p13", "pD1_ecart", "pD1_aucune", "pD2", "pD3_25", "pD3_50", "pE1", "pE1_p0", "pE1_phi0", "pE1_phi50", "pE1_sansZ", "pC5_sansZ", "pE2", "pE2_dm", "pE2_m135", "pE2_sansZ", "pE3", "pE3_r10", "pE3_r35", "pE3_sansZ", "pE4"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)
-            env.R["exogenes"].fermeture_ecart = RHO_V2 * (0.5 if conf == "pZr05" else 1.0)   # Z1 : pZr05 = ρ / 2
+            env.R["exogenes"].fermeture_ecart = RHO_CONF.get(conf, RHO_V2)   # Z1 : pZr05 = ρ / 2 ; D5 : pE3 = 0,20
             env.R["exogenes"].retention_seniors = RETENTION_SENIORS_V2 and conf != "p5abs"
             # V2-04 : valeur ajoutée des seniors maintenus comptée dans le PIB (productivité relative, M31.RETRAITE)
             import m31_marche_travail as M31

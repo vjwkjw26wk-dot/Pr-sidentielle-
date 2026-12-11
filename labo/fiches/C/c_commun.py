@@ -49,6 +49,11 @@ def residu(a):
     return 100 * (a.capacite_menages + a.capacite_s11 + a.solde - a.solde_exterieur) / a.pib_nominal
 
 
+def residu_s12(a):
+    """D7 : résidu comptable après prise en compte de l'épargne des sociétés financières sur les intérêts supplémentaires."""
+    return residu(a) - (100 * a.capacite_s12_interets / a.pib_nominal if "capacite_s12_interets" in a else 0.0)
+
+
 def indicateurs(a, b, t):
     return {"PIB_%": 100 * np.log(a.pib[t] / b.pib[t]), "emploi_k": (a.emploi[t] - b.emploi[t]),
             "chomage_pt": a.chomage[t] - b.chomage[t], "prix_%": 100 * np.log(a.pc[t] / b.pc[t]),

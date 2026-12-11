@@ -163,6 +163,8 @@ def _crochet(nom, defaut, ctx):
 # refonte v2 : valeurs par défaut des interrupteurs ajoutés après la v1.2 (exclues de la clé du cache de la référence)
 SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecanismes": (), "fermeture_perimetre": "total",
                    "fermeture_part_publique": 0.0,
+                   "emploi_public_strict": False,   # D4 : φ et p portent sur l'emploi public seul (sans emploi_additionnel)
+                   "participation_publique": 0.0,   # D4 (11 déc. 2026) : actifs supplémentaires par emploi public (p)
                    "travail_regle": None, "interets_detenteurs": False,
                    "phi_borne_haute": 3.0,
                    # chantier Z1 : options de la fermeture des variantes (sans effet sur la référence calibrée)
@@ -960,6 +962,19 @@ class Modele:
                 tuple(_L.get(_n, _ABSENT) for _n in _NOMS_REPRISE)
             annees = [a_ for a_ in annees if a_ > _S["annee"]]
         for t in annees:
+            _p_pub = float(SPEC.get("participation_publique") or 0.0)
+            if (_p_pub and getattr(ex, "nnm_reference", None) and (t - 1) in ex.nnm_reference and (t - 1) in hist_vol
+                    and t in ex.population_active.index):
+                # D4 (11 déc. 2026) : participation induite par l'emploi public, séparée de φ. Une variation d'emploi public
+                # (et d'emplois directement financés) par rapport à la référence modifie la population active de p fois
+                # cette variation, avec un an de retard (panel OCDE EO120 : dLF/dEG 0,35-1,0 ; labo/fiches/D4).
+                if not hasattr(ex, "_pa_sans_participation"):
+                    ex._pa_sans_participation = ex.population_active.copy()
+                # emploi public seul : les emplois de seniors maintenus (emploi_additionnel, m9) ont déjà leur population
+                # active dans m9 ; les y inclure serait un double compte
+                _d_pub = hist_vol[t - 1]["n_nm"] - float(ex.nnm_reference[t - 1])
+                ex.population_active = ex.population_active.copy()
+                ex.population_active[t] = float(ex._pa_sans_participation[t]) + _p_pub * _d_pub
             if ex.regime_hook is not None:
                 # phase 5 : règle de réaction (régime de politique économique) ; n'utilise que les années < t
                 ex.regime_hook(self, ex, t, res)
@@ -1035,7 +1050,8 @@ class Modele:
                 if _phi_pub and getattr(ex, "nnm_reference", None) and (t - 1) in ex.nnm_reference:
                     # consolidation D (11 déc. 2026) : la fermeture ne corrige pas la baisse du chômage due aux emplois publics
                     # et aux emplois directement financés (emploi_additionnel) : elle ne porte que sur l'emploi marchand
-                    d_pub = (hist_vol[t - 1]["n_nm"] - float(ex.nnm_reference[t - 1]) + self._extra(ex, "emploi_additionnel", t - 1))
+                    d_pub = (hist_vol[t - 1]["n_nm"] - float(ex.nnm_reference[t - 1])
+                             + (0.0 if SPEC.get("emploi_public_strict") else self._extra(ex, "emploi_additionnel", t - 1)))
                     g1 += _phi_pub * 100 * d_pub / float(ex.population_active[t - 1])   # D2-C : part φ (scénarios)
                 niv["Zdev"] = niv.get("Zdev", 0.0) + ex.fermeture_ecart * g1 * OKUN / 100
                 if SPEC["fermeture_variantes"] == "aucune":     # chantier Z1 : Z gelé à la référence
@@ -1421,7 +1437,12 @@ class Modele:
             i_men_nom = float(dl.i_cp[B]) * Imen / A["Imen"][B] * pi_idx
             ext = dict(rnb=fp["pib_nominal"] + rev_prim, revenus_primaires_nets=rev_prim, epargne_menages=rdb - c_nom,
                        taux_epargne=100 * (rdb - c_nom) / rdb, investissement_menages=i_men_nom,
-                       capacite_menages=rdb - c_nom - i_men_nom, solde_exterieur=px * ((X_cn + z_ext * m.x[B] / dem0["X"]) if z_ext else X_cn) - pm_agg * M_cn + rev_prim)
+                       capacite_menages=rdb - c_nom - i_men_nom,
+                       # D7 (11 déc. 2026) : part des intérêts supplémentaires versée aux sociétés financières (banques,
+                       # assureurs hors assurance-vie servie aux ménages), conservée en épargne (comptabilité seulement)
+                       capacite_s12_interets=((1 - PART_INTERETS_RDM - PART_INTERETS_MENAGES) * A.get("d41_ecart", {}).get(t, 0.0)
+                                              if SPEC["interets_detenteurs"] else 0.0),
+                       solde_exterieur=px * ((X_cn + z_ext * m.x[B] / dem0["X"]) if z_ext else X_cn) - pm_agg * M_cn + rev_prim)
             res.append(dict(annee=t, **ext, **offre, part_industrie=part_ind, emploi_industrie=sum(n_br[b] for b in IND),
                             vol_industrie=sum(q_br[b] for b in IND) / sum(H[b]["q"][B] for b in IND), supplement_demande_fermeture=Z_dem, phi_imports=phi, phi_en_butee=float(phi > 0.999 * SPEC["phi_borne_haute"]), conso_fermeture=c_z, export_fermeture=z_ext * m.x[B] / dem0["X"], tuc_industrie=tuc_m, revenus_patrimoine_menages=A["d4"][t], ebe_menages=A["ebe"][t], pib=A["pib"][t], c=C_cn, x=X_cn, m=M_cn, fbcf=m.fbcf[B] * I_tot / dem0["I"], emploi=emploi, chomage=u_cur,
                             salaire=w, pc=pc, pva_m=pva_m, px=px, rdb=rdb, phi=phi, **fp,

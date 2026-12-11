@@ -506,6 +506,11 @@ def compte_reference(mod, annees, journal=print, convention="historique"):
         _fic = {"commerce": "m40_commerce.py", "travail": "m41_travail.py", "finance": "m42_finance.py"}
         _fs = sorted({_fic[n.split("_")[0]] for n in M8.SPEC["mecanismes"] if n.split("_")[0] in _fic})
         spec_txt += "|code_mecanismes=" + _hl.sha256(b"".join((_src / f).read_bytes() for f in _fs)).hexdigest()[:12]
+        if any(n.startswith("commerce") for n in M8.SPEC["mecanismes"]):   # D6 : paramètres de m40 hors défaut
+            import m40_commerce as _M40
+            _dif = {k: v for k, v in _M40.PARAMS.items() if _M40.PARAMS_DEFAUT.get(k) != v}
+            if _dif:
+                spec_txt += "|m40=" + _json.dumps(_dif, sort_keys=True)
     if not CALAGE_EXPORT_PROJECTION:                     # consolidation C5
         spec_txt += "|calage_x_projection=non"
     if TRAJECTOIRE_OAT != "gel":                         # lot 1 : trajectoire de référence des taux

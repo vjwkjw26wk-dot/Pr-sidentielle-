@@ -425,6 +425,58 @@
   "d_un_cumul_se": 0.109,
   "phi": 0.339
  },
+ "S11 diff. 1 an + contrôle croissance du PIB": {
+  "n": 1001,
+  "pays": 22,
+  "d_ep": {
+   "d_eg": [
+    0.022,
+    0.179
+   ]
+  },
+  "d_ep_cumul": null,
+  "d_lf": {
+   "d_eg": [
+    0.525,
+    0.114
+   ]
+  },
+  "d_lf_cumul": null,
+  "d_un": {
+   "d_eg": [
+    -0.497,
+    0.115
+   ]
+  },
+  "d_un_cumul": null,
+  "phi": 0.497
+ },
+ "S12 niveaux, EF pays+année (forme Algan et al. / Behar-Mok)": {
+  "n": 1012,
+  "pays": 22,
+  "d_ep": {
+   "d_eg": [
+    -0.624,
+    0.251
+   ]
+  },
+  "d_ep_cumul": null,
+  "d_lf": {
+   "d_eg": [
+    0.471,
+    0.23
+   ]
+  },
+  "d_lf_cumul": null,
+  "d_un": {
+   "d_eg": [
+    0.094,
+    0.118
+   ]
+  },
+  "d_un_cumul": null,
+  "phi": -0.094
+ },
  "S9 France seule, retards 0-4": {
   "n": 51,
   "pays": 1,

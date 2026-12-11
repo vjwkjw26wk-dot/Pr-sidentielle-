@@ -33,6 +33,7 @@ w.index.names = ["pays", "an"]
 for v in ["EG", "ET", "LF", "UN"]:
     w[v.lower()] = w[v] / w["POP1574"]
 w["ep"] = w["et"] - w["eg"]
+w["lgdp"] = np.log(w["GDPV"]) if "GDPV" in w else np.nan
 
 
 def ols(y, X, cluster=None):
@@ -62,11 +63,13 @@ def demean2(df, cols):
     return z
 
 
-def estimer(h=1, retards=0, periode=(1971, 2025), sous=None, iv=False, signe=None):
+def estimer(h=1, retards=0, periode=(1971, 2025), sous=None, iv=False, signe=None, pib=False, niveaux=False):
     g = w.groupby(level="pays")
     D = pd.DataFrame(index=w.index)
     for v in ["eg", "ep", "lf", "un"]:
-        D["d_" + v] = g[v].diff(h)
+        D["d_" + v] = w[v] if niveaux else g[v].diff(h)
+    if pib:  # contrôle de croissance (comparabilité Behar-Mok ; « mauvais contrôle » : absorbe les effets de demande)
+        D["d_pib"] = g["lgdp"].diff(h)
     for k in range(1, retards + 1):
         D[f"d_eg_l{k}"] = D.groupby(level="pays")["d_eg"].shift(k * h)
     if iv:
@@ -78,7 +81,7 @@ def estimer(h=1, retards=0, periode=(1971, 2025), sous=None, iv=False, signe=Non
         D = D[D.index.get_level_values("pays").isin(sous)]
     if h > 1:  # différences longues non chevauchantes
         D = D[(D.index.get_level_values("an") - periode[0]) % h == 0]
-    xs = ["d_eg"] + [f"d_eg_l{k}" for k in range(1, retards + 1)]
+    xs = ["d_eg"] + [f"d_eg_l{k}" for k in range(1, retards + 1)] + (["d_pib"] if pib else [])
     if signe is not None:
         D = D.assign(d_eg_pos=D.d_eg.clip(lower=0), d_eg_neg=D.d_eg.clip(upper=0))
         xs = ["d_eg_pos", "d_eg_neg"]
@@ -95,6 +98,9 @@ def estimer(h=1, retards=0, periode=(1971, 2025), sous=None, iv=False, signe=Non
         else:
             b, se = ols(Z[y].values, [Z[x].values for x in xs], cluster=cl if len(set(cl)) > 1 else None)
         res[y] = {x: (round(float(bi), 3), round(float(si), 3)) for x, bi, si in zip(xs, b, se)}
+        if pib:
+            b, se = b[:-1], se[:-1]; ols.V = ols.V[:-1, :-1]
+            res[y] = {x: v for x, v in res[y].items() if x != "d_pib"}
         res[y + "_cumul"] = round(float(b.sum()), 3) if retards else None
         if retards:
             res[y + "_cumul_se"] = round(float(np.sqrt(np.ones(len(b)) @ ols.V @ np.ones(len(b)))), 3)
@@ -117,6 +123,8 @@ specs = {
     "S6 période 1990-2025": dict(periode=(1990, 2025), retards=4),
     "S7 période 1971-1999 (proche Algan et al.)": dict(periode=(1971, 1999), retards=4),
     "S8 Europe continentale + nordiques": dict(retards=4, sous=["BEL", "DNK", "ESP", "FIN", "FRA", "ITA", "NLD", "NOR", "PRT", "SWE", "LUX"]),
+    "S11 diff. 1 an + contrôle croissance du PIB": dict(pib=True),
+    "S12 niveaux, EF pays+année (forme Algan et al. / Behar-Mok)": dict(niveaux=True),
     "S9 France seule, retards 0-4": dict(retards=4, sous=["FRA"]),
     "S10 France seule, diff. 5 ans": dict(h=5, sous=["FRA"]),
 }
