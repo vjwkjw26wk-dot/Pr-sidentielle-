@@ -85,6 +85,13 @@ Programmes (R2, écart de dette 2036 / 2046, centrale) : Mélenchon −4,2 / +10
 +8,5 / +17,7. Activité insensible au scénario ; classement 2036 stable ; en 2046 Philippe passe devant Mélenchon sans
 prime. Détail : `labo/fiches/L1/resultats/l109_scenarios_prime.md`, registre L1-11.
 
+### Consolidation C : configuration candidate pC5 (11 décembre 2026)
+
+pC5 = p13 + comptes (C1) + travail_v1 + commerce_v1 + finance_v1 + référence calée sans les exportations. Synthèse,
+tableau comparatif, historique des choix, évolution de Z et anomalies classées : `labo/fiches/C/SYNTHESE_C5.md`.
+Dette 2046 (R2) Mélenchon / Le Pen / Philippe : p13 +10,8 / +17,0 / +13,3 → pC5 +4,8 / +17,5 / +5,4. Z réduit de
+25-35 % pour les chocs standards mais maintenu (ρ 0,10) : critères de suppression non remplis.
+
 ### Pensions : configuration p13 (10 décembre, soir ; chantier P)
 
 p13 = p10 + six corrections de M9 (prix observés, liquidation suivant l'AOD et la durée requise, lissage des

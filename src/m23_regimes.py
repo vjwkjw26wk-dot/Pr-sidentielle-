@@ -333,7 +333,11 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                   # pC4 = pC1 + effets de richesse et transmission des taux : m42_finance
                   "pC4": lambda: (CONFIGURATIONS["pC1"](), _mecanismes("finance_v1")),
                   # pC5 = pC1 + les trois mécanismes (candidate consolidée ; réduction de Z réglée dans charger)
-                  "pC5": lambda: (CONFIGURATIONS["pC1"](), _mecanismes("travail_v1", "commerce_v1", "finance_v1"))}
+                  "pC5": lambda: (CONFIGURATIONS["pC1"](), _mecanismes("travail_v1", "commerce_v1", "finance_v1"),
+                                  setattr(RF, "CALAGE_EXPORT_PROJECTION", False)),
+                  # pC5x = pC5 avec l'ancien calage de la référence (écart de croissance comblé par la FBCF ET les
+                  # exportations) : option à arbitrer (voir labo/fiches/C/SYNTHESE_C5.md)
+                  "pC5x": lambda: (CONFIGURATIONS["pC1"](), _mecanismes("travail_v1", "commerce_v1", "finance_v1"))}
 
 
 def _mecanismes(*noms):
@@ -360,6 +364,7 @@ class Environnement:
         M8.SPEC.pop("dette_lambda", None)               # p10 : options du chantier B remises à leur défaut
         RF.OAT_LOT1_HISTORIQUE = RF.TAUX_COURT_OBSERVE = RF.POSTES_2026_PROLONGES = False
         R9.PART_REGIMES_POINTS = 0.0
+        RF.CALAGE_EXPORT_PROJECTION = True
         for _k, _v in R9.DEFAUTS_OPTIONS_P.items():         # chantier P : options de M9 à leur défaut
             setattr(R9, _k, _v)
         E.PHILLIPS = E.PHILLIPS_V12
@@ -373,7 +378,7 @@ class Environnement:
         RF.VIEILLISSEMENT_REFERENCE = False
         RF.OAT_LOT1_HISTORIQUE = RF.TAUX_COURT_OBSERVE = RF.POSTES_2026_PROLONGES = False
         if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13",
-                    "pZ0", "pZb05", "pZb1", "pZr05", "pC1", "pC2", "pC3", "pC4", "pC5"):
+                    "pZ0", "pZb05", "pZb1", "pZr05", "pC1", "pC2", "pC3", "pC4", "pC5", "pC5x"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)

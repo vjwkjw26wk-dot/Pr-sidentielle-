@@ -16,11 +16,11 @@ p13 reste la référence ; chaque étape a sa configuration versionnée (pC1 …
 | Étape | Configuration | État | Commit |
 |---|---|---|---|
 | C1 comptable | pC1 = p13 + intérêts versés aux détenteurs + borne φ 6 | fait (`resultats/c1_p13_pC1.md`) | voir git log |
-| C2 travail | pC2 = pC1 + travail_v1 | chantier lancé (agent) | |
-| C3 commerce | pC3 = pC1 + commerce_v1 | chantier lancé (agent) | |
-| C4 finance | pC4 = pC1 + finance_v1 | chantier lancé (agent) | |
-| revue croisée | — | à faire | |
-| C5 consolidée | pC5 = pC1 + 3 mécanismes, Z réduit | à faire | |
+| C2 travail | pC2 = pC1 + travail_v1 | fait (`labo/fiches/C2/RAPPORT.md`) | f9f4131 |
+| C3 commerce | pC3 = pC1 + commerce_v1 | fait (`labo/fiches/C3/RAPPORT.md`) | 02fbbe8 |
+| C4 finance | pC4 = pC1 + finance_v1 | fait (`labo/fiches/C4/RAPPORT.md`) | 22110a9 |
+| revue croisée | — | faite par le directeur à l'intégration (pas d'agent : limite hebdomadaire) | |
+| C5 consolidée | pC5 = pC1 + 3 mécanismes + calage sans exportations ; pC5x = ancien calage ; Z maintenu (ρ 0,10) | fait (`SYNTHESE_C5.md`) | |
 
 ## Historique des corrections et choix de calibration
 - C1 (10 déc.) : variation de la charge d'intérêts APU (écart à sa part du PIB 2023 observée) versée à 50 % aux

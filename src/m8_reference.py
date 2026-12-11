@@ -289,6 +289,10 @@ def _cibles(mod, H, fin=2035):
 # déjà fixés) ; il reprend l'état de fin de t − 1. Résultat identique à la version complète (contrôle :
 # labo/reference/l0_reprise_calage.py), temps de calcul divisé par l'ordre du nombre d'années. False : version complète.
 REPRISE_CALAGE = True
+# Consolidation C5 (11 déc. 2026, proposition C3-P3) : au-delà des années observées, l'écart de croissance de la
+# référence à sa cible (FMI, puis croissance potentielle) est comblé par la FBCF et les exportations (True, convention
+# antérieure) ou par la seule FBCF (False) : le commerce extérieur ne sert plus de variable d'ajustement de la référence.
+CALAGE_EXPORT_PROJECTION = True
 
 # Lot 1 (déc. 2026) : trajectoire de référence du taux des OAT à 10 ans.
 #  - "gel" (v4.0) : dernier taux mensuel observé (4,89 % en octobre 2026), gelé jusqu'en 2047 ; il fige un pic d'écart
@@ -413,8 +417,11 @@ def caler(mod, ex, annees, H, iterations=7, journal=print):
                 # comblé par la consommation et l'investissement, ce qui faisait tomber le taux d'épargne de 17,9 % (2025) à
                 # 11 % (2032), sans fondement.
                 cal["c"][t] += 0.8 * (s.taux_epargne - taux_epargne_cible(t)) / 100
-                cal["investissement"][t] += 1.6 * d / 100
-                cal["x"][t] += 1.6 * d / 100
+                if CALAGE_EXPORT_PROJECTION:
+                    cal["investissement"][t] += 1.6 * d / 100
+                    cal["x"][t] += 1.6 * d / 100
+                else:                                    # consolidation C5 : les exportations restent à leur équation
+                    cal["investissement"][t] += 2.4 * d / 100    # [H] même vitesse de rattrapage, portée par la seule FBCF
                 cal["emploi"][t] += 0.8 * (s.chomage - ci["chomage"]) / 100
                 inf = (s.pc / r.pc[t - 1] - 1) * 100
                 cal["prix"][t] += 0.8 * (ci["inflation"] - inf) / 100
@@ -499,6 +506,8 @@ def compte_reference(mod, annees, journal=print, convention="historique"):
         _fic = {"commerce": "m40_commerce.py", "travail": "m41_travail.py", "finance": "m42_finance.py"}
         _fs = sorted({_fic[n.split("_")[0]] for n in M8.SPEC["mecanismes"] if n.split("_")[0] in _fic})
         spec_txt += "|code_mecanismes=" + _hl.sha256(b"".join((_src / f).read_bytes() for f in _fs)).hexdigest()[:12]
+    if not CALAGE_EXPORT_PROJECTION:                     # consolidation C5
+        spec_txt += "|calage_x_projection=non"
     if TRAJECTOIRE_OAT != "gel":                         # lot 1 : trajectoire de référence des taux
         spec_txt += f"|oat={TRAJECTOIRE_OAT}|persistance={PERSISTANCE_ECART_OAT}"
     if VIEILLISSEMENT_REFERENCE:
