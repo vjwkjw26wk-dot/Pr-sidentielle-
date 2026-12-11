@@ -337,7 +337,14 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                                   setattr(RF, "CALAGE_EXPORT_PROJECTION", False)),
                   # pC5x = pC5 avec l'ancien calage de la référence (écart de croissance comblé par la FBCF ET les
                   # exportations) : option à arbitrer (voir labo/fiches/C/SYNTHESE_C5.md)
-                  "pC5x": lambda: (CONFIGURATIONS["pC1"](), _mecanismes("travail_v1", "commerce_v1", "finance_v1"))}
+                  "pC5x": lambda: (CONFIGURATIONS["pC1"](), _mecanismes("travail_v1", "commerce_v1", "finance_v1")),
+                  # ---- consolidation D (11 déc. 2026), EXPÉRIMENTALES (labo/fiches/D2) : pC5 et ses variantes
+                  # D1 : règle de rigidité salariale (travail_regle) — p13 (cœur), ecart, aucune ; pC5 = nominale
+                  "pD1_p13": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"travail_regle": "p13"})),
+                  "pD1_ecart": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"travail_regle": "ecart"})),
+                  "pD1_aucune": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"travail_regle": "aucune"})),
+                  # D2 : fermeture limitée à l'emploi marchand (même référence que pC5 : option sans effet sur la référence)
+                  "pD2": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"fermeture_perimetre": "marchand"}))}
 
 
 def _mecanismes(*noms):
@@ -378,7 +385,7 @@ class Environnement:
         RF.VIEILLISSEMENT_REFERENCE = False
         RF.OAT_LOT1_HISTORIQUE = RF.TAUX_COURT_OBSERVE = RF.POSTES_2026_PROLONGES = False
         if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13",
-                    "pZ0", "pZb05", "pZb1", "pZr05", "pC1", "pC2", "pC3", "pC4", "pC5", "pC5x"):
+                    "pZ0", "pZb05", "pZb1", "pZr05", "pC1", "pC2", "pC3", "pC4", "pC5", "pC5x", "pD1_p13", "pD1_ecart", "pD1_aucune", "pD2"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)
@@ -738,6 +745,8 @@ def _simuler(env, reg, prog, effort_impose, variante_env, objectif, ref_traj, t0
         cs0 = env.R["exogenes"].chomage_structurel
         ex.z_reference = ref_traj.supplement_demande_fermeture.to_dict()
         ex.u_reference = ref_traj.chomage.to_dict()
+        if "emploi_non_marchand" in ref_traj:
+            ex.nnm_reference = ref_traj.emploi_non_marchand.to_dict()
         ex.ustar_reference = {int(t): float(cs0.get(t, cs0.iloc[-1])) for t in ref_traj.index}
         ex.u_reference[env.mod.B] = float(env.mod.macro.chomage[env.mod.B])
         ex.ustar_reference[env.mod.B] = float(cs0.get(env.mod.B, cs0.iloc[0]))

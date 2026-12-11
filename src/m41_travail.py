@@ -57,9 +57,16 @@ def _asym(ex, x):
     return M8._par(ex, "ASYM_SALAIRES") if x > 0 else 1.0
 
 
+def _regle():
+    """D1 (11 déc. 2026) : règle de rigidité salariale choisie par la configuration (M8.SPEC["travail_regle"]) :
+    "nominale" (défaut, pC5) ; "ecart" (demi-pente quand u > u*, forme du cœur autour de u*) ; "aucune" (pente
+    symétrique, sans rigidité : isole la réaction aux tensions) ; "p13" (règle du cœur, mécanisme neutralisé)."""
+    return M8.SPEC.get("travail_regle") or PARAMS["asymetrie"]
+
+
 def decalage_ustar(d, ctx):
     """u* symétrique : Σ/β au lieu de Σ/(β·ASYM)."""
-    if not PARAMS["ustar_symetrique"]:
+    if not PARAMS["ustar_symetrique"] or _regle() == "p13":
         return d
     self, ex, t = ctx["self"], ctx["ex"], ctx["t"]
     if not M8.SPEC.get("ustar_asymetrie", True):
@@ -69,13 +76,15 @@ def decalage_ustar(d, ctx):
 
 def dlw(v, ctx):
     """Phillips sur u₋₁ − u*_t (u* endogène) ; Σ retiré du terme de rappel (il passe par u*)."""
-    if not PARAMS["phillips_ustar"]:
+    if not PARAMS["phillips_ustar"] or _regle() == "p13":
         return v
     self, ex, t = ctx["self"], ctx["ex"], ctx["t"]
     ugap, u_prev, lam_w = ctx["ugap"], ctx["u_prev"], ctx["lam_w"]
     g = u_prev - self.u_star_courant(t)
     sig = self._deplacement_ws(ex, t)
-    if PARAMS["asymetrie"] == "nominale":
+    if _regle() == "aucune":
+        return v - E.PHILLIPS * ugap * _asym(ex, ugap) + E.PHILLIPS * g + lam_w * sig
+    if _regle() == "nominale":
         v = v - E.PHILLIPS * ugap * _asym(ex, ugap) + E.PHILLIPS * g + lam_w * sig
         return v * M8._par(ex, "ASYM_SALAIRES") if v < 0 else v
     return v - E.PHILLIPS * ugap * _asym(ex, ugap) + E.PHILLIPS * g * _asym(ex, g) + lam_w * sig

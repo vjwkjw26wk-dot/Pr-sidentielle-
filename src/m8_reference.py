@@ -497,7 +497,7 @@ def compte_reference(mod, annees, journal=print, convention="historique"):
         spec_txt += f"|depense={convention}"
     # consolidation C (11 déc. 2026) : options de M8 hors clé par défaut, ajoutées seulement quand elles sont actives ;
     # les mécanismes (modules m40-m42) entrent avec l'empreinte de leur code source
-    for _k in ("interets_detenteurs", "phi_borne_haute", "mecanismes"):
+    for _k in ("interets_detenteurs", "phi_borne_haute", "mecanismes", "travail_regle"):
         if M8.SPEC.get(_k) != M8.SPEC_DEFAUTS_V2.get(_k):
             spec_txt += f"|{_k}={M8.SPEC.get(_k)}"
     if M8.SPEC.get("mecanismes"):

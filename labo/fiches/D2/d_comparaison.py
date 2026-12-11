@@ -1,0 +1,33 @@
+"""Consolidation D — comparaison de configurations expérimentales à pC5 : référence (R2, règle d'or D) et variantes
+(programmes, chocs standards) ; emploi marchand / non marchand, dépenses publiques. Usage : python3 d_comparaison.py nom conf..."""
+import sys, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "C"))
+from c_commun import *  # noqa
+OUTD = pathlib.Path(__file__).parent / "resultats"
+nom, confs = sys.argv[1], sys.argv[2:]
+refs, lignes = [], []
+for conf in confs:
+    env = G.Environnement.charger(conf, "part_constante")
+    for code in ("R2", "RD"):
+        r = G.simuler(env, G.regime_central(code, "centrale")); b = r["trajectoire"]
+        for t in (2036, 2046):
+            refs.append({"conf": conf, "regime": code, "annee": t, "dette": b.dette_pib[t], "chomage": b.chomage[t],
+                         "inflation": 100 * np.log(b.pc[t] / b.pc[t - 1]), "Z_%PIB": 100 * b.supplement_demande_fermeture[t] / b.pib[t],
+                         "effort": float(r["effort"].get(t, 0.0))})
+        if code != "R2":
+            continue
+        for pn, pg in programmes().items():
+            a = G.simuler(env, G.regime_central("R2", "centrale"), pg, effort_impose=r["effort"], ref_traj=b)["trajectoire"]
+            for t in (2036, 2046):
+                x = indicateurs(a, b, t)
+                x.update(emploi_marchand_k=float((a.emploi[t] - a.emploi_non_marchand[t]) - (b.emploi[t] - b.emploi_non_marchand[t])),
+                         emploi_public_k=float(a.emploi_non_marchand[t] - b.emploi_non_marchand[t]),
+                         depenses_pt=float(100 * (a.depenses[t] / a.pib_nominal[t] - b.depenses[t] / b.pib_nominal[t])))
+                lignes.append({"conf": conf, "variante": pn, "annee": t, **x})
+    print(conf, "fait", flush=True)
+R_, V = pd.DataFrame(refs), pd.DataFrame(lignes)
+R_.to_csv(OUTD / f"{nom}_reference.csv", index=False); V.to_csv(OUTD / f"{nom}_variantes.csv", index=False)
+L = [f"# {nom}", "", "## Référence", "", R_.set_index(["regime", "annee", "conf"]).sort_index().round(2).to_markdown(), ""]
+for t in (2036, 2046):
+    L += [f"## Variantes {t} (R2)", "", V[V.annee == t].drop(columns="annee").set_index(["variante", "conf"]).sort_index().round(2).to_markdown(), ""]
+(OUTD / f"{nom}.md").write_text("\n".join(L))

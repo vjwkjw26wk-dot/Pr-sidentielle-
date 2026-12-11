@@ -128,6 +128,8 @@ SPEC = {
                                   #   ± fermeture_borne % du PIB en volume de l'année précédente [H, expérimental]
     "fermeture_borne": None,      # borne de |Zdev| en % du PIB (option "bornee" ; Z1 : 0,5 et 1) [H]
     # ---- consolidation C (10-11 déc. 2026) ----------------------------------------------------------------------------
+    "fermeture_perimetre": "total",  # D2 : "marchand" = la fermeture des variantes ignore l'effet direct des emplois
+                                     #   publics et des emplois directement financés sur le chômage
     "mecanismes": (),             # noms de mécanismes enregistrés dans MECANISMES (modules m40-m42) : chaque mécanisme
                                   #   remplace ou corrige une équation par un « crochet » (voir _crochet). () = cœur inchangé
     "interets_detenteurs": False, # C1 : la variation de la charge d'intérêts des APU (écart à sa part du PIB de l'année
@@ -159,7 +161,8 @@ def _crochet(nom, defaut, ctx):
 
 
 # refonte v2 : valeurs par défaut des interrupteurs ajoutés après la v1.2 (exclues de la clé du cache de la référence)
-SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecanismes": (), "interets_detenteurs": False,
+SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecanismes": (), "fermeture_perimetre": "total",
+                   "travail_regle": None, "interets_detenteurs": False,
                    "phi_borne_haute": 3.0,
                    # chantier Z1 : options de la fermeture des variantes (sans effet sur la référence calibrée)
                    "fermeture_variantes": "z", "fermeture_borne": None,
@@ -332,6 +335,7 @@ class Exogenes:
     #                                        Requiert z_reference, u_reference, ustar_reference (posés par m23.evaluer).
     z_reference: dict = None
     u_reference: dict = None
+    nnm_reference: dict = None   # D2 : emploi non marchand de la référence (fermeture « marchand »)
     ustar_reference: dict = None
     lpot_ref: pd.Series = None             # v0.7 : log du PIB potentiel de la référence (anticipation des chocs d'offre)
     lk_ref: pd.Series = None               # v0.7 : log du capital marchand de la référence (emploi de long terme)
@@ -1026,6 +1030,11 @@ class Modele:
                 # refonte v2 : fermeture en écart à la référence sur l'écart de chômage au chômage structurel endogène ; pas
                 # d'anticipation du potentiel (θ) ; la référence n'est pas modifiée (sa trajectoire Z est reprise telle quelle)
                 g1 = (hist_vol[t - 1]["u"] - u_star(t - 1)) - (float(ex.u_reference[t - 1]) - float(ex.ustar_reference[t - 1]))
+                if SPEC["fermeture_perimetre"] == "marchand" and getattr(ex, "nnm_reference", None) and (t - 1) in ex.nnm_reference:
+                    # consolidation D (11 déc. 2026) : la fermeture ne corrige pas la baisse du chômage due aux emplois publics
+                    # et aux emplois directement financés (emploi_additionnel) : elle ne porte que sur l'emploi marchand
+                    d_pub = (hist_vol[t - 1]["n_nm"] - float(ex.nnm_reference[t - 1]) + self._extra(ex, "emploi_additionnel", t - 1))
+                    g1 += 100 * d_pub / float(ex.population_active[t - 1])
                 niv["Zdev"] = niv.get("Zdev", 0.0) + ex.fermeture_ecart * g1 * OKUN / 100
                 if SPEC["fermeture_variantes"] == "aucune":     # chantier Z1 : Z gelé à la référence
                     niv["Zdev"] = 0.0
