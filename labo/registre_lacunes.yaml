@@ -1424,3 +1424,28 @@
   description: "flux_routage (m25) lit net_centrale_M€ quel que soit le niveau de comportement retenu (−0,17 point en variante défavorable)."
   critere_succes: "Niveau lu depuis la traduction."
   historique: ["2026-12-13 D8 (audit A1)"]
+- id: L2-F1
+  titre: Productivité du capital public, de la R&D et de la formation en forfaits de traduction
+  type: mecanisme
+  gravite: moyenne
+  priorite: 2
+  statut: ouvert
+  description: >
+    Les gains de productivité des mesures (investissement public, recherche, formation) sont calculés dans la traduction
+    (euros de 2025), pas par le moteur : ils ne réagissent ni aux prix simulés ni aux coupes induites par les règles
+    budgétaires. Endogénéiser les stocks (capital public, R&D, capital humain) à partir des flux de M8.
+  critere_succes: "Stocks accumulés par le moteur ; forfaits désactivés sans double compte ; effets des règles budgétaires sur l'investissement public mesurés."
+  historique: ["2026-12-13 lot 2"]
+- id: L0-T1
+  titre: Références recalibrées séparément pour des configurations censées partager la même référence
+  type: infrastructure
+  gravite: faible
+  priorite: 3
+  statut: ouvert
+  description: >
+    tests/test_Z1_fermeture.py::test_reference_identique échoue depuis les modifications de m8 du 13 déc. : p13 et pZ0
+    n'ont plus exactement la même référence (PIB 2047 : écart relatif 0,3 %), vraisemblablement parce qu'une référence a
+    été recalibrée et l'autre revalidée par resimulation (tolérance). Effet sur les comparaisons : nul en écart à la
+    référence de chaque configuration ; à corriger (clé de cache commune ou tolérance plus stricte).
+  critere_succes: "test_reference_identique de nouveau satisfait."
+  historique: ["2026-12-13 tests du jalon lot 2"]
