@@ -3,6 +3,7 @@ Sorties : livrables/interface/index.html (page autonome : sélecteur de configur
 déciles ; chaque graphique indique son fichier et ses colonnes sources) ; livrables/figures/<conf>/*.png et
 MANIFESTE.csv (figure → fichier source, colonnes, script) pour le rapport et la présentation."""
 import json, pathlib, sys
+import numpy as np
 import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
@@ -42,6 +43,50 @@ for conf in CONFS:
                     s = tr[tr.programme == p]; plt.plot(s.annee, s[ind], color=COUL[p], label=NOMS[p], lw=2)
                 plt.axhline(0, color="grey", lw=0.8); plt.title(lib + f" — R2, {conf}"); plt.legend(frameon=False)
             fig(conf, f"programmes_{ind.replace('%', 'pct')}", "programmes_trajectoires.csv", f"programme, annee, {ind}", f)
+    dd = lire(conf, "dette_decomposition.csv")
+    if dd is not None:
+        COMP = [("dep_direct", "dépenses primaires : mesures"), ("dep_indexation", "dépenses : indexation (prix)"),
+                ("dep_chomage", "allocations chômage"), ("rec_taux", "recettes : taux de prélèvement"),
+                ("rec_induites", "recettes induites (activité, prix)"), ("int_stock", "intérêts : stock"),
+                ("int_taux", "intérêts : taux"), ("denominateur_PIB", "PIB nominal (dénominateur)")]
+        def f(dd=dd, COMP=COMP):
+            d = dd[dd.annee == 2046].set_index("programme").reindex(list(NOMS))
+            x = np.arange(3); bas_p, bas_n = np.zeros(3), np.zeros(3)
+            cols = plt.cm.tab10.colors
+            for i, (c, lib) in enumerate(COMP):
+                v = d[c].values
+                plt.bar(x, np.where(v > 0, v, 0), bottom=bas_p, color=cols[i], label=lib); bas_p += np.where(v > 0, v, 0)
+                plt.bar(x, np.where(v < 0, v, 0), bottom=bas_n, color=cols[i]); bas_n += np.where(v < 0, v, 0)
+            plt.scatter(x, d.ecart_dette_pt, color="black", zorder=3, label="écart de dette")
+            plt.xticks(x, [NOMS[p] for p in NOMS]); plt.axhline(0, color="grey", lw=0.8)
+            plt.title(f"Décomposition de l'écart de dette 2046 (points de PIB) — {conf}"); plt.legend(fontsize=6, frameon=False)
+        fig(conf, "dette_decomposition_2046", "dette_decomposition.csv", "programme, annee=2046, composantes", f)
+        D["dette_decomposition"] = dd.round(2).to_dict(orient="list")
+    em = lire(conf, "incertitude_emulateur.csv")
+    if em is not None:
+        D["incertitude"] = em.fillna("").to_dict(orient="list")
+        def f(em=em):
+            e = em[(em.annee == 2046) & (em.indicateur == "dette_pt")].set_index("programme").reindex(list(NOMS))
+            y = np.arange(3)
+            plt.hlines(y, e.p10, e.p90, color=[COUL[p] for p in NOMS], lw=6, alpha=0.5)
+            plt.scatter(e.p50, y, color="black", zorder=3, label="médiane")
+            plt.scatter(e.central, y, marker="x", color="red", zorder=3, label="cas central")
+            plt.yticks(y, [NOMS[p] for p in NOMS]); plt.axvline(0, color="grey", lw=0.8)
+            plt.xlabel("écart de dette 2046 (points de PIB) — intervalle p10-p90")
+            plt.title(f"Incertitude conditionnelle aux pondérations (émulateur v3) — {conf}"); plt.legend(frameon=False, fontsize=7)
+        fig(conf, "incertitude_dette_2046", "incertitude_emulateur.csv", "indicateur=dette_pt, annee=2046, central, p10, p50, p90", f)
+    se = lire(conf, "sensibilites_dette_2046.csv")
+    if se is not None:
+        def f(se=se):
+            s_ = se.set_index("hypothese")
+            s_ = s_.drop(index=[i for i in s_.index if i == "pG2"])
+            s_[list(NOMS)].plot.barh(ax=plt.gca(), color=[COUL[p] for p in NOMS])
+            plt.axvline(0, color="grey", lw=0.8); plt.xlabel("variation de l'écart de dette 2046 (points)")
+            plt.title(f"Sensibilité de l'écart de dette 2046 aux hypothèses — {conf}"); plt.legend([NOMS[p] for p in NOMS], frameon=False, fontsize=7)
+        fig(conf, "sensibilites_dette_2046", "sensibilites_dette_2046.csv", "hypothese, melenchon, le_pen, philippe", f)
+    ph = lire(conf, "par_habitant.csv")
+    if ph is not None:
+        D["par_habitant"] = ph.round(2).to_dict(orient="list")
     di = lire(conf, "distribution.csv")
     if di is not None:
         D["distribution"] = di.round(1).to_dict(orient="list")

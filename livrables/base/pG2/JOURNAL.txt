@@ -15,3 +15,9 @@ leviers.csv <- labo/fiches/L3/resultats/l305_leviers_pG2.csv
 immigration.csv <- labo/fiches/L3/resultats/l307_immigration_cap_pG2.csv
 incertitude_emulateur.csv <- labo/fiches/L5/resultats/l5_emulateur_v3.csv
 pareto_combinaisons_jointes.csv <- labo/fiches/L6/resultats/l603_additivite_cibles_pG2.csv
+dette_decomposition.csv <- labo/fiches/L8/resultats/l802_decomposition_dette_pG2.csv
+par_habitant.csv <- labo/fiches/L8/resultats/l803_par_habitant_pG2.csv
+reference_alternative.csv <- labo/fiches/L8/resultats/l801_reference_alternative.csv
+commerce_sensibilite.csv <- labo/fiches/L8/resultats/l804_commerce.csv
+incertitude_decomposition_central.csv <- labo/fiches/L5/resultats/l5_v3_decomposition.csv
+sensibilites_dette_2046.csv <- eP, eQ, eS

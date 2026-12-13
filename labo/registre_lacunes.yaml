@@ -1573,3 +1573,15 @@
   titre: "PIB par habitant non calculé (population différente selon les programmes : migrations)"
   statut: ouverte
   date: 2026-12-13
+- id: L8-01
+  titre: "Décomposition exacte de l'écart de dette (recettes induites/taux, dépenses directes/indexation/chômage, intérêts stock/taux, dénominateur) ; résidu 1e-13"
+  statut: fermee
+  date: 2026-12-13
+- id: L5-04-statut
+  titre: "Audit commerce : extrêmes = élasticités extrêmes de même sens × dévaluation interne de la référence (prix relatif export −7,6 %, import +17 % 2025-2046) ; FR-BDF importations hors énergie ramenée à l'ensemble (×0,85) ; ré-ancrage 2025 sans effet ; plage centrale [H] −10 à −2 % du PIB"
+  statut: en_cours
+  date: 2026-12-13
+- id: L7-01-statut
+  titre: "PIB par habitant et RDB réel par habitant calculés (population Insee + M29 pour Le Pen) ; niveau de vie par UC : M16"
+  statut: fermee
+  date: 2026-12-13

@@ -44,6 +44,11 @@ PARAMS = {
     # estimées ci-dessus (−1,44 %/an pour les parts de marché, +1,35 %/an pour la pénétration des importations)
     "x_tendance_projection": None,
     "m_tendance_projection": None,
+    # audit commerce (13 déc. 2026) : la constante et les coefficients de court terme sont estimés CONDITIONNELLEMENT à
+    # η (x_eta, m_eta). Changer η sans réestimer déplace l'équilibre de long terme de Δη × (prix relatif en niveau) :
+    # saut de niveau artificiel. True : le terme de rappel est ré-ancré pour que le déséquilibre de l'année
+    # annee_fin_observee soit celui du modèle estimé (seule la réaction aux variations ultérieures des prix change).
+    "ancrage_elasticites": False,
 }
 PARAMS_DEFAUT = dict(PARAMS)
 PARAMS_DOC = {
@@ -103,6 +108,12 @@ def exportations(dX, ctx):
     pw, pw1 = float(ex.prix_mondial[t]), float(ex.prix_mondial[t - 1])
     lrp, lrp1 = np.log(px / pw), np.log(A["px"][t - 1] / pw1)
     e1 = np.log(A["X"][t - 1]) - np.log(dm1) - P["x_eta"] * lrp1
+    if P.get("ancrage_elasticites"):
+        t0 = _t0(ex)
+        if t - 1 == t0:
+            A["_m40_ancre_x"] = lrp1
+        if "_m40_ancre_x" in A:
+            e1 += (P["x_eta"] - PARAMS_DEFAUT["x_eta"]) * A["_m40_ancre_x"]
     return (P["x_const"] + P["x_beta"] * np.log(dm / dm1) + P["x_gamma"] * (lrp - lrp1)
             + ctx["ecm"]("x_c3", P["x_lambda"] * e1) + _terme_tendance(P["x_coef_t"], P["x_lambda"], "x_tendance_projection", t, _t0(ex))
             + M8._cal(ex, "x", t))
@@ -114,6 +125,12 @@ def importations(dM, ctx):
     t, ex, A, D = ctx["t"], ctx["ex"], ctx["A"], ctx["D"]
     lprel, lprel1 = ctx["lprel"], ctx["lprel1"]
     e1 = np.log(A["M"][t - 1]) - np.log(A["D"][t - 1]) - P["m_eta"] * lprel1
+    if P.get("ancrage_elasticites"):
+        t0 = _t0(ex)
+        if t - 1 == t0:
+            A["_m40_ancre_m"] = lprel1
+        if "_m40_ancre_m" in A:
+            e1 += (P["m_eta"] - PARAMS_DEFAUT["m_eta"]) * A["_m40_ancre_m"]
     gap_hist = ctx["gap_hist"]
     return (P["m_const"] + P["m_beta"] * np.log(D / A["D"][t - 1]) + P["m_eps"] * (lprel - lprel1)
             + ctx["ecm"]("m_c3", P["m_lambda"] * e1) + _terme_tendance(P["m_coef_t"], P["m_lambda"], "m_tendance_projection", t, _t0(ex))

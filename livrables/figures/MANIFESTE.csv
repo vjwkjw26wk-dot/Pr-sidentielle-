@@ -5,6 +5,9 @@ pG2,figures/pG2/programmes_emploi_k.png,base/pG2/programmes_trajectoires.csv,"pr
 pG2,figures/pG2/programmes_rdb_reel_pct.png,base/pG2/programmes_trajectoires.csv,"programme, annee, rdb_reel_%",labo/fiches/L7/l702_interface_graphiques.py
 pG2,figures/pG2/programmes_chomage_pt.png,base/pG2/programmes_trajectoires.csv,"programme, annee, chomage_pt",labo/fiches/L7/l702_interface_graphiques.py
 pG2,figures/pG2/programmes_solde_ext_pt.png,base/pG2/programmes_trajectoires.csv,"programme, annee, solde_ext_pt",labo/fiches/L7/l702_interface_graphiques.py
+pG2,figures/pG2/dette_decomposition_2046.png,base/pG2/dette_decomposition.csv,"programme, annee=2046, composantes",labo/fiches/L7/l702_interface_graphiques.py
+pG2,figures/pG2/incertitude_dette_2046.png,base/pG2/incertitude_emulateur.csv,"indicateur=dette_pt, annee=2046, central, p10, p50, p90",labo/fiches/L7/l702_interface_graphiques.py
+pG2,figures/pG2/sensibilites_dette_2046.png,base/pG2/sensibilites_dette_2046.csv,"hypothese, melenchon, le_pen, philippe",labo/fiches/L7/l702_interface_graphiques.py
 pG2,figures/pG2/distribution_2036.png,base/pG2/distribution.csv,"programme, annee=2036, decile, total_elargi",labo/fiches/L7/l702_interface_graphiques.py
 pG2,figures/pG2/mesures_cout_benefice.png,base/pG2/mesures_mvpf.csv,"mesure, cout_net_VA_Md, cap_VA_Md",labo/fiches/L7/l702_interface_graphiques.py
 pG2,figures/pG2/pareto_fronts.png,base/pG2/pareto_fronts.csv,"front, objectifs, moins_dette_pt_2046",labo/fiches/L7/l702_interface_graphiques.py

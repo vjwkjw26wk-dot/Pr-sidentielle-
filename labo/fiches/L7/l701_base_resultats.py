@@ -62,5 +62,19 @@ copier(F / "L3" / "resultats" / f"l305_leviers_{conf}.csv", "leviers.csv")
 copier(F / "L3" / "resultats" / f"l307_immigration_cap_{conf}.csv", "immigration.csv")
 copier(F / "L5" / "resultats" / "l5_emulateur_v3.csv", "incertitude_emulateur.csv")
 copier(F / "L6" / "resultats" / f"l603_additivite_cibles_{conf}.csv", "pareto_combinaisons_jointes.csv")
+copier(RAC / "labo/fiches/L8/resultats" / f"l802_decomposition_dette_{ct}.csv", "dette_decomposition.csv")
+copier(RAC / "labo/fiches/L8/resultats" / f"l803_par_habitant_{ct}.csv", "par_habitant.csv")
+copier(RAC / "labo/fiches/L8/resultats" / "l801_reference_alternative.csv", "reference_alternative.csv")
+copier(RAC / "labo/fiches/L8/resultats" / "l804_commerce.csv", "commerce_sensibilite.csv")
+copier(F / "L5" / "resultats" / "l5_v3_decomposition.csv", "incertitude_decomposition_central.csv")
+# sensibilités de l'écart de dette 2046 (variantes une à une, R2) : e1 eP/eQ/eS
+if ct == "pG2":
+    Vs = pd.concat([pd.read_csv(R4 / f"e{x}_variantes.csv") for x in "PQS"])
+    Vs = Vs[(Vs.regime == "R2") & (Vs.annee == 2046) & Vs.variante.isin(["melenchon", "le_pen", "philippe"])].drop_duplicates(["conf", "variante"], keep="last")
+    Ps = Vs.pivot(index="conf", columns="variante", values="dette_pt")
+    LIBS = {"pG2_r10": "ρ = 0,10", "pG2_r35": "ρ = 0,35", "pG2_b": "β = 0,044", "pG2_phi0": "φ = 0", "pG2_zf": "Z 60/40",
+            "pG2_kbas": "M44 bas", "pG2_khaut": "M44 haut", "pG2_comb2": "élasticités commerce basses", "pG2_comh2": "élasticités commerce hautes"}
+    Sx = (Ps - Ps.loc["pG2"]).reindex(list(LIBS)).rename(index=LIBS).reset_index().rename(columns={"conf": "hypothese"})
+    Sx.to_csv(OUT / "sensibilites_dette_2046.csv", index=False); journal.append("sensibilites_dette_2046.csv <- eP, eQ, eS")
 (OUT / "JOURNAL.txt").write_text(f"Base de résultats, configuration {conf}\n" + "\n".join(journal) + "\n")
 print("\n".join(journal))

@@ -315,3 +315,12 @@ reproductible.
 - Émulateur v3 complet (216 états, compétitivité incluse). Marge de 1,5 pt suffisante pour les 12 combinaisons vérifiées.
 - Livrables : `livrables/rapport/RAPPORT_v1.md`, `livrables/presentation/PLANCHES_v1.md`.
 - Prochain jalon : décomposition de la dette sur pG2, figures de sensibilité et d'intervalles, mise en forme.
+
+## 13 déc. 2026 (nuit, suite) — lot final de consolidation pG2
+
+- Décomposition exacte de l'écart de dette (`L8/l802`) ; figure `dette_decomposition_2046.png`.
+- Audit commerce (`L8/l804`, pG2_comb2/comh2) : dévaluation interne de la référence et élasticités extrêmes ; FR-BDF
+  importations corrigée du périmètre ; émulateur v3 mis à jour.
+- PIB et revenu par habitant (`L8/l803`) : Le Pen PIB −4,6 % = −2,6 % par habitant − 2,0 % de population.
+- Livrables complets : `livrables/rapport/RAPPORT_v2.md`, `livrables/presentation/PLANCHES_v2.md` ; 23 figures,
+  manifeste et références vérifiés automatiquement ; non-régression p5 : 0,0.
