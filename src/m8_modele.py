@@ -209,6 +209,7 @@ SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecan
                    "fermeture_capital": True,       # D8 : la part FBCF de la fermeture crée du capital productif           # D8 : contreparties sectorielles des mesures (hors APU, prélèvements sur le patrimoine)
                    "fermeture_part_investissement": 0.4,   # D7 : part de la fermeture attribuée à la FBCF des sociétés     # D7 : "v2" = revenus secondaires et niveau des revenus primaires observés
                    "emploi_public_strict": False,   # D4 : φ et p portent sur l'emploi public seul (sans emploi_additionnel)
+                   "postes_publics": False,   # L2-G2 : postes publics annoncés en effectifs (VA non marchande, achats maintenus)
                    "participation_publique": 0.0,   # D4 (11 déc. 2026) : actifs supplémentaires par emploi public (p)
                    "travail_regle": None, "interets_detenteurs": False,
                    "phi_borne_haute": 3.0,
@@ -383,6 +384,7 @@ class Exogenes:
     #                                        Requiert z_reference, u_reference, ustar_reference (posés par m23.evaluer).
     z_reference: dict = None
     u_reference: dict = None
+    postes_publics: pd.Series = None    # L2-G2 : postes publics supprimés (−) ou créés (+), milliers, écart à la référence
     nnm_reference: dict = None   # D2 : emploi non marchand de la référence (fermeture « marchand »)
     capital_reference: dict = None   # L2-F1 : stocks de capital de la référence (M44)
     coupe_investissement_public: dict = None   # L2-F1 : coupes de FBCF publique imposées par une règle (M€ de base)
@@ -850,6 +852,12 @@ class Modele:
             sh = np.clip(self.part_imp[k] * (phi_p if k != "X" else 1.0) * fact_imp, 0, 1)
             fd += v * (1 - sh)
             fm += v * sh
+        dx = getattr(self, "_postes_dx", None)
+        if dx is not None:
+            # L2-G2 : la production non marchande varie de dx (coût des postes, achats intermédiaires maintenus) : demande
+            # finale (I − Ad)·dx, importations intermédiaires de la branche non marchande inchangées
+            fd = fd + (np.eye(n) - Ad) @ dx
+            fm = fm - Am @ dx
         x = np.linalg.solve(np.eye(n) - Ad, fd)
         m = Am @ x + fm
         return x, m.sum(), Ad, Am
@@ -1363,6 +1371,7 @@ class Modele:
                 I_tot = (fbcf_br + (I_autres_B - I_men_B) * float(ex.autres_investissements[t]) / float(ex.autres_investissements[B])
                          + I_men_B * Imen / A["Imen"][B] + I_cap
                          + _par(ex, "THETA_TRESORERIE") * self._profits(ex, t)["conserve"] / pi_idx)
+                self._postes_dx = self._postes_publics(ex, t) if SPEC.get("postes_publics") else None
                 self.dem = {"C": dem0["C"] * C_cn / m.c[B] + 0.6 * (Z_dem - z_ext), "G": dem0["G"] * G_idx, "I": I_tot + 0.4 * (Z_dem - z_ext), "S": dem0["S"] + _cal(ex, "stocks", t) * sum(self.va0),
                             "X": dem0["X"] * X_cn / m.x[B] + z_ext}
                 # ---- 5. importations (équation agrégée) et production
@@ -1568,6 +1577,26 @@ class Modele:
         self.H, self.A = H, A
         E.SIGMA_TRAVAIL, E.PHILLIPS = sauv_glob
         return pd.DataFrame(res).set_index("annee")
+
+    def _postes_publics(self, ex, t):
+        """L2-G2 (13 déc. 2026) : variation de production des produits non marchands (vecteur, M€ de l'année de base) qui
+        réduit la valeur ajoutée non marchande du coût en VA des postes, à achats intermédiaires inchangés (convention des
+        comptes nationaux : volume non marchand = somme des coûts). L'emploi non marchand, proportionnel à la VA de ses
+        sous-branches, baisse alors du nombre de postes ; la rémunération publique (d1p ∝ emploi non marchand) suit."""
+        pp = getattr(ex, "postes_publics", None)
+        if pp is None or float(pp.get(t, 0.0)) == 0.0:
+            return None
+        nm = (self.br_prod == "NM") & (self.struct["G"] > 0)
+        e = np.where(nm, self.struct["G"], 0.0)
+        e = e / e.sum()
+        # échelle s telle que la baisse d'emploi non marchand calculée par M8 (emploi ∝ VA de chaque sous-branche, avec sa
+        # productivité tendancielle) soit égale au nombre de postes : Δn = s · Σ_g n_g(t)/va0_g · Σ_{i∈g} av_i e_i
+        if SPEC["non_marchand"] == "branches":
+            emplois_par_s = sum(v["n0"] * np.exp(-v["g"] * (t - self.B)) / v["va0"] * float((self.av * e)[v["idx"]].sum())
+                                for v in self._preparer_nm().values())
+        else:
+            emplois_par_s = float(self.n_nm0) / self.va_br0["NM"] * float((self.av * e).sum())
+        return e * float(pp.get(t, 0.0)) / emplois_par_s
 
     def _leontief_base(self, dem):
         self.dem = dem

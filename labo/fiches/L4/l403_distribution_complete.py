@@ -30,6 +30,9 @@ for pn in ("melenchon", "le_pen", "philippe"):
                        energie_decile=C._profil("energie"), horizons=[2030, 2036, 2046], seniors=seniors,
                        transferts=i16.get("transferts"))
     di = tr[pn][0]["distribution"]
+    if not di and pn == "philippe":
+        # L4-01 : microsimulation statique de Philippe (l404, mêmes conventions que les deux autres programmes)
+        di = json.load(open(pathlib.Path(__file__).parent / "resultats" / "l404_philippe_statique.json"))["distribution"]
     stat = pd.DataFrame(di).set_index("decile") if di else None
     for t, o in dyn.items():
         coh.append({"programme": pn, "annee": t, **o["global"]["coherence"], **{f"canal_{k}_pct": v for k, v in o["global"]["canaux_pct"].items()}})

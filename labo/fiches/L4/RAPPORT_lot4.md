@@ -34,3 +34,13 @@ Philippe (sans effet statique) : services −240 à −190 €/UC, indirect +142
 Seniors des réformes de l'âge : actifs = emploi additionnel de la traduction, pensions = ajustement des prestations [A]
 (l'information « seniors » complète n'est pas conservée dans la traduction en cache). Effet statique figé à l'année de
 base, en part constante du revenu. Services : conventions de M43.
+
+## Microsimulation statique de Philippe (L4-01, 13 déc. 2026)
+
+`l404_microsimulation_philippe.py` : mêmes ménages, déciles et conventions que Mélenchon et Le Pen. Seule mesure de
+Philippe touchant directement le revenu disponible : baisse de 30 % des effectifs du RSA (prorata du RSA perçu, même
+convention que la restriction des prestations de Le Pen). Masse retirée 3,62 Md€ (macro : 3,60). Effet statique :
+D1 −322 €/UC (−5,9 %), D2 −269 €/UC, D10 −16 €/UC ; Gini 0,349 → 0,352 ; pauvreté 17,3 → 17,5 %. Les reprises d'emploi
+(un tiers des sortants) sont des effets indirects (M16). Les autres mesures (âge, 37 heures, postes, cotisations contre
+impôts de production) passent par les salaires, l'emploi et les pensions, comme pour les deux autres programmes.
+`l403` utilise désormais cette distribution : la comparaison distributive des trois programmes est homogène.

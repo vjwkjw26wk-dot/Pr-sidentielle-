@@ -1,0 +1,133 @@
+{
+ "distribution": [
+  {
+   "decile": 1,
+   "niveau_de_vie_moyen": 5447.744034722407,
+   "variation_euros_par_uc": -321.69139586692285,
+   "variation_pct": -5.905038742946644,
+   "part_gagnants": 0.0,
+   "part_perdants": 0.3465165276176078,
+   "masse_M\u20ac": -1299.4801962772299,
+   "revenu_M\u20ac": 20406.297473632636
+  },
+  {
+   "decile": 2,
+   "niveau_de_vie_moyen": 10873.48855636145,
+   "variation_euros_par_uc": -268.54061379228557,
+   "variation_pct": -2.4696822220425108,
+   "part_gagnants": 0.0,
+   "part_perdants": 0.31721494888011414,
+   "masse_M\u20ac": -1061.8288561574304,
+   "revenu_M\u20ac": 49068.46118783751
+  },
+  {
+   "decile": 3,
+   "niveau_de_vie_moyen": 14578.45530604425,
+   "variation_euros_par_uc": -49.36873576861895,
+   "variation_pct": -0.3386417472374497,
+   "part_gagnants": 0.0,
+   "part_perdants": 0.07006370455423958,
+   "masse_M\u20ac": -278.22342741386296,
+   "revenu_M\u20ac": 69806.61477797439
+  },
+  {
+   "decile": 4,
+   "niveau_de_vie_moyen": 17455.785377225882,
+   "variation_euros_par_uc": -42.23019242245699,
+   "variation_pct": -0.24192662495469064,
+   "part_gagnants": 0.0,
+   "part_perdants": 0.056431711120752154,
+   "masse_M\u20ac": -236.26142637362057,
+   "revenu_M\u20ac": 81731.97501516128
+  },
+  {
+   "decile": 5,
+   "niveau_de_vie_moyen": 20070.65819968181,
+   "variation_euros_par_uc": -34.84916004016669,
+   "variation_pct": -0.17363237265790898,
+   "part_gagnants": 0.0,
+   "part_perdants": 0.04521076377055525,
+   "masse_M\u20ac": -173.36441390241063,
+   "revenu_M\u20ac": 91681.59470012861
+  },
+  {
+   "decile": 6,
+   "niveau_de_vie_moyen": 22761.471244094584,
+   "variation_euros_par_uc": -27.480023221844487,
+   "variation_pct": -0.1207304348965321,
+   "part_gagnants": 0.0,
+   "part_perdants": 0.0379698902701438,
+   "masse_M\u20ac": -140.8380955651085,
+   "revenu_M\u20ac": 107187.06377392005
+  },
+  {
+   "decile": 7,
+   "niveau_de_vie_moyen": 25956.863914482972,
+   "variation_euros_par_uc": -27.13836545027963,
+   "variation_pct": -0.10455178845830224,
+   "part_gagnants": 0.0,
+   "part_perdants": 0.03527432218079762,
+   "masse_M\u20ac": -133.80325015978948,
+   "revenu_M\u20ac": 126068.72150428659
+  },
+  {
+   "decile": 8,
+   "niveau_de_vie_moyen": 30075.87679876727,
+   "variation_euros_par_uc": -24.981824839493722,
+   "variation_pct": -0.08306266516066345,
+   "part_gagnants": 0.0,
+   "part_perdants": 0.03269239618405293,
+   "masse_M\u20ac": -126.20300482865342,
+   "revenu_M\u20ac": 147510.70137723288
+  },
+  {
+   "decile": 9,
+   "niveau_de_vie_moyen": 36383.409559544954,
+   "variation_euros_par_uc": -20.317891784628202,
+   "variation_pct": -0.05584383660188861,
+   "part_gagnants": 0.0,
+   "part_perdants": 0.0262729472530042,
+   "masse_M\u20ac": -99.07052851602431,
+   "revenu_M\u20ac": 180498.94345220982
+  },
+  {
+   "decile": 10,
+   "niveau_de_vie_moyen": 71573.1278454732,
+   "variation_euros_par_uc": -16.10790421093179,
+   "variation_pct": -0.022505519453766012,
+   "part_gagnants": 0.0,
+   "part_perdants": 0.01801392953906921,
+   "masse_M\u20ac": -75.32573251793056,
+   "revenu_M\u20ac": 362934.71380924695
+  }
+ ],
+ "inegalites": {
+  "avant": {
+   "mediane": 22179.384655111095,
+   "taux_pauvrete": 17.298049811516,
+   "seuil": 13307.630793066657,
+   "gini": 0.34930401781456777,
+   "d9_d1": 4.104219810767132,
+   "s80_s20": 5.865507080386136
+  },
+  "apres": {
+   "mediane": 22154.13550482402,
+   "taux_pauvrete": 17.453042130521954,
+   "seuil": 13292.48130289441,
+   "gini": 0.35188260823446493,
+   "d9_d1": 4.189355397705281,
+   "s80_s20": 6.018094073303243
+  },
+  "apres_seuil_fixe": {
+   "mediane": 22154.13550482402,
+   "taux_pauvrete": 17.514589038074067,
+   "seuil": 13307.630793066657,
+   "gini": 0.35188260823446493,
+   "d9_d1": 4.189355397705281,
+   "s80_s20": 6.018094073303243
+  }
+ },
+ "rsa_retire_microsimulation_M\u20ac": -3624.3987032090863,
+ "rsa_retire_macro_brut_M\u20ac": -3600.0,
+ "convention": "prorata du RSA per\u00e7u, population et d\u00e9ciles de la base M10 (revenus 2024)"
+}

@@ -442,3 +442,397 @@ patterson_sahin_topa_violante_2016:
   valeurs: "Royaume-Uni : l'inadéquation par profession (3 chiffres) expliquerait jusqu'aux deux tiers de l'écart de la productivité du travail à sa tendance depuis 2007"
   calibre: [borne haute d'un canal inadéquation → productivité (non retenu)]
   limites: "Royaume-Uni ; borne supérieure ; résumé lu seulement"
+
+# --- Lot 6 : MVPF, actualisation, optimisation multi-objectifs (veille du 13/12/2026, labo/fiches/L6/NOTE_MVPF.md) ---
+
+hendren_sprung_keyser_2020:
+  titre: "Hendren, Sprung-Keyser — A Unified Welfare Analysis of Government Policies, Quarterly Journal of Economics 135(3), 2020, p. 1209-1318"
+  producteur: QJE (comité de lecture) ; NBER WP 26144
+  url: [https://www.nber.org/papers/w26144, https://econpapers.repec.org/RePEc:oup:qjecon:v:135:y:2020:i:3:p:1209-1318.]
+  fiabilite: A
+  etiquette: E
+  valeurs: "MVPF = WTP / coût net (externalité fiscale incluse) ; 133 politiques américaines ; enfants modestes (santé, éducation) : moyenne > 5, souvent autofinancées ; adultes : en général 0,5 à 2 ; actualisation de référence 3 % ; gains salariaux extrapolés jusqu'à 65 ans"
+  calibre: [convention de définition du MVPF (L6), taux d'actualisation de comparaison (3 %), bornes de contrôle des ordres de grandeur]
+  limites: "États-Unis, équilibre partiel, évaluations quasi expérimentales ; taux de sensibilité non lus (texte tronqué) ; non transposable comme paramètre"
+
+finkelstein_hendren_2020:
+  titre: "Finkelstein, Hendren — Welfare Analysis Meets Causal Inference, Journal of Economic Perspectives 34(4), 2020, p. 146-167"
+  producteur: JEP (AEA)
+  url: [https://www.aeaweb.org/doi/10.1257/jep.34.4.146, https://nber.org/papers/w27640]
+  fiabilite: A
+  etiquette: H
+  valeurs: "cadre méthodologique : passage d'estimations causales à la WTP et au coût net"
+  calibre: [conventions WTP / coût net du lot 6]
+  limites: "article de synthèse ; résumé et références lus seulement"
+
+hendren_sprung_keyser_2022:
+  titre: "Hendren, Sprung-Keyser — The Case for Using the MVPF in Empirical Welfare Analysis, NBER WP 30029, 2022"
+  producteur: NBER (document de travail)
+  url: [https://www.nber.org/papers/w30029]
+  fiabilite: B
+  etiquette: H
+  valeurs: "MVPF d'une hausse d'impôt = coût en bien-être par euro de recette nette ; dépense A financée par impôt B : gain si MVPF_A > MVPF_B (poids égaux) ; pas de coût d'opportunité φ dans le MVPF ; exemple 1993 : hausse du taux supérieur MVPF 1,85, extension de l'EITC 1,12"
+  calibre: [traitement des mesures de recettes, absence de COFP, MVPF infini]
+  limites: "réponse à García et Heckman (2022) ; position d'auteurs sur leur propre méthode"
+
+garcia_heckman_2022:
+  titre: "García, Heckman — Three Criteria for Evaluating Social Programs, Journal of Benefit-Cost Analysis 13(3), 2022, p. 281-286"
+  producteur: JBCA (comité de lecture) ; NBER WP 30507
+  url: [https://nber.org/papers/w30507]
+  fiabilite: A
+  etiquette: O
+  valeurs: "critique : le MVPF jugerait la dépense à budget agrégé fixe, sans coût social de la levée ni effet d'échelle"
+  calibre: [variante COFP et variante d'échelle (L6) ; pas de paramètre]
+  limites: "résumé lu seulement ; désaccord méthodologique non tranché"
+
+bastani_2025:
+  titre: "Bastani — The marginal value of public funds: a brief guide and application to tax policy, International Tax and Public Finance 32(4), 2025, p. 919-956"
+  producteur: ITPF (comité de lecture)
+  url: [https://link.springer.com/article/10.1007/s10797-024-09860-x]
+  fiabilite: A
+  etiquette: H
+  valeurs: "MVPF = somme non pondérée des WTP / variation de dépense nette ; impôt proportionnel : MVPF = 1/(1+ε) ; politique autofinancée : MVPF infini ; élasticité du revenu imposable ≈ 0,2 jugée raisonnable d'après les réformes nordiques"
+  calibre: [traitement des mesures de recettes et de l'offre de travail induite (L6)]
+  limites: "guide méthodologique ; partie lue seulement (texte tronqué)"
+
+almlund_andersen_2025:
+  titre: "Almlund, Andersen — Ranking Public Expenditure Programs, Economics Letters, 2025"
+  producteur: Economics Letters (comité de lecture), page VIVE
+  url: [https://www.vive.dk/en/publications/ranking-public-expenditure-programs-lxmp151x/]
+  fiabilite: A
+  etiquette: H
+  valeurs: "le MVPF classe correctement les hausses marginales de dépense nette ; pour la dépense brute, critère du bénéfice social net marginal ; l'équivalence suppose des rendements d'échelle constants"
+  calibre: [variante d'échelle des MVPF (L6, 10 % de l'échelle annoncée)]
+  limites: "théorique ; volume et pages non relevés ; résumé lu seulement"
+
+saez_stantcheva_2016:
+  titre: "Saez, Stantcheva — Generalized Social Marginal Welfare Weights for Optimal Tax Theory, American Economic Review 106(1), 2016, p. 24-45"
+  producteur: AER (comité de lecture)
+  url: [https://eml.berkeley.edu/~saez/saez-stantchevaAER16.pdf, https://nber.org/papers/w18835]
+  fiabilite: A
+  etiquette: H
+  valeurs: "cadre des poids sociaux généralisés (pas de valeurs pour la France)"
+  calibre: [cadre des variantes pondérées du MVPF (L6)]
+  limites: "théorique ; ne fixe aucune valeur de poids"
+
+hendren_2020_inverse_optimum:
+  titre: "Hendren — Measuring economic efficiency using inverse-optimum weights, Journal of Public Economics 187, 2020"
+  producteur: JPubE (comité de lecture)
+  url: [https://ideas.repec.org/a/eee/pubeco/v187y2020ics0047272720300621.html, https://www.nber.org/papers/w20351]
+  fiabilite: A
+  etiquette: H
+  valeurs: "poids implicites révélés par le système fiscal existant (approche inverse)"
+  calibre: [variante « poids revendiqués » (L6)]
+  limites: "résumé lu seulement ; États-Unis"
+
+isaak_jessen_2024:
+  titre: "Isaak, Jessen — Normative Judgments Implicit in the Tax System: A Simulation Approach, IZA DP 17566, décembre 2024"
+  producteur: IZA (document de travail)
+  url: [https://docs.iza.org/dp17566.pdf]
+  fiabilite: B
+  etiquette: E
+  valeurs: "Allemagne 2019 (SOEP) : poids implicites g = 1/MVPF ; système optimal si un euro du premier décile vaut environ 3 fois un euro médian ; célibataires sans enfant : ≈ 3 au D1, ≈ 0,8 au D4"
+  calibre: [borne de contrôle des poids distributifs (non transposable à la France)]
+  limites: "Allemagne ; modèle statique à une période ; consommation = revenu disponible"
+
+cae_note84_education_2025:
+  titre: "Grenet, Landais — Éducation : comment mieux cibler la dépense publique, Les notes du CAE n° 84, mai 2025"
+  producteur: Conseil d'analyse économique
+  url: [https://cae-eco.fr/static/pdf/CAE084_Education_250618_EN.pdf, https://ideas.repec.org/p/hal/psewpa/hal-05430187.html]
+  fiabilite: B
+  etiquette: E
+  valeurs: "MVPF : taille des classes en primaire ∞ ; secondaire > 7 ; Sourdun 4,5 ; redoublement ≈ 0 ou négatif ; tutorat autofinancé ; carrière de 30 ans actualisée à 3 % pour l'effet enseignant"
+  calibre: [contrôle des ordres de grandeur des mesures d'éducation ; convention 3 %]
+  limites: "équilibre partiel ; gains extrapolés d'estimations d'effets sur les compétences ; version anglaise lue"
+
+cae_focus111_sourdun_2025:
+  titre: "Fajeau, Grenet, Landais, Fougère, Laveissière — L'indice d'efficacité des dépenses publiques appliqué à l'internat d'excellence de Sourdun, Focus du CAE n° 111, mai 2025"
+  producteur: Conseil d'analyse économique
+  url: [https://cae-eco.fr/static/pdf/Focus_111_MVPF_Sourdun_250521.pdf]
+  fiabilite: B
+  etiquette: E
+  valeurs: "MVPF 4,5 ; actualisation 3 % ; vie active 23-64 ans ; gain salarial +10,6 % ; taux marginal 39,27 % ; externalité fiscale limitée aux salaires ; MVPF > 1 tant que le gain salarial > 2,8 %"
+  calibre: [exemple français de convention MVPF (actualisation, externalité fiscale)]
+  limites: "une seule politique ciblée ; effets non salariaux exclus"
+
+ipp_mvpf_methode:
+  titre: "IPP — Marginal value of public funds (fiche méthode), mise à jour 23 juillet 2026"
+  producteur: Institut des politiques publiques
+  url: [https://www.ipp.eu/en/method/marginal-value-of-public-funds-2/]
+  fiabilite: B
+  etiquette: H
+  valeurs: "définition (WTP / coût net avec externalités budgétaires) ; MVPF infini si coût net nul"
+  calibre: [terminologie française (indice d'efficience de la dépense publique)]
+  limites: "aucune valeur chiffrée ni application française sur la page"
+
+cgdd_actualisation_2025:
+  titre: "CGDD — Taux d'actualisation pour les projets de prévention d'inondation : mise à jour des recommandations (Maurice, Ni, Quinet et al.), 17 septembre 2025"
+  producteur: Commissariat général au développement durable
+  url: [https://www.ecologie.gouv.fr/sites/default/files/documents/Note_taux_actualisation_VF.pdf]
+  fiabilite: B
+  etiquette: H
+  valeurs: "Quinet (2013) : 2,5 % sans risque jusqu'en 2070 puis 1,5 % ; prime 2 % × β (3 % × β après 2070) → 4,5 % pour β = 1 ; Complément opérationnel I (2021) : 1,2 % + β × 2 % → 3,2 % pour β = 1 ; β = 1 si inconnu ; au-delà de 2070 : en cours d'examen"
+  calibre: [taux d'actualisation central (3,2 %) et variantes (1,2 % ; 4,5 %) du lot 6]
+  limites: "source secondaire des textes de 2013 et 2021 (textes primaires non relus ; guide FS 2023 non accessible pendant la veille)"
+
+fs_guide_ese_2017:
+  titre: "France Stratégie, DG Trésor — Guide de l'évaluation socioéconomique des investissements publics (déc. 2017) ; Complément opérationnel E, Règles de décision (Maurice, Quinet, 2019)"
+  producteur: France Stratégie / DG Trésor
+  url: [https://www.strategie-plan.gouv.fr/files/files/Publications/2017%20SP/2017-12-05%20-%20Guide%20ESE%20des%20investissements%20publics/fs-guide-evaluation-e-regles-de-decision_final-final.pdf, https://www.tresor.economie.gouv.fr/Articles/37a0cb6c-fbfa-4726-9fa1-6b8c3bb17ca8/files/333ace57-35c8-4f8a-baea-3a7e7c1e24e4]
+  fiabilite: B
+  etiquette: H
+  valeurs: "coût d'opportunité des fonds publics COFP = 0,20 (dépense publique nette multipliée par 1,2) ; prix fictif de rareté des fonds publics hors champ du complément"
+  calibre: [variante « doctrine française » du bénéfice net (L6), non cumulable avec le MVPF]
+  limites: "conçu pour les investissements publics, pas pour les mesures socio-fiscales"
+
+geerolf_taux_actualisation:
+  titre: "Geerolf — Le taux d'actualisation public (page de synthèse)"
+  producteur: page personnelle d'universitaire
+  url: [https://fgeerolf.com/taux-actualisation.html]
+  fiabilite: C
+  etiquette: H
+  valeurs: "Lebègue 2005 : 4 % décroissant après 30 ans ; Quinet 2013 : 2,5 % + β × 2 % ; 2021 : 1,2 % + β × 2 %"
+  calibre: [contrôle seulement (concorde avec cgdd_actualisation_2025)]
+  limites: "synthèse secondaire"
+
+mankiw_weinzierl_2006:
+  titre: "Mankiw, Weinzierl — Dynamic Scoring: A Back-of-the-Envelope Guide, Journal of Public Economics 90(8-9), 2006, p. 1415-1433"
+  producteur: JPubE (comité de lecture)
+  url: [https://www.nber.org/papers/w11000]
+  fiabilite: A
+  etiquette: E
+  valeurs: "modèle néoclassique, paramètres standard : environ la moitié d'une baisse d'impôt sur le capital s'autofinance"
+  calibre: [contrôle d'ordre de grandeur de l'externalité fiscale de long terme d'une baisse d'IS (non transposable)]
+  limites: "modèle théorique, économie fermée, États-Unis"
+
+deb_2002_nsga2:
+  titre: "Deb, Pratap, Agarwal, Meyarivan — A fast and elitist multiobjective genetic algorithm: NSGA-II, IEEE Transactions on Evolutionary Computation 6(2), 2002, p. 182-197"
+  producteur: IEEE TEC (comité de lecture)
+  url: [https://dblp.org/rec/journals/tec/DebAPM02]
+  fiabilite: A
+  etiquette: H
+  valeurs: "algorithme évolutionnaire d'approximation des fronts de Pareto"
+  calibre: [méthode de contrôle de l'optimisation (L6)]
+  limites: "approximation sans garantie d'exhaustivité"
+
+haimes_1971:
+  titre: "Haimes, Lasdon, Wismer — On a Bicriterion Formulation of the Problems of Integrated System Identification and System Optimization, IEEE Transactions on Systems, Man, and Cybernetics SMC-1(3), 1971"
+  producteur: IEEE (comité de lecture)
+  url: [https://cir.nii.ac.jp/crid/1361418521010846464]
+  fiabilite: A
+  etiquette: H
+  valeurs: "méthode de l'ε-contrainte"
+  calibre: [méthode exacte de front de Pareto sur métamodèle linéaire (L6)]
+  limites: "notice bibliographique lue seulement"
+
+mavrotas_2009:
+  titre: "Mavrotas — Effective implementation of the ε-constraint method in Multi-Objective Mathematical Programming problems, Applied Mathematics and Computation 213(2), 2009, p. 455-465"
+  producteur: AMC (comité de lecture)
+  url: [https://portal.mardi4nfdi.de/wiki/Publication:1029383]
+  fiabilite: A
+  etiquette: H
+  valeurs: "variante augmentée (AUGMECON) de l'ε-contrainte pour la programmation en nombres entiers"
+  calibre: [méthode exacte de front de Pareto (L6)]
+  limites: "notice bibliographique lue seulement"
+
+kennedy_ohagan_2001:
+  titre: "Kennedy, O'Hagan — Bayesian calibration of computer models, Journal of the Royal Statistical Society B 63(3), 2001, p. 425-464"
+  producteur: JRSS B (comité de lecture)
+  url: [https://ideas.repec.org/a/bla/jorssb/v63y2001i3p425-464.html]
+  fiabilite: A
+  etiquette: H
+  valeurs: "émulateurs par processus gaussien des modèles numériques"
+  calibre: [alternative au métamodèle additif (L6, lot 5)]
+  limites: "notice lue seulement"
+
+saltelli_2008:
+  titre: "Saltelli, Ratto, Andres, Campolongo et al. — Global Sensitivity Analysis: The Primer, Wiley, 2008"
+  producteur: Wiley (ouvrage de référence)
+  url: [https://hero.epa.gov/reference/1065450]
+  fiabilite: A
+  etiquette: H
+  valeurs: "méthodes d'analyse de sensibilité globale"
+  calibre: [validation du métamodèle et décomposition de l'incertitude (L6)]
+  limites: "notice lue seulement"
+
+# --- Veille du 13 déc. 2026 : leviers du lot 3 (NOTE_leviers_lot3.md, parametres_leviers_lot3.yaml) ---
+
+ofce_coquet_2023_apprentissage:
+  titre: "Coquet — Apprentissage : un bilan des années folles, OFCE Policy Brief n° 117 (2023) et billet de blog associé"
+  producteur: OFCE
+  url: [https://www.ofce.sciences-po.fr/pdf/pbrief/2023/OFCEpbrief117.pdf, https://ofce.sciences-po.fr/blog/apprentissage-un-bilan-des-annees-folles/]
+  fiabilite: B
+  etiquette: E
+  valeurs: "contrats : 321 000 (2018) → 837 000 (2022) ; hausse du stock ≈ 540 000 dont réforme 2018 ≈ 80 000 et aide exceptionnelle ≈ 460 000 ; ≈ 250 000 emplois créés qui n'auraient pas existé sans l'aide, ≈ 210 000 qui auraient existé sous un autre statut (part nette ≈ 0,54, calcul du laboratoire) ; coût public ≈ 16 Md€ (2021), 20 Md€ (2022) ; économies d'un ciblage ≈ 40 % des dépenses"
+  calibre: [part d'emplois nets d'un apprenti supplémentaire (levier apprentissage), coût budgétaire total]
+  limites: "billet de blog lu (le Policy Brief 157 de 2026 n'a pas pu être lu : autorisation non accordée) ; méthode de partage aubaine/création non vérifiée dans le texte intégral ; effet pendant le contrat, pas après"
+
+depp_ni_26_35_apprentissage_2025:
+  titre: "Demongeot, Orzoni — L'apprentissage au 31 décembre 2025, Note d'Information DEPP n° 26-35, juillet 2026 (DOI 10.48464/ni-26-35)"
+  producteur: DEPP
+  url: [https://www.education.gouv.fr/depp/l-apprentissage-au-31-decembre-2025-une-baisse-des-effectifs-de-28-par-rapport-2024-505299]
+  fiabilite: A
+  etiquette: F
+  valeurs: "1 020 400 apprentis au 31/12/2025 (−2,8 % sur un an) ; secondaire stable, supérieur −4,5 % (après +3,5 % en 2024) ; 8,5 % des 16-29 ans en apprentissage"
+  calibre: [stock d'apprentis de départ du levier (2025)]
+  limites: "page de synthèse lue ; répartition par diplôme non relevée"
+
+dares_apprentissage_2025_presse:
+  titre: "Contrats d'apprentissage signés en 2025 (série longue Dares), lu via alternance-professionnelle.fr, 30 mars 2026"
+  producteur: "Dares (source primaire, non relue) ; presse spécialisée"
+  url: [https://www.alternance-professionnelle.fr/apprentissage-2025/]
+  fiabilite: C
+  etiquette: F
+  valeurs: "846 700 contrats signés en 2025, ≈ −5 % sur 2024 (2024 : +4,5 %)"
+  calibre: [contrôle des entrées 2025]
+  limites: "lu par la presse ; incohérence avec 879 000 en 2024 (Trésor) si −5 % : série probablement révisée ; à relire sur le site Dares (captcha)"
+
+cs_pic_rapport_final_2025:
+  titre: "Comité scientifique de l'évaluation du Plan d'investissement dans les compétences (prés. M. Gurgand) — Rapport final, avril 2025"
+  producteur: Dares / comité scientifique PIC
+  url: [https://rh.newstank.fr/file/public/c7f3165a8694223d4f7c0fb567d038ce/rapport-final-comite-scientifique-evaluation-pic.pdf]
+  fiabilite: B
+  etiquette: E
+  valeurs: "formations qualifiantes : 67 % en emploi à 2 ans, ≈ +9 pts par rapport à des profils semblables non formés ; emploi durable +8 pts ; seniors +16 pts, jeunes +3 pts ; pas de gain salarial à 2 ans ; estimations probablement biaisées à la hausse (inobservables) ; dépenses programmées 16,2 Md€ dont 12,1 réalisés ; entrées des demandeurs d'emploi 801 000 (2017) → ≈ 1,4 M (2023) ; 22,5 % des formations qualifiantes visent les métiers les plus en tension ; 46 % (formation ciblée) contre 39 % (non ciblée) en emploi dans un métier en tension à 2 ans"
+  calibre: [effet de la formation des demandeurs d'emploi sur l'emploi à 24 mois (borne haute), absence d'effet salarial, part orientée vers les métiers en tension]
+  limites: "appariement sur observables ; texte lu sur les 100 000 premiers caractères (coûts unitaires et décomposition par dispositif non lus)"
+
+dares_chabaud_2022:
+  titre: "Chabaud, Bucher, Givord, Louvet — formation des demandeurs d'emploi et retour à l'emploi, Dares Document d'études n° 261, août 2022 (résultats lus via France Travail, 2022)"
+  producteur: Dares
+  url: ["https://www.francetravail.org/accueil/actualites/2022/formation-pro--un-impact-positif-sur-lemploi.html?type=article"]
+  fiabilite: B
+  etiquette: E
+  valeurs: "écart d'accès à l'emploi formés/non formés comparables : +5,7 pts à 12 mois, +8,8 à 18 mois, +9,2 à 24 mois, persistant à 36 mois ; plus de 50 ans +17,1 ; chômeurs de longue durée +13,6 ; handicap +12,2 ; moins de 26 ans très faible"
+  calibre: [profil temporel de l'effet d'une formation (12/18/24 mois), hétérogénéité par public]
+  limites: "lu via un relais institutionnel ; appariement sur observables (biais à la hausse probable selon le comité scientifique)"
+
+crepon_ferracci_fougere_2012:
+  titre: "Crépon, Ferracci, Fougère — Training the Unemployed in France: How Does It Affect Unemployment Duration and Recurrence?, Annals of Economics and Statistics 107-108, 2012, p. 175-199"
+  producteur: Annals of Economics and Statistics (comité de lecture)
+  url: [https://econpapers.repec.org/RePEc:adr:anecst:y:2012:i:107-108:p:175-199]
+  fiabilite: A
+  etiquette: E
+  valeurs: "timing-of-events (données de l'assurance chômage) : la formation n'accélère pas la sortie du chômage mais allonge significativement la durée de l'emploi suivant ; formations longues : chômage plus long, emploi plus long"
+  calibre: [signe : effet de verrouillage puis effet sur la stabilité de l'emploi]
+  limites: "résumé lu seulement, pas de coefficient relevé ; données des années 2000"
+
+france_competences_ruf2025_pre:
+  titre: "France compétences — Rapport sur l'usage des fonds 2025 (données 2024), fiche Personnes en recherche d'emploi"
+  producteur: France compétences
+  url: [https://www.francecompetences.fr/app/uploads/2026/02/RUF25_PersonnesEnRechercheEmploi.pdf]
+  fiabilite: B
+  etiquette: F
+  valeurs: "1 139 100 entrées en formation de personnes en recherche d'emploi en 2024 (−5 %) ; dépense 7 635 M€ (−7 %), dont 51 % de rémunérations ; durée moyenne : CPF 92 h, autres entrées hors CPF non cofinancées 4,4 mois ; coût unitaire jugé difficile à déterminer"
+  calibre: [coût moyen par entrée en formation d'un demandeur d'emploi ≈ 6 700 € (calcul du laboratoire : 7 635 M€ / 1,139 M), durée des formations]
+  limites: "données provisoires ; entrées ≠ personnes ; coût moyen tous dispositifs confondus (CPF court et formations qualifiantes longues mélangés)"
+
+france_competences_ruf2026_cpf:
+  titre: "France compétences — Rapport sur l'usage des fonds 2026 (données 2025), fiche Compte personnel de formation"
+  producteur: France compétences
+  url: [https://www.francecompetences.fr/app/uploads/2026/12/RUF-2026_Fiche-CPF_VF.pdf]
+  fiabilite: B
+  etiquette: F
+  valeurs: "1,243 M de dossiers en 2025 (−11 %) ; 2,22 Md€ ; coût moyen 1 848 € (hors rémunération), 79 h ; inscrits à France Travail ≈ 530 000 dossiers, 1 648 €, 97 h ; autres titulaires ≈ 700 000, 1 883 €, 65 h ; impact sur les trajectoires « débattu » ; enquête 2022 déclarative"
+  calibre: [coût et durée d'une action CPF]
+  limites: "aucune estimation d'effet causal"
+
+france_competences_ruf2025_ptp:
+  titre: "France compétences — Rapport sur l'usage des fonds 2025 (données 2024), fiche Projet de transition professionnelle"
+  producteur: France compétences
+  url: [https://www.francecompetences.fr/app/uploads/2026/02/RUF25_ProjetTransitionProfessionnellee.pdf]
+  fiabilite: B
+  etiquette: F
+  valeurs: "16 315 PTP financés en 2024 ; 490 M€ ; coût moyen 30 057 € dont rémunération 19 385 € ; durée moyenne 947 h ; 94 % certifiés ; à 6 mois : 59 % en poste en lien avec la formation, 33 % en cours, 8 % abandon ; plus de la moitié déclarent un salaire plus élevé"
+  calibre: [coût, durée et taux de réussite d'une reconversion longue de salarié]
+  limites: "enquête déclarative sans groupe témoin ; Pro-A absente de la fiche"
+
+insee_ecrt2024_mobilite:
+  titre: "Bour, Duquesne, Fabre, Sokhna — Quelles sont les motivations des changements d'employeur, plus nombreux depuis la crise sanitaire ?, Insee Références Emploi, chômage, revenus du travail, édition 2024"
+  producteur: Insee
+  url: [https://www.insee.fr/fr/statistiques/7767125]
+  fiabilite: A
+  etiquette: F
+  valeurs: "salariés du privé (DSN), changement d'entreprise avec changement de profession (PCS à 2 positions) en un an : 4,5 % (2018), 4,1 (2019), 4,4 (2020), 5,5 (2021), 5,3 (2022) ; avec changement de secteur (A88) : 5,5 / 4,9 / 5,3 / 6,6 / 6,4 % ; départs de l'entreprise 22,5-25,6 %"
+  calibre: [taux annuel de mobilité professionnelle entre entreprises (borne basse de la mobilité totale : mobilités internes exclues)]
+  limites: "hors mobilités internes, hors public, agriculture, intérim"
+
+insee_dt2026_14_alais_sokhna:
+  titre: "Alais, Sokhna — Mobilités, salaires et fins de carrière, Insee Document de travail n° 2026-14, septembre 2026"
+  producteur: Insee
+  url: [https://www.insee.fr/en/statistiques/9041728]
+  fiabilite: B
+  etiquette: F
+  valeurs: "salariés du privé 2021-2022 (BTS) : 13,1 % changent d'employeur, dont 9,2 % changent aussi de PCS ; salaire horaire après changement d'employeur : −0,6 % (55-59 ans), −4,6 % (60 ans et plus), pertes plus fortes avec changement de métier"
+  calibre: [borne haute de la mobilité professionnelle annuelle (nomenclature fine) ; pertes salariales des reconversions tardives]
+  limites: "niveau de PCS non précisé dans la page lue ; résumé anglais lu"
+
+dares_lhommeau_michel_2018:
+  titre: "Lhommeau, Michel — Changer de métier : quels sont les salariés concernés ?, Dares Analyses n° 049, novembre 2018 (FQP 2014-2015)"
+  producteur: Dares
+  url: [https://www.centre-inffo.fr/content/uploads/2018/11/dares-changer-de-metier-novembre-2018.pdf]
+  fiabilite: A
+  etiquette: F
+  valeurs: "22 % des 20-50 ans en emploi en 2010 et 2015 ont changé de métier en cinq ans (≈ 4,8 %/an, calcul du laboratoire) ; un tiers des 20-29 ans, deux fois plus que les 40-50 ans ; à âge donné, les moins diplômés changent plus souvent"
+  calibre: [taux de mobilité professionnelle total (y compris mobilités internes) ; gradient par âge]
+  limites: "période 2010-2015 ; métier au sens FQP"
+
+bohm_etheridge_irastorza_2025:
+  titre: "Böhm, Etheridge, Irastorza-Fadrique — The Impact of Labour Demand Shocks When Occupational Labour Supplies Are Heterogeneous, IZA DP 17851 / IFS WP 24/28, avril 2025"
+  producteur: IZA, IFS (document de travail d'équipe reconnue)
+  url: [https://repec.iza.org/dp17851.pdf]
+  fiabilite: B
+  etiquette: E
+  valeurs: "Allemagne de l'Ouest (SIAB), transitions sur 5 ans : θ = 4,78 (e.t. 1,30) ; élasticité propre de l'offre de travail par profession θ·d_jj de ≈ 0,3 (médecins) à 3,8, médiane ≈ 2,1 (0,430 × 4,78) ; élasticités croisées médianes quasi nulles"
+  calibre: [élasticité de la mobilité entre métiers au salaire relatif (horizon 5 ans), borne de l'ajustement par les prix]
+  limites: "Allemagne ; partie du texte lue (100 000 premiers caractères) ; pas de mesure directe de vitesse d'ajustement"
+
+bergeaud_cette_stary_2022:
+  titre: "Bergeaud, Cette, Stary — Difficultés de recrutement et caractéristiques des entreprises : une analyse sur données d'entreprises françaises, Économie et Statistique n° 534-35, 2022, p. 43-59"
+  producteur: Insee (revue à comité de lecture)
+  url: [https://insee.fr/fr/statistiques/fichier/6530513/03_ES534-35_Bergeaud-Cette_FR.pdf]
+  fiabilite: A
+  etiquette: E
+  valeurs: "industrie manufacturière, ≈ 1 000 entreprises (enquête BdF 2019 × FiBEn) : PGF +7,7 % (5-10 %) des entreprises déclarant des difficultés ; salaire moyen +1,6 % (motif pénurie, sig. 10 %), −1,8 % (motif faible attractivité salariale) ; supprimer les difficultés : gain de productivité agrégée de 0,10-0,15 % (calcul très simplifié)"
+  calibre: [écart de salaire associé aux pénuries (borne de φ_W), ordre de grandeur de la perte de productivité liée aux difficultés (borne de φ_Q)]
+  limites: "coupe transversale 2019, corrélations (pas d'effet causal), industrie seulement ; production et investissement non estimés"
+
+mitaritonna_orefice_peri_2017:
+  titre: "Mitaritonna, Orefice, Peri — Immigrants and Firms' Outcomes: Evidence from France, European Economic Review 96, 2017, p. 62-82 (NBER WP 22852)"
+  producteur: EER (comité de lecture)
+  url: [https://www.nber.org/papers/w22852]
+  fiabilite: A
+  etiquette: E
+  valeurs: "industrie manufacturière 1995-2005, offre locale d'immigrés (2SLS) : pour une hausse de 10 (points) de la part d'immigrés dans l'emploi du département, PGF des entreprises +1,7 % (+3,6 % supplémentaires sous la médiane), salaires des natifs ≈ +5 %, emploi des natifs nul en moyenne, capital +8 %, exportations +12,7 % ; effets agrégés départementaux faibles"
+  calibre: [borne haute d'un canal immigration → productivité (variante)]
+  limites: "immigrés surtout qualifiés ; unité « 10 % » ambiguë (points ou relatif) dans le texte lu ; industrie seulement"
+
+dares_metiers_immigres_2021:
+  titre: "Dares Analyses n° 36 — Quels sont les métiers des immigrés ?, juillet 2021 (RP 2017), lu via legisocial.fr"
+  producteur: "Dares (source primaire inaccessible : captcha) ; presse juridique"
+  url: [https://www.legisocial.fr/actualites-sociales/4691-sont-metiers-immigres.html]
+  fiabilite: C
+  etiquette: F
+  valeurs: "immigrés = 10,2 % de l'emploi (15-64 ans, 2017) ; employés de maison 38,8 % ; agents de gardiennage et de sécurité 28,4 % ; ouvriers non qualifiés du gros œuvre du BTP 27,0 % ; ouvriers qualifiés du gros œuvre 24,8 %"
+  calibre: [contrôle de la répartition des immigrés par domaine calculée par M37 sur le RP 2022]
+  limites: "lu par un relais (C) : ne fixe aucune valeur centrale ; M37 recalcule ces parts sur le RP 2022 [D]"
+
+cereq_dabet_epiphane_personnaz_2023:
+  titre: "Dabet, Épiphane, Personnaz — Parcours scolaires et insertion professionnelle, Céreq pour France Stratégie, septembre 2023 (Génération 2017, interrogation 2020)"
+  producteur: Céreq
+  url: [https://www.strategie.gouv.fr/sites/strategie.gouv.fr/files/atoms/files/cereq_-_parcours_scolaires_et_insertion_professionnelle_-_etude_fs_-_sept2023.pdf]
+  fiabilite: B
+  etiquette: E
+  valeurs: "alternance : probabilité d'accès rapide et durable à l'emploi ×2,6 (logit), rapport de chances de l'emploi 1,93 ; écarts bruts à 3 ans : emploi +8 pts, EDI +10 pts, salaire médian net +60 € (texte) ou 1 750 contre 1 650 € (tableau)"
+  calibre: [rendement salarial de l'alternance (borne haute, non contrôlée)]
+  limites: "écarts salariaux non contrôlés ; incohérence texte/tableau ; pas de décomposition par diplôme"
+
+reglementation_durees_formation:
+  titre: "Durées réglementaires des formations : Onisep (CAP, bac pro, BTS, BUT, licence, master ; études de médecine), arrêté du 31 juillet 2009 (infirmier), arrêté du 10 juin 2021 (aide-soignant)"
+  producteur: Onisep ; ministères de l'Éducation et de la Santé
+  url: [https://www.onisep.fr/formation/apres-la-3-la-voie-professionnelle/cap-ou-bac-professionnel-quelles-differences, https://www.onisep.fr/formation/apres-le-bac-les-etudes-superieures/quelles-etudes-apres-le-bac, https://www.onisep.fr/formation/les-principaux-domaines-de-formation/les-etudes-de-sante/les-etudes-de-medecine, https://www.chru-strasbourg.fr/wp-content/uploads/2022/01/arrete_du_31_juillet_2009.pdf, https://www.ifas.chu-lille.fr/wp-content/uploads/sites/27/2026/04/Referentiel-AS-MAJ-Avril-2026.pdf]
+  fiabilite: A
+  etiquette: F
+  valeurs: "CAP 2 ans (1 à 3) ; bac pro 3 ans (2 après un CAP) ; BTS 2 ans ; BUT 3 ans ; licence 3 ans ; master bac+5 ; infirmier 3 ans, 4 200 h (2 100 théorie, 2 100 stages) ; aide-soignant 1 540 h, 44 semaines ; médecine 10 ans (générale) à 12 ans, internat 4 à 6 ans"
+  calibre: [délais d'acquisition des qualifications par niveau et pour les métiers de santé en tension]
+  limites: "durées nominales (redoublements, abandons et poursuites d'études non inclus) ; durée des écoles d'ingénieurs (bac+5) non lue sur une page officielle"

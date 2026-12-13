@@ -1494,3 +1494,38 @@
   titre: "Écarts comptables Le Pen / Philippe corrigés dans pF4 (résidus <= 0,27)"
   statut: fermee
   date: 2026-12-13
+- id: L2-G2-statut
+  titre: "Postes publics en effectifs (pG1) : Philippe −230 000 emplois non marchands en 2032 ; Le Pen P05 au prorata [H]"
+  statut: fermee
+  date: 2026-12-13
+- id: L4-01-statut
+  titre: "Microsimulation statique de Philippe (RSA −30 %) homogène aux deux autres programmes"
+  statut: fermee
+  date: 2026-12-13
+- id: L3-02
+  titre: "Paramètres des leviers M47 (apprentissage, formation, reconversion, immigration) à sourcer précisément"
+  statut: ouverte
+  date: 2026-12-13
+  hypothese_provisoire: "valeurs [L]/[H] de PARAMS avec plages bas/haut"
+- id: L6-01
+  titre: "Autofinancement quasi complet des baisses de cotisations et de CSG (98 %) — supérieur à la littérature (40-60 %)"
+  statut: ouverte
+  date: 2026-12-13
+  gravite: elevee
+  hypothese_provisoire: "fronts de Pareto publiés comme conditionnels"
+- id: L6-02
+  titre: "IR des hauts revenus : perte macroéconomique (TVA, cotisations) supérieure au rendement net"
+  statut: ouverte
+  date: 2026-12-13
+- id: L6-03
+  titre: "Pas d'effet propre des dépenses par fonction (éducation = santé)"
+  statut: ouverte
+  date: 2026-12-13
+- id: L6-04
+  titre: "Valeur du temps libre (37 heures) incomplète"
+  statut: ouverte
+  date: 2026-12-13
+- id: L6-05
+  titre: "Convention de CAP pour l'immigration (revenu des entrants compté ou non) — arbitrage méthodologique"
+  statut: ouverte
+  date: 2026-12-13

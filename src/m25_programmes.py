@@ -300,7 +300,57 @@ def forfait_investissement_public(trad: dict):
     return tot
 
 
-def appliquer_ecarts(trad: dict, ex):
+MONTEE_POSTES = 5          # catalogue : curseur emploi_public atteint en 5 ans
+
+
+# L2-G2 : postes annoncés traduits par le corpus en dépense d'une fonction (Md€, routage au prorata de G) :
+# {préfixe du nom de traduction: [(curseur, Md€ de la dépense correspondant aux postes, milliers de postes)]}
+# Mélenchon L26 : 10 000 postes dans l'Éducation nationale (0,5 Md€, en totalité) ; L29 : 10 000 soignants (3 Md€ pour
+# l'hôpital, dont 10 000 × 56 k€ = 0,56 Md€ de postes, le reste restant en dépense de fonctionnement) [H].
+POSTES_FONCTION = {"melenchon": [("education", 0.5, 10.0), ("sante", 0.56, 10.0)]}
+
+
+def postes_publics(trad: dict, ex, mod):
+    """L2-G2 (13 déc. 2026) : convention homogène entre programmes — les postes publics annoncés sont traduits en
+    effectifs, les économies ou dépenses non ventilées restent au prorata de la consommation publique (rémunérations et
+    achats). La coupe ou la hausse de G correspondant aux postes (simulateur/_serie_g) est retirée et remplacée par
+    ex.postes_publics, que M8 applique à la valeur ajoutée et à l'emploi non marchands, achats maintenus."""
+    import m7_series as S
+    from simulateur import executer as X
+    cur = trad.get("curseurs") or {}
+    debuts = dict(trad.get("debuts") or {})
+    if isinstance(cur, dict):
+        items = [(k, v, debuts.get(k)) for k, v in cur.items()]
+    else:
+        items = [(c[0], c[1], c[2] if len(c) > 2 else debuts.get(c[0])) for c in cur]
+    deb = lambda d: int(d) if d is not None else X.DEBUT_DEFAUT  # noqa: E731
+    blocs = []                                    # (Md€ de G à retirer, montée en ans, milliers de postes, début)
+    for k, v, d in items:
+        if k == "emploi_public" and float(v):
+            blocs.append((float(v) * X.COUT_AGENT_PUBLIC / 1e3, MONTEE_POSTES, float(v), deb(d)))
+    for pref, liste in POSTES_FONCTION.items():
+        if pref in str(trad.get("nom", "")):
+            for cle, md, k in liste:
+                d = next((dd for c, _, dd in items if c == cle), "absent")
+                if d != "absent":
+                    blocs.append((md, 1, k, deb(d)))
+    if not blocs:
+        return
+    pib0 = float(S.macro().pib_cp[2025])
+    g_part = float(mod.apu.loc[mod.B].p3)
+    idx = ex.conso_publique.index
+    postes = pd.Series(0.0, index=idx)
+    for md, montee, k, debut in blocs:
+        frac = lambda t: min(1.0, (t - debut + 1) / montee) if t >= debut else 0.0  # noqa: E731
+        points = md * 1e3 / pib0 * 100
+        f = pd.Series({t: 1 + frac(t) * points / 100 * float(mod.macro.pib_cp[mod.B]) / g_part for t in idx})
+        ex.conso_publique = ex.conso_publique / f
+        postes = postes + pd.Series({t: frac(t) * k for t in idx})
+    ex.postes_publics = postes
+    ex.postes_publics_blocs = blocs
+
+
+def appliquer_ecarts(trad: dict, ex, mod=None):
     ex.flux_routage = flux_routage(trad)
     for k, (mode, val) in trad["ecarts"].items():
         cur = getattr(ex, k, None)
@@ -350,6 +400,8 @@ def appliquer_ecarts(trad: dict, ex):
             n2 = dict(ex.niveaux)
             n2["salaire_public"] = ex.niveaux["salaire_public"].sub((1 - PART_POINT_INDICE) * prog, fill_value=0.0)
             ex.niveaux = n2
+    if M8.SPEC.get("postes_publics") and mod is not None:
+        postes_publics(trad, ex, mod)
     if "capital_v1" in M8.SPEC.get("mecanismes", ()) and ex.productivite is not None:
         # L2-F1 : le stock de capital public est calculé par M44 ; le forfait de la traduction est retiré
         f = forfait_investissement_public(trad)
@@ -359,4 +411,4 @@ def appliquer_ecarts(trad: dict, ex):
 
 def programme(trad: dict):
     import m23_regimes as G
-    return G.Programme(trad["nom"], lambda mod, ex: appliquer_ecarts(trad, ex), json.dumps(trad["curseurs"]))
+    return G.Programme(trad["nom"], lambda mod, ex: appliquer_ecarts(trad, ex, mod), json.dumps(trad["curseurs"]))
