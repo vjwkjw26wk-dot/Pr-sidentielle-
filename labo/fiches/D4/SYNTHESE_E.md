@@ -32,7 +32,7 @@ la participation p les aurait comptés deux fois. Dans les pE, φ et p ne porten
 | Chômage R2 / RD (%) | 9,3 / 13,4 | 9,8 / 14,0 |
 | Solde extérieur R2 (% PIB) | −14,5 | −2,9 |
 | Z R2 / RD (% PIB) | 4,5 / 10,4 | 4,1 / 8,8 |
-| Résidu comptable R2 / RD, après épargne S12 (% PIB) | −2,3 / 6,3 | −1,2 / 5,9 |
+| Résidu comptable R2 / RD, après épargne S12 (% PIB) — **corrigé le 13 déc. (erreur de signe)** | +3,1 / +9,4 | +3,6 / +8,7 |
 
 ## Programmes et chocs (écart à la référence en 2046, régime R2)
 
@@ -101,3 +101,7 @@ poste, panel OCDE).
 mandat d'autonomie. Mais trois conventions défendables (0,10 ; 0,20 ; 0,35) donnent des conclusions différentes
 sur Mélenchon (+2 à +37 points de dette) et Philippe (+7 à −8). C'est exactement le cas où le mandat demande de
 soumettre le choix plutôt que de le trancher seul.
+
+
+**Erratum (13 déc. 2026)** : les résidus « après épargne S12 » de ce document étaient calculés avec une erreur de signe
+(terme S12 soustrait). Valeurs corrigées dans le tableau de référence ; suite et bouclage : `../D7/RAPPORT.md`.

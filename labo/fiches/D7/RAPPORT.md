@@ -102,3 +102,127 @@ autres −4,5 ; allocations chômage +2,3 ; prestations +0,4 ; pensions +0,3.
      1er trimestre 2026) est légèrement au-dessus.
 5. Ne pas forcer Z à 7 % : ce serait nier l'effet récessif d'une consolidation de 6,5 points de PIB. Le bon chantier
    est la référence (soutenabilité sans règle) et les mécanismes explicites de retour.
+
+## 3. Cohérence comptable
+
+### Constat de départ (pE3)
+
+Identité vérifiée : capacités de financement des ménages + sociétés non financières (S11) + sociétés financières (S12,
+intérêts supplémentaires) + APU = solde extérieur. Trois défauts :
+
+1. **Erreur de signe dans l'outil de contrôle** (`c_commun.residu_s12`, 11 déc.) : le terme S12 était soustrait au lieu
+   d'être ajouté. Les résidus publiés dans `D4/SYNTHESE_E.md` (−1,2 et 5,9 points) étaient faux ; les bons chiffres
+   pE3 sont +3,6 (R2) et +8,7 (RD) en 2046, soit, ancrés sur 2025, +4,4 et +9,5. Corrigé.
+2. **La demande de fermeture Z n'est rattachée à aucun secteur** dans la référence : le résidu suit Z presque point
+   pour point (R2 : Z 4,1 % du PIB, résidu +4,4 ; RD : 8,8 et +9,5 ; R0 : 0,2 et +0,6).
+3. **Le solde extérieur de base est surestimé d'environ 3 points de PIB** : le modèle ignore les revenus secondaires
+   nets versés au reste du monde (B6G − B5G : −1,7 % du PIB en 2023-2025) et garde le niveau 2022 des revenus primaires
+   (3,1 % contre 1,7-2,2 % observés en 2023-2025). Simulé 2025 : +2,7 % ; observé (capacité de financement de la nation,
+   Eurostat) : −0,3 %.
+
+### Corrections
+
+| Configuration | Contenu |
+|---|---|
+| pE5 | pE3 + toute la fermeture attribuée aux secteurs (60 % consommation, 40 % FBCF, référence comprise) + comptes extérieurs v2 |
+| **pE6** | comme pE5, mais toute la fermeture en consommation des ménages |
+
+`comptes_exterieurs = "v2"` : revenus secondaires (−1,73 % du PIB) et correction du niveau des revenus primaires
+(−1,21 point), constants en part du PIB, mesurés sur 2023-2025 [D, Eurostat nasa_10_nf_tr]. Comptabilité seulement : ces
+flux n'entrent dans aucune équation.
+
+**pE5 est écartée** : la part FBCF de Z crée du capital productif, donc du potentiel, donc davantage de Z (Z de
+référence R2 2046 : 6,5 % du PIB contre 4,1 %) ; l'attribution modifie la trajectoire réelle, ce qui n'est pas le but.
+pE6 attribue Z à la consommation (financée par l'épargne des ménages) : trajectoire réelle identique à pE3.
+
+### Résultat (pE6, résidu ancré sur 2025, points de PIB)
+
+| | 2027 | 2030 | 2036 | 2040 | 2046 |
+|---|---|---|---|---|---|
+| R0 | 0,9 | 0,8 | 0,8 | 0,6 | 0,3 |
+| R2 | 0,9 | 0,9 | 0,7 | 0,3 | −0,1 |
+| RD | 0,9 | 1,0 | 0,8 | 0,4 | −0,5 |
+| Mélenchon (R2) | 1,0 | 3,1 | 3,5 | 3,3 | 2,8 |
+
+Écarts statistiques de base (modèle − observé, moyenne 2023-2025, % du PIB) : ménages −0,8 ; S11 +1,3 ; S12 +1,2 ;
+APU 0,0 ; nation +0,3 (pE6). Ils sont tenus constants (convention [A]) ; le saut d'environ 0,9 point entre 2025 et 2027
+correspond à la fin du calage sur les années observées.
+
+**Bouclage obtenu pour la référence** (résidu < 1 point sur toute la période, R0, R2 et RD). **Reste un écart propre au
+programme Mélenchon** (≈ +3 points de PIB de 2030 à 2046) : une partie des flux de ses mesures n'a pas de contrepartie
+sectorielle complète. Il était auparavant masqué par Z non attribué (de signe opposé). À tracer mesure par mesure
+(L2-D7c).
+
+### Ce que la réconciliation révèle
+
+Attribuer Z aux ménages rend visible ce que la référence suppose : sous R2, la capacité de financement des ménages
+passe de +4,7 % du PIB (2027) à −0,4 % (2046) ; sous RD, à −6,0 %. La règle d'or n'est tenable, dans le modèle, qu'avec
+une demande privée inexpliquée équivalente à 8,8 % du PIB financée par désépargne. Cette référence RD n'est pas
+crédible en l'état : c'est un résultat, pas un défaut à masquer.
+
+### Stocks et flux
+
+- Dette publique : la variation de la dette égale le besoin de financement à 0,0 point près chaque année.
+- Dette des sociétés (S11) : écart constant de 1,3 à 2,6 points de PIB par an entre la variation de dette et le besoin
+  de financement (financement par actions et autres passifs non modélisés) ; à documenter, pas de dérive.
+- PEN : ancrée à −29,6 % du PIB fin 2025 (Banque de France, rapport 2025), cumul du solde extérieur corrigé, sans effets
+  de valorisation. pE6 R2 : −36 % (2030), −63 % (2036), −112 % (2046). Hors dette publique détenue par les non-résidents
+  (50 %), la position passe de +30 % à −6 %.
+- **Lacune** : les revenus primaires ne tiennent compte que des intérêts de la dette publique détenue à l'étranger ;
+  la dégradation de la position hors dette publique (−36 points de PIB) n'a pas de coût en revenus (≈ −1 point de PIB
+  en 2046 à 3 %). Les flux extérieurs n'entrant dans aucune équation, l'effet porterait sur la comptabilité, pas sur
+  les résultats des programmes (L2-E3, ouvert).
+
+## 4. Z dans la référence
+
+- R0 : Z ≈ 0,2-0,3 % du PIB ; la référence sans règle est calée sur le FMI puis sur la croissance potentielle et le
+  chômage structurel (7 %), Z n'y joue presque aucun rôle.
+- R2 et RD : Z compense une part croissante de l'effet récessif de l'effort budgétaire (R2 2046 : Z 4,1 % pour un
+  effort de 6,5 % ; RD : 8,8 % pour 15,2 %, soit environ 60 %). Empiriquement, une consolidation est en partie
+  compensée par la baisse des taux (prime souveraine, modélisée), le change et la confiance (non modélisés) ;
+  Z représente ces derniers canaux et leur excès éventuel.
+- Décomposition plus fine : à faire en remplaçant progressivement Z par ces canaux explicites (L2-E1).
+
+## 5. Comparaison pour les trois vitesses de rappel (pE6)
+
+pE6 = pE3 + comptes bouclés (fermeture attribuée à la consommation des ménages, comptes extérieurs v2). L'attribution
+n'est pas neutre : la consommation de fermeture réduit le patrimoine financier des ménages (m42), donc, par l'effet de
+richesse, la consommation future ; dette de référence R2 2046 : 211,6 % (pE6) contre 208,5 % (pE3). Effet sur les
+programmes : ≤ 3,4 points de dette.
+
+Dette, écart à la référence (points de PIB). Entre parenthèses : 2036.
+
+| | ρ 0,10 | **ρ 0,20** | ρ 0,35 | sans Z |
+|---|---|---|---|---|
+| Mélenchon R2 | −0,1 (−10,9) | **+19,7 (−1,7)** | +33,4 (+8,4) | −39,2 (−22,4) |
+| Mélenchon RD | +0,5 | **+20,1** | +33,8 | −37,5 |
+| Le Pen R2 | +20,8 (+9,1) | **+25,0 (+9,9)** | +28,8 (+11,0) | +14,5 (+8,3) |
+| Le Pen RD | +20,6 | **+24,5** | +28,0 | +14,8 |
+| Philippe R2 | +7,7 (+6,7) | **−0,7 (+3,8)** | −6,8 (+0,4) | +23,4 (+10,2) |
+| Philippe RD | +7,5 | **−0,5** | −6,5 | +22,3 |
+| Philippe alternative R2 | −7,5 | **−17,6** | −24,9 | +12,0 |
+| Conso. publique +1 pt PIB | +11,0 | **+15,1** | +17,7 | +2,8 |
+| Demande mondiale +1 % | −3,5 | **−2,5** | −1,7 | −5,1 |
+| Productivité +1 % | +0,1 | **−2,2** | −3,8 | +4,7 |
+| Population active −1 % | −0,6 | **+4,7** | +7,7 | −11,4 |
+
+PIB 2046 (ρ 0,10 / 0,20 / 0,35) : Mélenchon −3,4 / −3,6 / −3,2 % ; Le Pen −4,1 / −4,5 / −4,7 % ; Philippe +2,5 / +2,8 /
++2,6 %. Prix à la consommation : Mélenchon +3,7 / +2,5 / +1,9 % ; Philippe −0,8 / −0,2 / +0,2 %. Chômage : Mélenchon
++1,6 / +2,0 / +1,8 pt ; Le Pen −0,6 / −0,4 / −0,2 ; Philippe +1,2 / +0,9 / +0,9.
+
+Lecture des incertitudes :
+- Le **classement** des programmes sur la dette 2046 change avec ρ : à ρ 0,10, Mélenchon (−0,1) est devant Philippe
+  (+7,7) ; à ρ 0,20 et 0,35, l'ordre s'inverse. Le Pen est le plus coûteux pour la dette dans les trois cas sauf sans Z.
+- Les effets en **PIB réel** sont peu sensibles à ρ (±0,4 point) ; la sensibilité porte sur les prix et la dette.
+- En **2036**, les écarts sont plus faibles et l'ordre Mélenchon / Philippe ne s'inverse qu'à ρ 0,35.
+- R2 et RD donnent des résultats très proches (< 1 point).
+
+## 6. Statut de pE3 / pE6
+
+**Non validée.** Contrôles satisfaits : régularité en ρ (pas de seuil), identité de la dette publique, bouclage de la
+référence (< 1 point), niveau du solde extérieur de base. Contrôles non satisfaits :
+
+1. écart comptable propre au programme Mélenchon (≈ +3 points de PIB, L2-D7c) ;
+2. revenus de la PEN hors dette publique absents (L2-E3) ;
+3. référence RD reposant sur une désépargne des ménages de 6 % du PIB en 2046 (Z) ;
+4. ρ non identifié de façon unique (L2-E1) : il gouverne le signe relatif des résultats Mélenchon / Philippe.

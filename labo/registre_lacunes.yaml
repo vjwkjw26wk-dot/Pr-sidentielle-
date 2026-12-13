@@ -1333,7 +1333,7 @@
     référence. L'option « secteurs » (pE4) ne traite que l'écart des variantes. Revenus primaires : seuls les intérêts de
     la dette publique détenue à l'étranger varient ; pas de stock de position extérieure nette ni de revenus associés.
   critere_succes: "Résidu < 0,5 point de PIB sur toute la période dans la référence et les variantes ; PEN suivie en stock."
-  historique: ["2026-12-11 consolidation E"]
+  historique: ["2026-12-11 consolidation E", "2026-12-13 D7 : référence bouclée dans pE6 (Z attribué, revenus secondaires) ; PEN suivie en post-traitement ; revenus de la PEN hors dette publique toujours absents"]
 - id: L2-E4
   titre: Exécutions parallèles et ordre de chargement corrompant des résultats
   type: erreur
@@ -1346,3 +1346,27 @@
     de 209). Corrigé dans e1_comparaison.py (traductions avant tout chargement) ; résultats concernés écartés.
   critere_succes: "Traductions mises en cache sans effet de bord sur l'état global."
   historique: ["2026-12-11 consolidation E"]
+- id: L2-D7c
+  titre: Écart comptable propre au programme Mélenchon (flux de mesures sans contrepartie sectorielle complète)
+  type: erreur
+  gravite: haute
+  priorite: 1
+  statut: ouvert
+  description: >
+    pE6 (comptes bouclés pour la référence, résidu < 1 point) : la variante Mélenchon garde un résidu de +2,8 à +3,5 points
+    de PIB de 2030 à 2046 (autres programmes et chocs : < 0,3 point d'écart à la référence). Masqué en pE3 par Z non
+    attribué, de signe opposé. À tracer mesure par mesure (traduction M27 → comptes des ménages, S11, APU). Voir labo/fiches/D7.
+  critere_succes: "Résidu de chaque variante égal à celui de la référence à 0,3 point près."
+  historique: ["2026-12-13 D7"]
+- id: L2-D7d
+  titre: Référence sous règle d'or reposant sur une désépargne massive des ménages
+  type: mecanisme
+  gravite: haute
+  priorite: 2
+  statut: ouvert
+  description: >
+    Avec Z attribué à la consommation (pE6), la capacité de financement des ménages de la référence RD tombe à −6 % du PIB
+    en 2046 (R2 : −0,4 %) ; Z de référence 8,8 % du PIB compense environ 60 % de l'effort de 15,2 points. La référence sans
+    règle est insoutenable (déficit 17 %, dette 253 % en 2046), d'où des efforts massifs. Voir labo/fiches/D7 § 2 et 3.
+  critere_succes: "Référence R0 soutenable ou effort de la règle compensé par des canaux explicites (taux, change, confiance)."
+  historique: ["2026-12-13 D7"]

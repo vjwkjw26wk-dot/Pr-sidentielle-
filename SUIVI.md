@@ -17,6 +17,14 @@ Registre des lacunes : `labo/registre_lacunes.yaml` (entrées L0-*, L1-*, L2-*).
 | 6 Optimisation | non commencé | MVPF, Pareto | — |
 | 7 Interface | non commencé | trois niveaux | — |
 
+## D7 (13 décembre 2026)
+
+ρ = 0,20 central provisoire (arbitrage de Jean), 0,10 et 0,35 en sensibilité. Sensibilité à ρ décomposée (PIB nominal
+et recettes pendant la transition ; pas de seuil). Chômage de référence R2 9,8 % expliqué par l'effort de la règle
+(R0 au chômage structurel). Comptes bouclés pour la référence dans **pE6** (Z attribué à la consommation, revenus
+secondaires) ; PEN suivie. pE3/pE6 **non validées** : écart comptable Mélenchon (L2-D7c), revenus de la PEN, référence
+RD (L2-D7d), ρ (L2-E1). Rapport : `labo/fiches/D7/RAPPORT.md`.
+
 ## Consolidation E (11 décembre 2026)
 
 Candidate provisoire **pE3** = pC5 + φ 0,25 et participation p 0,65 sur l'emploi public (D4) + demande mondiale et
