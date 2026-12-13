@@ -224,7 +224,41 @@ def _ecarts(ref, var) -> dict:
     return out
 
 
+def flux_routage(trad: dict):
+    """D8 (13 déc. 2026) : flux des mesures sans contrepartie sectorielle dans le calage des recettes, reconstitués depuis
+    les informations de traduction : (1) investissement additionnel hors APU (Md€ de 2025) ; (2) recettes ciblées dont
+    l'assiette est le patrimoine des ménages (« patrimoine », « finance », « fraude ») et droits de succession, en part
+    du PIB (le calage les ajoute en points du PIB de 2025, donc en part constante du PIB)."""
+    import m7_series as S
+    pib0 = float(S.macro().pib_cp[2025])
+    com = trad.get("comportements") or {}
+    prel = {}
+    for x in com.get("recettes_ciblees", []):
+        if x["assiette"] in ("patrimoine", "finance", "fraude"):
+            for a, v in x["net_M€"].items():
+                prel[int(a)] = prel.get(int(a), 0.0) + v / pib0
+    suc = com.get("successions")
+    if suc:
+        deb = int(min(prel) if prel else 2027)
+        for a in range(deb, 2048):
+            prel[a] = prel.get(a, 0.0) + suc["net_centrale_M€"] * (0.5 if a == deb else 1.0) / pib0
+    ha = (trad.get("hors_apu") or {}).get("hors_apu_additionnel_Md€_2025") or {}
+    out = {"prelevements_part_pib": prel, "fbcf_hors_apu_Md2025": {int(a): float(v) for a, v in ha.items()}}
+    e = (trad.get("ecarts") or {}).get("autres_investissements")
+    if e and e[0] == "ratio":
+        out["ratio_ai"] = {int(a): float(v) for a, v in e[1].items()}
+    # coût public d'une hausse du SMIC (calage des recettes, 660 M€ par point) : 400 M€ d'allègements (employeurs) et
+    # 260 M€ de masse salariale publique (ménages), Institut Montaigne 2022, repris de simulateur/executer.py
+    for c in trad.get("curseurs", []):
+        if c[0] == "smic":
+            cout = float(c[1]) * 660.0
+            out["smic_profits_part_pib"] = {a: 400.0 / 660.0 * cout / pib0 for a in range(int(c[2]), 2048)}
+            out["smic_menages_part_pib"] = {a: 260.0 / 660.0 * cout / pib0 for a in range(int(c[2]), 2048)}
+    return out
+
+
 def appliquer_ecarts(trad: dict, ex):
+    ex.flux_routage = flux_routage(trad)
     for k, (mode, val) in trad["ecarts"].items():
         cur = getattr(ex, k, None)
         if mode == "ratio":

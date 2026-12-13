@@ -1,0 +1,122 @@
+# Propositions d'entrées pour labo/registre_lacunes.yaml (agent A1, contradicteur, 13 déc. 2026) — à fusionner par
+# l'intégrateur. Détail : labo/fiches/D8/agents/A1_tracabilite_melenchon.md. Aucune simulation lancée (lecture de code
+# et de trajectoires D7 déjà calculées).
+
+- id: D8-A1-01
+  titre: Coût public du SMIC enregistré en recette APU négative sans bénéficiaire
+  type: erreur
+  gravite: moderee
+  priorite: 1
+  statut: ouverte
+  description: >
+    executer.py (branches smic) : ajouter_recette_apu(−hausse × 100 × 660 M€). Les allègements (400 M€/pt) ne réduisent
+    ni le D61 payé par les ménages ni le coût salarial des employeurs ; la masse salariale publique (260 M€/pt) n'est pas
+    versée aux ménages (masse publique indexée sur wpub). Mélenchon (+15 %) : −9,9 Md€, −0,33 point de résidu dès 2027.
+  test_falsification: Programme Mélenchon sans L24 sous pE6 — l'écart de résidu doit baisser de 0,33 ± 0,05 point (en valeur absolue, résidu plus haut).
+  depend_de: [L2-D7c]
+  historique: ["2026-12-13 A1 (lecture de code ; calage extrait des trajectoires D7 : 1,011 = somme attendue)"]
+
+- id: D8-A1-02
+  titre: Âge légal abaissé — salaires des seniors sortis retirés aux ménages sans baisse du coût salarial des branches
+  type: erreur
+  gravite: moderee
+  priorite: 1
+  statut: ouverte
+  description: >
+    emploi_additionnel (< 0 pour L34 : −144 k en 2027, −365 k en 2046) entre dans _idx_masse (D1 des ménages) mais pas
+    dans le coût salarial des branches (n_br) ni dans q_br (la VA perdue ne passe que par _facteur_va_seniors du PIB).
+    Flux à un seul côté : −0,25 (2027) à −0,64 point (2046). Symétrique pour un relèvement (Le Pen, Philippe : +).
+  test_falsification: Programme Mélenchon sans L34 (pE6) — résidu plus haut de 0,25 (2027) à 0,6 point (2046), ± 0,1.
+  depend_de: [L2-D7c]
+  historique: ["2026-12-13 A1"]
+
+- id: D8-A1-03
+  titre: Taux d'IS — supplément d'IS retiré deux fois des profits de S11 (compte des sociétés)
+  type: erreur
+  gravite: mineure
+  priorite: 2
+  statut: ouverte
+  description: >
+    executer.py (taux_is) ajoute mm["profits"] = is0 (τ0 − τ)/τ0 (canal M14 antérieur au compte M21) alors que
+    m21.compte prélève déjà l'IS par tau_ratio : double compte de 1,48 Md€ (2024) pour L07, −0,05 point.
+  test_falsification: Avec mm["profits"] limité aux recettes ciblées et aux impôts de production, B8G de S11 doit baisser exactement de ΔIS.
+  historique: ["2026-12-13 A1"]
+
+- id: D8-A1-04
+  titre: Impôts de production — S11 ne paie que la part non répercutée alors que l'EBE encaisse la répercussion
+  type: erreur
+  gravite: moderee
+  priorite: 2
+  statut: ouverte
+  description: >
+    ebe_m = VA − salaires (impôts de production non déduits) ; la répercussion sur les prix (marges_branche, 50 %) et
+    sur les salaires (λ 0,2) entre dans l'EBE, mais mm["profits"] ne retire que (1 − R − λ) du montant. Une part
+    md × (R + λ) n'est payée par personne : +0,06 point pour Mélenchon (3 Md€), ≈ −0,6 point pour Philippe (−25 Md€).
+  test_falsification: Programme Philippe réduit à H (impots_production −25) sous pE6 — écart de résidu ≈ −0,55 ± 0,1.
+  historique: ["2026-12-13 A1"]
+
+- id: D8-A1-05
+  titre: Investissement hors APU — demande effective supérieure au montant routé par D8 (croissance de la référence, terme croisé L32)
+  type: erreur
+  gravite: moderee
+  priorite: 1
+  statut: ouverte
+  description: >
+    L'indice multiplicatif d'autres_investissements s'applique à une référence en croissance de 1 %/an et à une série
+    déjà majorée par L32 (+7,64 %) ; m25.flux_routage route un volume constant (hors_apu_additionnel_Md€_2025). Résidu
+    restant après pE7 : +0,06 (2028), +0,21 (2030), +0,33 (2036), +0,49 (2046). Le terme croisé est aussi une demande
+    additionnelle non voulue (≈ 3,8 Md€ de 2025).
+  test_falsification: pE7, programme réduit à L32 + L33 — résidu ≠ 0 et croissant dans le temps ; nul si le routage suit Δautres_investissements effectif.
+  depend_de: [L2-D7c]
+  historique: ["2026-12-13 A1 (revue du diff D8 non commité)"]
+
+- id: D8-A1-06
+  titre: Routage des successions figé au niveau central
+  type: erreur
+  gravite: mineure
+  priorite: 2
+  statut: ouverte
+  description: >
+    m25.flux_routage lit suc["net_centrale_M€"] alors que executer applique fr[NIV_COMP] (niveau_m13) ou
+    AUDIT["erosion_successions"]. Fourchette défavorable : 15 Md€ routés contre 10 Md€ au calage (−0,17 point).
+  test_falsification: Traduction AUDIT_DEFAV — prélèvement routé = calage des successions.
+  historique: ["2026-12-13 A1"]
+
+- id: D8-A1-07
+  titre: Fermeture attribuée à la consommation (pE6) — impôts sur les produits payés par les ménages, perçus par personne
+  type: erreur
+  gravite: moderee
+  priorite: 1
+  statut: ouverte
+  description: >
+    c_z = z_dev × m.c[B]/dem0["C"] × pc (prix d'acquisition ; c_cp 2022 / C TES au prix de base = 1,128) alors que la
+    production est servie au prix de base et que d2 suit A["C"] (hors c_z). Fuite ≈ −0,128 × Z : Mélenchon +0,7 point
+    (2036-2046) ; référence R2 −0,5, RD −1,0 en 2046. Pentes observées résidu/Z entre références : −0,127 (R2-R0),
+    −0,104 (RD-R0), corrélation −0,99 (test confondu avec l'effort budgétaire).
+  test_falsification: pE6 avec c_z valorisé au prix de base (ou d2 assis sur C + c_z) — la pente résidu/Z des références doit tomber sous 0,03 en valeur absolue.
+  depend_de: [L2-D7c, L2-D7d]
+  historique: ["2026-12-13 A1"]
+
+- id: D8-A1-08
+  titre: Fuites génériques des comptes d'agents (dividendes, D61, D62, progressivité de l'IR)
+  type: simplification
+  gravite: mineure
+  priorite: 3
+  statut: ouverte
+  description: >
+    Dividendes : ménages 0,476 + RDM 0,469 de ΔD reçus, S11 ne paie que κ = 0,389 (APU 0,055 et S12 non enregistrés) →
+    0,556 ΔD (Mélenchon −0,15 à −0,25). D61 ménages 519 contre APU 442 ; D62 566 contre 510 ; prog_ir côté APU seulement.
+  test_falsification: Choc sur les profits seul (mesure_menages.profits) — écart de résidu = 0,556 × ΔD ± 0,02.
+  historique: ["2026-12-13 A1"]
+
+- id: D8-A1-09
+  titre: Point d'indice +10 % appliqué à toute la D1 publique (≈ 37 Md€ contre 17 Md€ annoncés)
+  type: hypothese
+  gravite: moderee
+  priorite: 2
+  statut: ouverte
+  description: >
+    niveaux["salaire_public"] multiplie apu.d1pay (primes, contractuels et cotisations employeurs compris). La masse
+    indiciaire nette (MASSE_POINT_INDICE ≈ 187 Md€) ne sert qu'à M16. Le coût simulé de L20 vaut ≈ 2,2 fois l'annonce.
+  test_falsification: Δ fp_remunerations_publiques à l'impact, hors effet emploi, comparé à 10 % × 187 Md€.
+  historique: ["2026-12-13 A1"]

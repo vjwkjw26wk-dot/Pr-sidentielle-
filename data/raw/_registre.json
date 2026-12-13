@@ -323,6 +323,30 @@
   "sha256": "bb69eb12d819d82de21b9a82dd2f3adad2ed4918620ac81dab41b1f3cb0bf9d4",
   "url": "https://www.dropbox.com/s/6yj0d4qzvzp46hl/FR_national%20accounts.xlsx?dl=1"
  },
+ "eurostat_bop_c6_A_FR_S13_2012.json": {
+  "date": "2026-12-13T10:17:21",
+  "octets": 5426,
+  "sha256": "3ea8e3aca64870f148cf1f839100f50f4d0637fbb922ea42c74442ca23eaf93c",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/bop_c6_a?format=JSON&geo=FR&currency=MIO_EUR&partner=WRL_REST&sector10=S13&sectpart=S1&sinceTimePeriod=2012&bop_item=D4P__F&bop_item=D41__P__F3&bop_item=D4P__O__F&bop_item=IN1&bop_item=IN2&stk_flow=CRE&stk_flow=DEB&stk_flow=BAL"
+ },
+ "eurostat_bop_c6_A_FR_S1_2012.json": {
+  "date": "2026-12-13T10:17:20",
+  "octets": 16990,
+  "sha256": "b2668cf4029f97042e4ff9f8e2f23045d64b0a80b6123091aa62e0c08606cfe1",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/bop_c6_a?format=JSON&geo=FR&currency=MIO_EUR&partner=WRL_REST&sector10=S1&sectpart=S1&sinceTimePeriod=2012&bop_item=CA&bop_item=GS&bop_item=G&bop_item=S&bop_item=IN1&bop_item=D1&bop_item=D4P__F&bop_item=D4P__D__F&bop_item=D4S__D__F5&bop_item=D4Q__D__FL&bop_item=D4P__P__F&bop_item=D4S__P__F5&bop_item=D41__P__F3&bop_item=D4P__O__F&bop_item=D4P__R__F&bop_item=D2&bop_item=D3&bop_item=D4O&bop_item=IN2&bop_item=D5&bop_item=D61&bop_item=D62&bop_item=D74&bop_item=D75&bop_item=D76&bop_item=KA&bop_item=FA&bop_item=EO&stk_flow=CRE&stk_flow=DEB&stk_flow=BAL&stk_flow=NET&stk_flow=ASS&stk_flow=LIAB"
+ },
+ "eurostat_bop_iip6_A_FR_S13_2012.json": {
+  "date": "2026-12-13T10:17:19",
+  "octets": 5397,
+  "sha256": "cb6476adb375072652ab3c05f948246ffe264f23124d77d1ca8abc4c5f85debf",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/bop_iip6_q?format=JSON&geo=FR&currency=MIO_EUR&partner=WRL_REST&freq=A&sector10=S13&sectpart=S1&sinceTimePeriod=2012&bop_item=FA&bop_item=FA__P__F3&bop_item=FA__O__F&stk_flow=L_LE&stk_flow=A_LE&stk_flow=L_K7B&stk_flow=L_K7A&stk_flow=L_KA"
+ },
+ "eurostat_bop_iip6_A_FR_S1_2012.json": {
+  "date": "2026-12-13T10:17:17",
+  "octets": 19257,
+  "sha256": "45d0b9347d1a6dce4bff9897fb893443f2d3a609386a4c03e82c2aeadf7f8ebb",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/bop_iip6_q?format=JSON&geo=FR&currency=MIO_EUR&partner=WRL_REST&freq=A&sector10=S1&sectpart=S1&sinceTimePeriod=2012&bop_item=FA&bop_item=FA__D__F&bop_item=FA__P__F&bop_item=FA__P__F5&bop_item=FA__P__F3&bop_item=FA__F__F7&bop_item=FA__O__F&bop_item=FA__R__F&stk_flow=A_LE&stk_flow=L_LE&stk_flow=N_LE&stk_flow=A_K7A&stk_flow=A_K7B&stk_flow=A_KA&stk_flow=L_K7A&stk_flow=L_K7B&stk_flow=L_KA&stk_flow=N_K7A&stk_flow=N_K7B&stk_flow=N_KA"
+ },
  "eurostat_demo_pjan_FR.json": {
   "date": "2026-11-23T18:51:37",
   "octets": 65557,
@@ -388,6 +412,12 @@
   "octets": 3322,
   "sha256": "f1e887afe10ef64578c7121f07422cc71effe162541377b3d9656e333f4abbaf",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?format=JSON&geo=FR&sector=S13&na_item=B9&na_item=GD&unit=MIO_EUR&unit=PC_GDP&sinceTimePeriod=2019"
+ },
+ "eurostat_gov_10dd_edpt1_GD_D41_FR_2012.json": {
+  "date": "2026-12-13T10:17:50",
+  "octets": 3456,
+  "sha256": "3d903db7febcd08c96bec421725253e70d92d9d1434fe4f53f8721fa32f2dd1e",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?format=JSON&geo=FR&unit=MIO_EUR&sector=S13&na_item=GD&na_item=D41PAY&sinceTimePeriod=2012"
  },
  "eurostat_gov_10dd_edpt1_long_FR.json": {
   "date": "2026-11-23T18:51:38",
@@ -586,6 +616,12 @@
   "octets": 5430,
   "sha256": "e8d8f59ff77c69d50e950f70c21a3b57d9366f9f076f9b020106aba37f7b6af0",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_fcs?format=JSON&geo=FR&unit=CLV15_MEUR&unit=CP_MEUR&na_item=P31_S14&sinceTimePeriod=1980"
+ },
+ "eurostat_nama_10_gdp_B1GQ_FR_2012.json": {
+  "date": "2026-12-13T10:17:21",
+  "octets": 3470,
+  "sha256": "e2c89007c7123a50ee6368b19ac4e406c37eb9bf396209a02a91eba41936b79c",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?format=JSON&geo=FR&unit=CP_MEUR&na_item=B1GQ&sinceTimePeriod=2012"
  },
  "eurostat_nama_10_gdp_FR_EU.json": {
   "date": "2026-11-23T18:52:13",

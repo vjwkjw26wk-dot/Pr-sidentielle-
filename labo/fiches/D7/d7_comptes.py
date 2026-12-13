@@ -44,6 +44,16 @@ def comptes(b, base=None):
     d["PEN_hors_dette_publique"] = d.PEN - d.dette_apu_rdm
     d["rev_prim"] = 100 * b.revenus_primaires_nets / pn
     d["rendement_implicite_PEN"] = 100 * d.rev_prim / d.PEN.replace(0, np.nan)
+    # D8 : PEN du moteur (comptes extérieurs v3), patrimoine et épargne des ménages
+    if "pen" in b:
+        d["PEN_moteur"] = 100 * b.pen / pn
+    if "patrimoine_financier_menages" in b:
+        d["patrimoine_fin_men"] = 100 * b.patrimoine_financier_menages / pn
+    d["rdb"] = 100 * b.rdb / pn
+    d["taux_epargne"] = b.taux_epargne
+    d["conso_fermeture_nom"] = 100 * b.conso_fermeture * b.pc / pn
+    d["prelev_patrimoine"] = 100 * b.prelevements_patrimoine / pn if "prelevements_patrimoine" in b else 0.0
+    d["dette_s11"] = 100 * b.dette_s11 / pn
     return d, e
 
 
@@ -63,6 +73,6 @@ D.to_csv(OUT / ("d7_comptes_" + "_".join(sys.argv[1:]) + ".csv"), index=False)
 json.dump({f"{k[0]}|{k[1]}": {kk: round(float(v), 3) for kk, v in e.items()} for k, e in base.items()},
           open(OUT / ("d7_ecarts_base_" + "_".join(sys.argv[1:]) + ".json"), "w"), indent=1)
 cols = ["menages", "s11", "s12", "apu", "ext", "Z", "residu", "residu_hors_ecarts_base", "ajust_dette_apu", "ajust_dette_s11",
-        "PEN", "PEN_hors_dette_publique", "rev_prim"]
+        "PEN", "PEN_hors_dette_publique", "rev_prim"] + [c for c in ("PEN_moteur", "patrimoine_fin_men", "taux_epargne") if c in D]
 print(D[D.annee.isin([2023, 2025, 2030, 2036, 2046])].set_index(["conf", "regime", "cas", "annee"])[cols].round(2).to_string())
 print(json.dumps({f"{k[0]}|{k[1]}": {kk: round(float(v), 2) for kk, v in e.items()} for k, e in base.items()}, indent=0))

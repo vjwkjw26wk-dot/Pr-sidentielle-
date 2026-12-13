@@ -258,10 +258,12 @@ def _fin_annee(_, ctx):
     if t == DEBUT - 1:
         st["L_base"], st["rr_base"] = L, rr
     if t >= DEBUT - 1:
-        c_z = 0.6 * ctx["z_dev"] * m.c[B] / ctx["dem0"]["C"]
+        # D8 (13 déc. 2026) : part de la fermeture en consommation alignée sur m8 (0,6 codé en dur auparavant) ;
+        # prélèvements sur le patrimoine des ménages (routage des mesures) déduits de leur flux financier
+        c_z = (1 - M8.SPEC.get("fermeture_part_investissement", 0.4)) * ctx["z_dev"] * m.c[B] / ctx["dem0"]["C"]
         c_nom = (C + c_z) * pc
         i_log = float(ctx["dl"].i_cp[B]) * ctx["Imen"] / A["Imen"][B] * ctx["pi_idx"]
-        cf = rdb - c_nom - i_log
+        cf = rdb - c_nom - i_log - M8.routage_prelevements(ctx["ex"], t, pib_nom * float(m.pib_cp[B]))
         if t == DEBUT - 1 or (t - 1) not in st or "wf" not in st[t - 1]:
             rec.update(wf=p["wf_rdb"] * rdb, eq=p["eq_rdb"] * rdb, wi=p["wi_rdb"] * rdb, y=0.0, V=np.exp(-p["eta_eq"] * r_oat))
         else:

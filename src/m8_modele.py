@@ -146,6 +146,41 @@ SPEC = {
 REVENUS_SECONDAIRES_RDM = -0.0173   # D7 : B6G − B5G (S1), moyenne 2023-2025, part du PIB
 ECART_REVENUS_PRIMAIRES = -0.0121   # D7 : B5G observé − revenus primaires simulés, moyenne 2023-2025
 FIN_OBS_COMPTES = 2025              # D7 : dernière année observée (années calées exclues de l'attribution totale de Z)
+def routage_prelevements(ex, t, pib_nominal):
+    """D8 (13 déc. 2026) : prélèvements des mesures (M€ de l'année t) dont le payeur est le patrimoine des ménages.
+    Ces recettes étaient ajoutées aux APU par le calage des recettes sans contrepartie dans le compte des ménages."""
+    fr = getattr(ex, "flux_routage", None) if SPEC.get("routage_flux") else None
+    if not fr:
+        return 0.0
+    return float(fr["prelevements_part_pib"].get(t, 0.0)) * pib_nominal
+
+
+def routage_part(ex, cle, t):
+    """D8 : part du PIB nominal d'un flux de routage (0 si l'option est inactive ou le flux absent)."""
+    fr = getattr(ex, "flux_routage", None) if SPEC.get("routage_flux") else None
+    return float((fr or {}).get(cle, {}).get(t, 0.0))
+
+
+def routage_fbcf(ex, t, A):
+    """D8 : investissement additionnel financé hors APU (pôle public bancaire), en M€ courants, porté par les sociétés
+    emprunteuses (S11) : il entre dans leur FBCF et leur besoin de financement, donc leur dette."""
+    fr = getattr(ex, "flux_routage", None) if SPEC.get("routage_flux") else None
+    if not fr or not fr.get("fbcf_hors_apu_Md2025"):
+        return 0.0
+    v = float(fr["fbcf_hors_apu_Md2025"].get(t, 0.0))
+    pi = A.get("pi_idx", {})
+    # volume : l'incrément d'investissement suit la croissance de référence des « autres investissements » (audit A1)
+    R = fr.get("ratio_ai", {})
+    ai = ex.autres_investissements
+    g = (float(ai[t]) / float(ai[2025]) / float(R.get(t, 1.0))) if (t in ai.index and 2025 in ai.index) else 1.0
+    return v * 1e3 * g * ((pi[t] / pi[2025]) if (t in pi and 2025 in pi) else 1.0)
+
+
+PEN_2025 = -0.296            # D8 : PEN fin 2025, % du PIB (Banque de France, rapport 2025 de la balance des paiements) [D]
+PEN_G = 0.49                 # D8 : part de la dette publique détenue par les non-résidents (Eurostat, valeur de marché) [D]
+PEN_RP = 0.0344              # D8 : taux apparent des passifs extérieurs privés, moyenne 2023-2025 (audit A2) [D]
+PEN_SI = 0.55                # D8 : part des intérêts publics versée aux non-résidents, 2023-2025 (audit A2) [D]
+ECART_SOLDE_EXT_BASE = 0.0029  # D7 : écart modèle − observé de la capacité de financement de la nation, 2023-2025 [A]
 PART_INTERETS_RDM = 0.50
 PART_INTERETS_MENAGES = 0.17
 
@@ -167,6 +202,8 @@ def _crochet(nom, defaut, ctx):
 SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecanismes": (), "fermeture_perimetre": "total",
                    "fermeture_part_publique": 0.0,
                    "comptes_exterieurs": False,
+                   "routage_flux": False,
+                   "fermeture_capital": True,       # D8 : la part FBCF de la fermeture crée du capital productif           # D8 : contreparties sectorielles des mesures (hors APU, prélèvements sur le patrimoine)
                    "fermeture_part_investissement": 0.4,   # D7 : part de la fermeture attribuée à la FBCF des sociétés     # D7 : "v2" = revenus secondaires et niveau des revenus primaires observés
                    "emploi_public_strict": False,   # D4 : φ et p portent sur l'emploi public seul (sans emploi_additionnel)
                    "participation_publique": 0.0,   # D4 (11 déc. 2026) : actifs supplémentaires par emploi public (p)
@@ -1077,6 +1114,9 @@ class Modele:
                 # (60 % consommation des ménages, 40 % FBCF des sociétés), pour que la somme des capacités de financement
                 # égale le solde extérieur dans la référence comme dans les variantes. Années observées exclues (calées).
                 z_dev = Z_dem
+            # D8 : consommation de fermeture en volume des comptes, pour l'assiette des impôts sur les produits (_finances)
+            A.setdefault("c_z_vol", {})[t] = ((1 - SPEC["fermeture_part_investissement"]) * z_dev * m.c[B] / dem0["C"]
+                                              if SPEC.get("routage_flux") else 0.0)
             z_ext = z_dev if SPEC["fermeture_comptable"] == "exterieur" else 0.0
             z_dev = 0.0 if z_ext else z_dev                    # "secteurs" : z_dev ; "exterieur" : z_ext
             # chantier A (L2-02) : écart d'offre non réalisé (données de t − 1), pour l'investissement et la consommation
@@ -1374,7 +1414,9 @@ class Modele:
                 # lot 2 (fermeture comptable) : part investissement de Zdev répartie au prorata de la FBCF des branches
                 i_z = (SPEC["fermeture_part_investissement"] * z_dev / conv_I * (I_new[b] / self.hist[b].i[B] * self.hist[b].i_cp[B] * conv_I) / max(fbcf_br, 1e-9)
                        * self.hist[b].i[B] / max(self.hist[b].i_cp[B], 1e-9)) if z_dev else 0.0
-                hb["k"][t] = hb["k"][t - 1] * (1 - delta) + I_new[b] + i_cap_vol + i_z
+                # D8 : « fermeture_capital » False = la part FBCF de Z est comptée dans la FBCF des sociétés (comptes) sans
+                # créer de capital productif (évite la boucle Z → capital → potentiel → Z)
+                hb["k"][t] = hb["k"][t - 1] * (1 - delta) + I_new[b] + i_cap_vol + (i_z if SPEC["fermeture_capital"] else 0.0)
             A["w"][t], A["pva_m"][t], A["prod_m"][t], A["pc"][t] = w, pva_m, prod_m, pc
             A["C"][t], A["rdb"][t], A["X"][t], A["M"][t], A["u"][t] = C_cn, rdb, X_cn, M_cn, u_cur
             A["rdbc"][t] = rdb_c
@@ -1442,23 +1484,58 @@ class Modele:
                 int_pib0 = float(self.apu.loc[B, "d41pay"]) / float(m.pib_cp[B])
                 A.setdefault("d41_ecart", {})[t] = fp["interets"] - int_pib0 * fp["pib_nominal"]
                 rev_prim -= PART_INTERETS_RDM * A["d41_ecart"][t]
-            if SPEC["comptes_exterieurs"] == "v2":
+            if SPEC["comptes_exterieurs"] == "v3" and t > FIN_OBS_COMPTES and (t - 1) in A.get("pen", {}):
+                # D8 (13 déc. 2026, spécification de l'audit A2) : revenus primaires tirés des stocks. (1) Revenus nets de la
+                # position extérieure hors APU, P = PEN + dette publique détenue à l'étranger (g · D), au taux apparent des
+                # passifs privés r_P, sur l'écart de P à sa part du PIB de 2025 ; (2) part des intérêts publics versée à
+                # l'étranger portée de 0,50 à 0,55 (2023-2025 : 47,7 / 55,4 / 58,7 %). La prime de rendement δ sur les actifs
+                # bruts (actifs ∝ PIB) est comprise dans le niveau de base. Comptabilité seulement.
+                _P1 = A["pen"][t - 1] + PEN_G * A["dette_apu"][t - 1]
+                _rp_prive = PEN_RP * (_P1 - A["P_part_2025"] * A["pib_nom_m"][t - 1])
+                A.setdefault("rev_pen_prive", {})[t] = _rp_prive
+                rev_prim += _rp_prive
+                if SPEC["interets_detenteurs"]:
+                    rev_prim -= (PEN_SI - PART_INTERETS_RDM) * A["d41_ecart"][t]
+            if SPEC["comptes_exterieurs"] in ("v2", "v3"):
                 # D7 (13 déc. 2026) : revenus secondaires nets reçus du reste du monde (B6G − B5G, moyenne 2023-2025 :
                 # −1,73 % du PIB) et correction du niveau des revenus primaires (B5G observé 2023-2025 : 1,85 % du PIB contre
                 # 3,06 % simulé, écart −1,21 point), constantes en part du PIB [D, Eurostat nasa_10_nf_tr]. Comptabilité
                 # seulement : rev_prim n'entre dans aucune équation de comportement.
                 rev_prim += (REVENUS_SECONDAIRES_RDM + ECART_REVENUS_PRIMAIRES) * fp["pib_nominal"]
+            A.setdefault("pi_idx", {})[t] = pi_idx
+            prelev = routage_prelevements(ex, t, fp["pib_nominal"])
+            A.setdefault("prelevements_patrimoine", {})[t] = prelev
             c_z = (1 - SPEC["fermeture_part_investissement"]) * z_dev * m.c[B] / dem0["C"]               # lot 2 : consommation de la fermeture (volume des comptes)
             c_nom = (C_cn + c_z) * pc
             i_men_nom = float(dl.i_cp[B]) * Imen / A["Imen"][B] * pi_idx
             ext = dict(rnb=fp["pib_nominal"] + rev_prim, revenus_primaires_nets=rev_prim, epargne_menages=rdb - c_nom,
                        taux_epargne=100 * (rdb - c_nom) / rdb, investissement_menages=i_men_nom,
-                       capacite_menages=rdb - c_nom - i_men_nom,
+                       # D8 : prélèvements sur le patrimoine (recettes ciblées « patrimoine », « finance », « fraude »,
+                       # droits de succession) payés par les ménages sur leur épargne, sans effet sur la consommation
+                       capacite_menages=rdb - c_nom - i_men_nom - prelev, prelevements_patrimoine=prelev,
                        # D7 (11 déc. 2026) : part des intérêts supplémentaires versée aux sociétés financières (banques,
                        # assureurs hors assurance-vie servie aux ménages), conservée en épargne (comptabilité seulement)
-                       capacite_s12_interets=((1 - PART_INTERETS_RDM - PART_INTERETS_MENAGES) * A.get("d41_ecart", {}).get(t, 0.0)
-                                              if SPEC["interets_detenteurs"] else 0.0),
+                       # D8 : avec les comptes extérieurs v3, la part versée à l'étranger passe à PEN_SI (S12 reçoit le reste)
+                       # et les revenus de la position extérieure privée ont pour contrepartie résidente le secteur financier
+                       # (convention [A] : intermédiation des actifs et passifs extérieurs privés)
+                       capacite_s12_interets=((1 - (PEN_SI if SPEC["comptes_exterieurs"] == "v3" else PART_INTERETS_RDM)
+                                               - PART_INTERETS_MENAGES) * A.get("d41_ecart", {}).get(t, 0.0)
+                                              if SPEC["interets_detenteurs"] else 0.0)
+                                             + A.get("rev_pen_prive", {}).get(t, 0.0),
                        solde_exterieur=px * ((X_cn + z_ext * m.x[B] / dem0["X"]) if z_ext else X_cn) - pm_agg * M_cn + rev_prim)
+            if SPEC["comptes_exterieurs"] == "v3":
+                # PEN suivie dans le moteur (D8) : ancrée fin 2025 (Banque de France), cumul du solde extérieur corrigé de
+                # l'écart statistique de base (D7, 0,29 point de PIB), sans valorisation (centrale de l'audit A2)
+                A.setdefault("pib_nom_m", {})[t] = fp["pib_nominal"]
+                A.setdefault("dette_apu", {})[t] = fp["dette"]
+                if t == FIN_OBS_COMPTES:
+                    A.setdefault("pen", {})[t] = PEN_2025 * fp["pib_nominal"]
+                    A["P_part_2025"] = (A["pen"][t] + PEN_G * fp["dette"]) / fp["pib_nominal"]
+                elif (t - 1) in A.get("pen", {}):
+                    A["pen"][t] = A["pen"][t - 1] + ext["solde_exterieur"] - ECART_SOLDE_EXT_BASE * fp["pib_nominal"]
+                ext["pen"] = A.get("pen", {}).get(t, np.nan)
+            _c4 = A.get("_c4", {}).get(t, {})
+            ext["patrimoine_financier_menages"] = _c4.get("wf", np.nan)
             res.append(dict(annee=t, **ext, **offre, part_industrie=part_ind, emploi_industrie=sum(n_br[b] for b in IND),
                             vol_industrie=sum(q_br[b] for b in IND) / sum(H[b]["q"][B] for b in IND), supplement_demande_fermeture=Z_dem, phi_imports=phi, phi_en_butee=float(phi > 0.999 * SPEC["phi_borne_haute"]), conso_fermeture=c_z, export_fermeture=z_ext * m.x[B] / dem0["X"], tuc_industrie=tuc_m, revenus_patrimoine_menages=A["d4"][t], ebe_menages=A["ebe"][t], pib=A["pib"][t], c=C_cn, x=X_cn, m=M_cn, fbcf=m.fbcf[B] * I_tot / dem0["I"], emploi=emploi, chomage=u_cur,
                             salaire=w, pc=pc, pva_m=pva_m, px=px, rdb=rdb, phi=phi, **fp,
@@ -1505,7 +1582,9 @@ class Modele:
         base_imp = (mb.d1 * masse + ebe + d4 + d62)
         d5 = mb.d5 * base_imp / (mb.d1 + mb.ebe + mb.d4 + mb.d62) + mm.get("impots", 0.0) * self._idx_mesure(mm, pib_nom, t) \
             + _niv(ex, "impots_menages_pib", t) / 100 * self.macro.pib_cp[self.B] * pib_nom
-        return d1 + autres + d62 - d61 - d5
+        # D8 : part « masse salariale publique » du coût public d'une hausse du SMIC, versée aux agents publics (ménages)
+        r_men = routage_part(ex, "smic_menages_part_pib", t) * self.macro.pib_cp[self.B] * pib_nom
+        return d1 + autres + d62 - d61 - d5 + r_men
 
     def _are(self, ex, t, niv, A, emploi_t):
         """v0.7 : variation des allocations chômage due à la variation du nombre de chômeurs par rapport à l'année de base
@@ -1640,10 +1719,22 @@ class Modele:
         emploi_t = sum(n_br.values()) + n_nm + self._extra(ex, "emploi_additionnel", t)
         masse = self._idx_masse(A, t, w, n_br, n_nm, self._extra(ex, "emploi_additionnel", t))
         pib_nom = A["pib_nom_idx"][t]
-        cons_nom = A["C"][t] / A["C"][B] * pc / A["pc"][B]
+        # D8 : la consommation de fermeture achetée par les ménages au prix d'acquisition paie les impôts sur les produits
+        cons_nom = (A["C"][t] + A.get("c_z_vol", {}).get(t, 0.0)) / A["C"][B] * pc / A["pc"][B]
         prest = (A["pc"][t - 1] / A["pc"][B]) * float(ex.prestations_volume[t]) / float(ex.prestations_volume[B])
         # EBE des branches marchandes (approché : VA nominale − rémunérations imputées)
         ebe_m = sum(q_br[b] * pva[b] for b in self.BR) - sum(self.H[b]["cn"][B] * w / A["w"][B] * self._coin_cout(ex, t) * n_br[b] for b in self.BR)
+        if SPEC.get("routage_flux"):
+            # D8 (audit A1) : les seniors maintenus ou sortis (emploi_additionnel) sont payés par les entreprises : leur
+            # salaire (coût moyen par emploi marchand) sort de l'EBE.
+            # Auparavant le salaire n'apparaissait que dans le revenu des ménages.
+            e_s = self._extra(ex, "emploi_additionnel", t)
+            if e_s:
+                # salaire versé = exactement la rémunération (D1) que le compte des ménages leur attribue
+                cout_moy = float(mb.d1) * (masse - self._idx_masse(A, t, w, n_br, n_nm, 0.0)) / e_s
+                # la valeur ajoutée des seniors (facteur va_seniors) n'a pas de contrepartie en demande (V2-04) : elle n'est
+                # vendue à personne et n'entre donc pas dans l'EBE ; seul le salaire versé est un flux entre secteurs
+                ebe_m -= cout_moy * e_s
         ebe_m0 = sum(self.hist[b].va_cp[B] for b in self.BR) - sum(self.hist_cout[b].wb[B] / self.hist[b].ns[B] * self.hist[b].n[B] for b in self.BR)
         tau, tau0 = float(ex.taux_is.get(t, ex.taux_is.iloc[-1])), float(ex.taux_is.get(B, 25.0))
         is0 = 0.15 * ab.d5rec                                   # part de l'IS dans les impôts courants sur le revenu (≈ 15 % ; ordre de grandeur, à caler sur les comptes de l'État)
@@ -1658,10 +1749,12 @@ class Modele:
             is0 = float(sb.is_ + sb.is_s12)
             va_m0 = sum(self.hist[b].va_cp[B] for b in self.BR)
             soc_out = self.soc.compte(t, ebe_m / ebe_m0, pib_nom, sum(q_br[b] * pva[b] for b in self.BR) / va_m0,
-                                      A["fbcf_ent_ratio"][t], float(ex.taux_long.get(t, ex.taux_long.iloc[-1])),
+                                      A["fbcf_ent_ratio"][t] + routage_fbcf(ex, t, A) / float(sb.fbcf),
+                                      float(ex.taux_long.get(t, ex.taux_long.iloc[-1])),
                                       *((float(ex.taux_is_apparent[t]) / float(ex.taux_is_apparent[B]), 1.0)
                                         if ex.taux_is_apparent is not None and t in ex.taux_is_apparent.index else (tau / tau0, corr_tb)),
-                                      mesure_profits=self._profits(ex, t, pib_nom).get("brut", 0.0),
+                                      mesure_profits=self._profits(ex, t, pib_nom).get("brut", 0.0)
+                                      + routage_part(ex, "smic_profits_part_pib", t) * float(self.macro.pib_cp[B]) * pib_nom,
                                       taux_court=(float(ex.taux_court[t]) if ex.taux_court is not None and t in ex.taux_court.index else None),
                                       fiscalite=(ex.variante_societes or {}).get("fiscalite"))
             is_t = soc_out["is_s11"] + float(sb.is_s12) * pib_nom
