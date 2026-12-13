@@ -339,3 +339,10 @@ reproductible.
   selon Dares 2024, part δ déduite de la couverture) ; M16 : canal « heures » à masse constante ; l403 pG2 mis à jour.
 - Philippe 2036 : D10 +549 → +318 €/UC ; macro inchangé ; contribution des 37 h : PIB +1,6 %, dette −2,2 pts (2046).
 - Rapport : `labo/fiches/L8/RAPPORT_P0_37h.md` ; base, interface, planches v3 (PDF) et rapport v2 mis à jour.
+
+## 13 déc. 2026 (nuit) — Phase 2 : audit transversal (sans modification du modèle)
+
+- Tests `labo/fiches/A2/a201_fermeture_demande.py` (pG2, R2 ; Z endogène / figé ; ρ 0,10 / 0,35 ; chocs de demande,
+  d'offre, programmes) ; diagnostic `labo/fiches/A2/DIAGNOSTIC_phase2.md` (registre AUD-01 à AUD-10, arbitrages C1-C4).
+- Constat principal : la fermeture Z et le déplacement de u* (coin, SMIC, β) déterminent l'essentiel des écarts de dette.
+- En attente de l'arbitrage avant toute correction.
