@@ -1598,3 +1598,22 @@
   titre: "Toute retraduction doit charger l'environnement p5 (SPEC marche_travail ws) et reproduire la traduction en cache (contrôle l807 central_controle)"
   statut: regle
   date: 2026-12-13
+- id: AUD-11
+  titre: "Vecteur de demande : Z réparti 60/40 consommation/FBCF codé en dur (m8 l. 1378) alors que comptes et assiette de TVA le traitent selon fermeture_part_investissement (0 dans pG2)"
+  statut: ouverte
+  nature: anomalie
+  date: 2026-12-13
+- id: AUD-12
+  titre: "La référence R2 repose sur une demande de fermeture Z de +1,7 % du PIB (2036) et +4,1 % (2046)"
+  statut: ouverte
+  nature: incoherence a examiner
+  date: 2026-12-13
+- id: AUD-13
+  titre: "SMIC : deux canaux sur u* (composition +1,01 pt ; cible WS +0,65 pt pour +15 %) — recouvrement non démontré"
+  statut: ouverte
+  nature: incertitude
+  date: 2026-12-13
+- id: AUD-14
+  titre: "Corrections de communication en attente (pas de modification des publications avant arbitrage) : demi-vie Z (6 à 9 ans, pas 5) ; « Philippe le plus favorable à la dette dans toutes les hypothèses » faux avec Z figé (rapport v2, planches v3)"
+  statut: ouverte
+  date: 2026-12-13

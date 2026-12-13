@@ -346,3 +346,9 @@ reproductible.
   d'offre, programmes) ; diagnostic `labo/fiches/A2/DIAGNOSTIC_phase2.md` (registre AUD-01 à AUD-10, arbitrages C1-C4).
 - Constat principal : la fermeture Z et le déplacement de u* (coin, SMIC, β) déterminent l'essentiel des écarts de dette.
 - En attente de l'arbitrage avant toute correction.
+
+## 13 déc. 2026 (nuit) — Phase 2 : investigation complémentaire (sans modification)
+
+- `labo/fiches/A2/a202`-`a204` et `INVESTIGATION_complementaire.md` : formule et demi-vie de Z (6-9 ans), effet de Z
+  sur la dette décomposé, trois canaux comptables, chaîne de u* reconstruite, matrice de robustesse, goulots.
+- Nouvelles entrées : AUD-11 à AUD-14.
