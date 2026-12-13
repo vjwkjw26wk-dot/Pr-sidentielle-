@@ -1585,3 +1585,16 @@
   titre: "PIB par habitant et RDB réel par habitant calculés (population Insee + M29 pour Le Pen) ; niveau de vie par UC : M16"
   statut: fermee
   date: 2026-12-13
+- id: P0-37H
+  titre: "37 heures : hausse de salaire attribuée à tous les salariés dans M16 (cadres au forfait compris) — corrigé (M48, canal « heures » de M16, l403 pG2)"
+  statut: fermee
+  date: 2026-12-13
+  effet: "Philippe 2036 : D10 +549 → +318 €/UC ; D1 −659 → −677 ; macro inchangé (couverture en salaires 0,491 cohérente)"
+- id: P0-37H-b
+  titre: "37 heures : heures habituelles et forfait non observés individuellement ; fonction publique non distinguée ; perte de majorations pour les salariés déjà au-delà de 37 h non représentée"
+  statut: ouverte
+  date: 2026-12-13
+- id: L8-TRAD
+  titre: "Toute retraduction doit charger l'environnement p5 (SPEC marche_travail ws) et reproduire la traduction en cache (contrôle l807 central_controle)"
+  statut: regle
+  date: 2026-12-13

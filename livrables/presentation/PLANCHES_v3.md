@@ -13,7 +13,7 @@ Source unique : `labo/fiches/L7/l703_planches.py` (génère ce fichier, `planche
 | Emploi (milliers) | −1 100 | −1 380 | +120 |
 | Dette (points de PIB) | +22,2 | +22,3 | −9,8 |
 | Dette p10 – p90 (émulateur) | +3 / +41 | +16 / +28 | −32 / −8 |
-| Niveau de vie D1 / D10, 2036 (€/UC) | +996 / −4 426 | −864 / −1 617 | −659 / +549 |
+| Niveau de vie D1 / D10, 2036 (€/UC) | +996 / −4 426 | −864 / −1 617 | −677 / +318 |
 
 - Résultats conditionnels : écarts à une référence à législation inchangée, pas des prévisions.
 - Aucune note globale : neuf dimensions comparées (croissance, dette, emploi, salaires, inégalités, services publics, productivité, extérieur, soutenabilité).

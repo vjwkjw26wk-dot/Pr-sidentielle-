@@ -190,7 +190,7 @@ Niveau de vie élargi en 2036, en € par unité de consommation, écart à la r
 |---|---|---|---|---|---|
 | Mélenchon | +996 | +1 413 | +1 237 | +1 325 | −4 426 |
 | Le Pen | −864 | −561 | −374 | −566 | −1 617 |
-| Philippe | −659 | −668 | −404 | −218 | +549 |
+| Philippe | −677 | −711 | −346 | −162 | +318 |
 
 Services publics, en moyenne par décile : +721 €/UC (Mélenchon), −460 (Le Pen), −324 (Philippe). Ils sont valorisés
 au coût de production, convention Insee [C].
@@ -199,6 +199,8 @@ Cohérence micro-macro en 2036 : l'écart entre la somme des effets ménage par 
 0,8 point pour Mélenchon, 0,4 pour Le Pen et 0,0 pour Philippe.
 
 Philippe en statique : la baisse de 30 % des effectifs du RSA représente −322 €/UC pour le premier décile [L4-01].
+37 heures (P0, `labo/fiches/L8/RAPPORT_P0_37h.md`) : la hausse de salaire est attribuée aux seuls salariés couverts
+(temps complet, hors forfait jours : M48), et non plus uniformément ; le gain du 10e décile passe de +549 à +318 €/UC.
 
 ## 9. Investissement, productivité, compétitivité, comptes extérieurs [M][C]
 

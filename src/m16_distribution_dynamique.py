@@ -71,7 +71,7 @@ def _gini(x, w):
 def calculer(m: pd.DataFrame, ref: pd.DataFrame, scn: pd.DataFrame, prix_fiscal: pd.Series | None = None,
              cot_employeurs: pd.Series | None = None, energie: pd.Series | None = None, successions_M: float = 0.0,
              debut: int = 2028, energie_decile: list | None = None, horizons=HORIZONS, seniors: dict | None = None,
-             transferts: list | None = None) -> dict:
+             transferts: list | None = None, heures: dict | None = None) -> dict:
     """m : ménages de la microsimulation (m10_couplage.distribution(...).attrs["menages"]) ;
     ref, scn : trajectoires macroéconomiques (DataFrame indexés par année) de la référence et du scénario ;
     prix_fiscal : composante fiscale (log) du prix à la consommation du scénario (niveaux["prix_conso"]) ;
@@ -142,6 +142,16 @@ def calculer(m: pd.DataFrame, ref: pd.DataFrame, scn: pd.DataFrame, prix_fiscal:
         ch = pd.DataFrame(index=m.index)
         ch["direct"] = m.delta * m.uc if t >= debut else 0.0
         ch["salaires"] = m.salaires * (np.exp(dwn) - 1) * TAUX_NET
+        if heures is not None:
+            # P0 (13 déc. 2026) : part du salaire par tête due à la durée légale (heures payées, M48) attribuée aux seuls
+            # salariés couverts. heures = {"dlw": {t: écart log du salaire par tête imputable à la mesure},
+            # "salaires_couverts": salaires couverts par ménage (M48)}. Masse conservée : Σ couverts × (e^{h/ω} − 1)
+            # = Σ salaires × (e^h − 1) au premier ordre (ω = part des salaires couverts) ; le reste de dwn reste uniforme.
+            h = float(heures["dlw"].get(t, 0.0))
+            sc = heures["salaires_couverts"].reindex(m.index).fillna(0.0)
+            om = float((sc * poids).sum() / max(float((m.salaires * poids).sum()), 1.0))
+            ch["salaires"] = m.salaires * (np.exp(dwn - h) - 1) * TAUX_NET
+            ch["heures"] = sc * (np.exp(h / om) - 1) * TAUX_NET if om > 0 else 0.0
         gain_job = SALAIRE_EMBAUCHE * sal_moy * TAUX_NET
         if dU < 0:          # moins de chômeurs : retours à l'emploi
             p = min(-dU * 1e3 / max(n_cho, 1), 1.0)

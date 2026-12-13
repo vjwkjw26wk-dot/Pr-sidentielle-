@@ -25,10 +25,20 @@ for pn in ("melenchon", "le_pen", "philippe"):
         # prestations de la traduction (M€ courants) [A, faute de l'information « seniors » dans la traduction en cache]
         aj = ec.get("ajust_prestations", (None, pd.Series(dtype=float)))[1]
         seniors = {"actifs": ea, "emploi": ea, "pensions_M": aj if isinstance(aj, pd.Series) else pd.Series(dtype=float)}
+    heures = None
+    f37 = RAC / "labo/fiches/L8/resultats/l807_traj.pkl"
+    if pn == "philippe" and conf in ("pG2", "pG2b") and f37.exists():
+        # P0 (13 déc. 2026) : part du salaire due aux 37 heures (Philippe − Philippe sans 37 h, pG2, R2) attribuée aux
+        # seuls salariés couverts (M48, couverture 0,5 cohérente avec la traduction macroéconomique)
+        import m48_temps_travail as M48
+        s37 = pickle.load(open(f37, "rb"))["sans37h"]
+        cv = M48.couverture(0.5)
+        sc = cv["salaires_couverts_men"]; sc.index = sc.index.astype(men.index.dtype)
+        heures = {"dlw": {t: float(np.log(a.salaire[t] / s37.salaire[t])) for t in a.index}, "salaires_couverts": sc}
     dyn = M16.calculer(men, b, a, prix_fiscal=i16.get("prix_fiscal"), cot_employeurs=i16["cot_employeurs"],
                        energie=i16.get("energie"), successions_M=i16["successions_M"], debut=i16["debut"],
                        energie_decile=C._profil("energie"), horizons=[2030, 2036, 2046], seniors=seniors,
-                       transferts=i16.get("transferts"))
+                       transferts=i16.get("transferts"), heures=heures)
     di = tr[pn][0]["distribution"]
     if not di and pn == "philippe":
         # L4-01 : microsimulation statique de Philippe (l404, mêmes conventions que les deux autres programmes)

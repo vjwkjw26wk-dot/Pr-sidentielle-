@@ -1,0 +1,26 @@
+{
+ "0.35": {
+  "part_eligible_avant_delta": 0.6226048564601233,
+  "delta": 0.4378456955990403,
+  "couverture_effectifs": 0.35000000000000003,
+  "couverture_salaires": 0.34381422704850784,
+  "part_cadres_temps_complet": 0.2172269013332656,
+  "p_forfait_cadre": 0.5852958322364551
+ },
+ "0.5": {
+  "part_eligible_avant_delta": 0.6226048564601233,
+  "delta": 0.1969224222843432,
+  "couverture_effectifs": 0.5,
+  "couverture_salaires": 0.49116318149786836,
+  "part_cadres_temps_complet": 0.2172269013332656,
+  "p_forfait_cadre": 0.5852958322364551
+ },
+ "0.65": {
+  "part_eligible_avant_delta": 0.6226048564601233,
+  "delta": 0.0,
+  "couverture_effectifs": 0.6226048564601233,
+  "couverture_salaires": 0.6116011642299556,
+  "part_cadres_temps_complet": 0.2172269013332656,
+  "p_forfait_cadre": 0.5852958322364551
+ }
+}
