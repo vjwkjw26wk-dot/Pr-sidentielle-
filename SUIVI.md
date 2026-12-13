@@ -304,3 +304,14 @@ reproductible.
   Ordre de la dette : Le Pen > Mélenchon > Philippe 0,5 ; Mélenchon > Le Pen > Philippe 0,4 ; Philippe dernier 0,9.
 - Combinaisons jointes (12, `l603` COMBOS_CIBLES) : +0,7 à +1,4 pt de dette par rapport au métamodèle (L6-06).
 - Prochain jalon : rédaction du rapport et des planches depuis la base.
+
+## 13 déc. 2026 (nuit) — consolidation pG2 avant rapport
+
+- Commerce : variante inopérante expliquée (clé de cache de la référence sans ELAST_COMMERCE) et corrigée sans changer
+  les clés historiques ; compétitivité-prix testée (pG2_comb / pG2_comh) : dette 2046 Mélenchon +17 / +32.
+- Référence alternative (pG2_p10, prime « aucune ») : niveaux de dette quasi inchangés (déficit primaire structurel) ;
+  écarts entre programmes robustes.
+- Philippe : cas central à 2,5 % de poids, moyenne − central = −9,6 pts (β −5,3, ρ −2,8, φ −1,6).
+- Émulateur v3 complet (216 états, compétitivité incluse). Marge de 1,5 pt suffisante pour les 12 combinaisons vérifiées.
+- Livrables : `livrables/rapport/RAPPORT_v1.md`, `livrables/presentation/PLANCHES_v1.md`.
+- Prochain jalon : décomposition de la dette sur pG2, figures de sensibilité et d'intervalles, mise en forme.

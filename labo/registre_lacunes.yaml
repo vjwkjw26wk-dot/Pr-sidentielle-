@@ -1557,3 +1557,19 @@
   titre: "Référence R2 pG2 : dette 155 % du PIB en 2036, 203 % en 2046 ; déficit extérieur 7,6 % du PIB en 2046 — au-dessus des projections publiées (≈ 125-130 % vers 2035) : résultats en écart conditionnels à cette référence"
   statut: ouverte
   date: 2026-12-13
+- id: L5-03-statut
+  titre: "Clé de cache de la référence : ELAST_COMMERCE (hors 1,5/2,46) et PRODUCTIVITE_LT (hors 0,7) ajoutés ; compétitivité-prix testée par pG2_comb/pG2_comh (m40) et intégrée à l'émulateur v3"
+  statut: fermee
+  date: 2026-12-13
+- id: L1-REF-b
+  titre: "Référence alternative (productivité 1 %, sans prime) : dette 2046 191-204 % ; l'écart aux projections publiques vient du déficit primaire structurel de la référence ; écarts entre programmes robustes (±5 pts de dette)"
+  statut: ouverte
+  date: 2026-12-13
+- id: L5-04
+  titre: "Comptes extérieurs de la référence très sensibles aux élasticités-prix (solde 2046 de −12 % à +7 % du PIB)"
+  statut: ouverte
+  date: 2026-12-13
+- id: L7-01
+  titre: "PIB par habitant non calculé (population différente selon les programmes : migrations)"
+  statut: ouverte
+  date: 2026-12-13

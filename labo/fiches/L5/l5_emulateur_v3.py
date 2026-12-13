@@ -10,16 +10,18 @@ Dimensions, valeurs et poids (tous documentés ; [D] donnée, [E] estimé, [H] h
 - φ, part de l'emploi public dans le retour à l'équilibre : 0,25 (central) / 0 : 0,5 / 0,5 [E/H, D4] ;
 - productivité du capital public, de la R&D et de l'éducation (M44) : élasticités ×0,5 / ×1 / ×1,5 :
   0,25 / 0,5 / 0,25 [H, plage de la littérature] ;
-- commerce extérieur : élasticité-prix 2,46 (central, métrique D6) / 1,5 : 0,7 / 0,3 [E/H, D6].
+- compétitivité-prix (m40) : élasticités des exportations et des importations basses (−0,56 / −0,16), centrales
+  (−0,73 / −0,35, Mésange) ou hautes (−1,27 / −1,11, FR-BDF) : 0,25 / 0,5 / 0,25 [L/H, PARAMS_DOC de m40] ; la variante
+  de demande adressée (pG2_com) était inopérante (clé de cache, L5-03) et n'est plus utilisée.
 Méthode : effet central + effets principaux (variantes une à une) + interactions mesurées par simulations jointes
 (ρ×allocation : grille exacte ; ρ 0,35 × β 0,044) ; les autres interactions sont supposées nulles (non additivité
-mesurée ≤ 2,5 points en v2). Tirage exhaustif de la grille (3×2×2×2×3×2 = 144 états pondérés).
+mesurée ≤ 2,5 points en v2). Tirage exhaustif de la grille (2×3×2×2×3×3 = 216 états pondérés).
 Les probabilités dépendent de ces conventions : ce sont des probabilités conditionnelles aux hypothèses, arrondies à
 5 % ; les quantiles sont arrondis au point."""
 import itertools, pathlib, numpy as np, pandas as pd
 D = pathlib.Path(__file__).parents[1] / "D4" / "resultats"
 OUT = pathlib.Path(__file__).parent / "resultats"; OUT.mkdir(exist_ok=True)
-V = pd.concat([pd.read_csv(D / "eP_variantes.csv"), pd.read_csv(D / "eQ_variantes.csv")])
+V = pd.concat([pd.read_csv(D / "eP_variantes.csv"), pd.read_csv(D / "eQ_variantes.csv"), pd.read_csv(D / "eR_variantes.csv")])
 V = V[V.regime == "R2"].drop_duplicates(["conf", "variante", "annee"], keep="last")
 PROGS = ["melenchon", "le_pen", "philippe"]
 INDS = [c for c in ("dette_pt", "PIB_%", "emploi_k", "chomage_pt", "salaire_reel_%", "solde_ext_pt") if c in V.columns]
@@ -34,26 +36,27 @@ for an in (2036, 2046):
         e_b, e_phi = val("pG2_b", ind) - c0, val("pG2_phi0", ind) - c0
         i_r35b = val("pG2_r35_b", ind) - val("pG2_r35", ind) - e_b
         e_k = {"bas": val("pG2_kbas", ind) - c0, "c": 0 * c0, "haut": val("pG2_khaut", ind) - c0}
-        e_com = val("pG2_com", ind) - c0
+        e_com = {"bas": val("pG2_comb", ind) - c0, "c": 0 * c0, "haut": val("pG2_comh", ind) - c0}
         PR = {"0.018": {"r10": 0.15, "c": 0.40, "r35": 0.45}, "0.044": {"r10": 0.05, "c": 0.30, "r35": 0.65}}
         tir, w = [], []
         for beta, r, z, phi, k, com in itertools.product(("0.018", "0.044"), ("r10", "c", "r35"), ("c", "f"), ("0.25", "0"),
-                                                         ("bas", "c", "haut"), ("2.46", "1.5")):
+                                                         ("bas", "c", "haut"), ("bas", "c", "haut")):
             x = grille_rz[(r, z)].copy()
             if beta == "0.044":
                 x = x + e_b + (i_r35b if r == "r35" else 0)
             if phi == "0":
                 x = x + e_phi
-            x = x + e_k[k] + (e_com if com == "1.5" else 0)
+            x = x + e_k[k] + e_com[com]
             tir.append(x)
-            w.append(0.5 * PR[beta][r] * 0.5 * 0.5 * {"bas": 0.25, "c": 0.5, "haut": 0.25}[k] * (0.7 if com == "2.46" else 0.3))
+            w.append(0.5 * PR[beta][r] * 0.5 * 0.5 * {"bas": 0.25, "c": 0.5, "haut": 0.25}[k] * {"bas": 0.25, "c": 0.5, "haut": 0.25}[com])
         T = pd.DataFrame(tir); w = np.array(w) / sum(w)
         def q(s, p):
             o = np.argsort(s.values); cw = np.cumsum(w[o]); return float(s.values[o][np.searchsorted(cw, p)])
         for p in PROGS:
             s = T[p]
+            ar = (lambda x: round(x / 10) * 10) if ind == "emploi_k" else ((lambda x: round(x)) if ind == "dette_pt" else (lambda x: round(2 * x) / 2))
             rows.append({"annee": an, "indicateur": ind, "programme": p, "central": round(float(c0[p]), 1),
-                         "p10": round(q(s, 0.1)), "p50": round(q(s, 0.5)), "p90": round(q(s, 0.9)),
+                         "p10": ar(q(s, 0.1)), "p50": ar(q(s, 0.5)), "p90": ar(q(s, 0.9)),
                          "P(>0)": round(20 * float(w[(s > 0).values].sum())) / 20,
                          "interaction_r35xbeta": round(float(i_r35b[p]), 1)})
         if ind == "dette_pt":

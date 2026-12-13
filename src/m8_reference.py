@@ -546,6 +546,13 @@ def compte_reference(mod, annees, journal=print, convention="historique"):
               if getattr(_R9, k, None) not in (False, None)}
     if opts_p:                                           # chantier P (L1-09) : options désactivées par défaut
         spec_txt += "|pensions_P=" + _json.dumps(opts_p, sort_keys=True)
+    if ELAST_COMMERCE not in (1.5, 2.46):
+        # L5-03 (13 déc. 2026) : l'élasticité de la demande adressée n'entrait pas dans la clé : une variante reprenait la
+        # référence en cache d'une autre valeur. Ajoutée hors des deux valeurs historiques (clés existantes inchangées ;
+        # pE2 et suivantes, à 2,46, ont été calées avec m40 hors défaut, donc sous une clé distincte de pE1 à 1,5)
+        spec_txt += f"|elast_commerce={ELAST_COMMERCE}"
+    if PRODUCTIVITE_LT != 0.7:                           # référence alternative (13 déc. 2026) : hors clé auparavant
+        spec_txt += f"|productivite_lt={PRODUCTIVITE_LT}"
     cle = (mod.B, max(annees), spec_txt)
     if cle in _CACHE:
         return _CACHE[cle]
