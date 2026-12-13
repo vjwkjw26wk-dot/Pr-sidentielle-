@@ -41,6 +41,21 @@ ELAST_COMMERCE = 1.5           # demande adressée / croissance de la zone euro 
 CALER_PIB_FMI = False          # 2026 : calage sur la croissance du FMI (sinon : chômage, inflation et solde seulement)
 PRODUCTIVITE_LT = 0.7          # croissance de long terme de la productivité par tête, % (hypothèse centrale du COR, 2025-2026)
 CONVERGENCE_PRODUCTIVITE = 4   # années pour passer du rythme 2026 à la cible
+# Lot 2 (13 déc. 2026) : productivité de long terme corrigée du ralentissement de l'effet de composition du travail
+# (renouvellement des générations, M36 : contribution à la productivité 0,17 pt/an en 2025, 0,02 en 2046 [D RP 2022 ;
+# H structure d'éducation des jeunes générations figée]). False : PRODUCTIVITE_LT constante (convention du COR).
+PRODUCTIVITE_COMPOSITION = False
+
+
+def productivite_lt(a):
+    """Croissance de long terme de la productivité par tête (%), année a."""
+    if not PRODUCTIVITE_COMPOSITION:
+        return PRODUCTIVITE_LT
+    import m36_competences as M36
+    global _QT
+    if "_QT" not in globals():
+        _QT = M36.qualite_travail().contribution_productivite_pct
+    return PRODUCTIVITE_LT - (float(_QT[2025]) - float(_QT.get(a, _QT.iloc[-1])))
 INDICATEURS_FMI = ["NGDP_RPCH", "LUR", "PCPIPCH", "GGXCNL_NGDP", "GGXWDG_NGDP"]
 LIBELLES_FMI = {"NGDP_RPCH": "Croissance du PIB (%)", "LUR": "Taux de chômage (%)", "PCPIPCH": "Inflation (IPCH, %)",
                 "GGXCNL_NGDP": "Solde public (% du PIB)", "GGXWDG_NGDP": "Dette publique (% du PIB)"}
@@ -280,7 +295,7 @@ def _cibles(mod, H, fin=2035):
         u = u1 + max(-0.3, min(0.3, CHOMAGE_LT - u1))
         g_pa = act.population_active(a, "actuelle") / act.population_active(a - 1, "actuelle") - 1
         g_emp = (1 + g_pa) * (1 - u / 100) / (1 - u1 / 100) - 1
-        c[a] = {"pib_croissance": ((1 + g_emp) * (1 + PRODUCTIVITE_LT / 100) - 1) * 100, "chomage": u,
+        c[a] = {"pib_croissance": ((1 + g_emp) * (1 + productivite_lt(a) / 100) - 1) * 100, "chomage": u,
                 "inflation": F["PCPIPCH"]["FRA"][FIN_FMI], "solde": None}
     return c
 
@@ -466,7 +481,7 @@ def empreinte_parametres(mod, ex=None, H=None) -> dict:
         return x
     coef = {k: arrondi(getattr(getattr(v, "res", None), "params", pd.Series(dtype=float))) for k, v in sorted(mod.eq.items())}
     const = {k: globals()[k] for k in ("FIN_OBSERVE", "ANNEE_FMI", "FIN_FMI", "PRODUCTIVITE_LT", "CHOMAGE_LT", "ELAST_COMMERCE",
-                                      "CONVERGENCE_PRODUCTIVITE") if k in globals()}
+                                      "CONVERGENCE_PRODUCTIVITE", "PRODUCTIVITE_COMPOSITION") if k in globals()}
     glob = {k: getattr(M8, k) for k in ("OKUN", "KAPPA_PRIX", "DUREE_VIE_DETTE", "ALPHA_K", "RHO_DEFAUT") if hasattr(M8, k)}
     glob["SIGMA_TRAVAIL"] = _E.SIGMA_TRAVAIL
     out = {"coefficients": h(coef), "constantes": h(arrondi({**const, **glob}))}

@@ -10,10 +10,10 @@ Registre des lacunes : `labo/registre_lacunes.yaml` (entrées L0-*, L1-*, L2-*).
 |---|---|---|---|
 | 0 Sécurisation | **terminé** | v4.0 reproductible, configurations isolées | oui : tableau du doc 38 reproduit (écarts ≤ 0,1 pt), isolation, figeage, non-régression, temps |
 | 1 Dette | **largement fait** | taux endogènes, référence crédible | taux endogènes : oui ; écart à la Commission décomposé (L1-06) ; vieillissement (p7) ; règle D corrigée |
-| 2 Croissance | en cours | décomposition EU KLEMS | décomposition reproduite ; défaut de productivité : 1re cause corrigée (p8), 2e ouverte (L2-02) |
+| 2 Croissance | en cours | décomposition EU KLEMS | décomposition reproduite ; L2-00/L2-02 : critère atteint dans pE8 ; capital humain branché (pF1 : seniors par éducation ; pF1_hc : composition dans la référence) ; R&D, capital public : forfaits de traduction (à endogénéiser) |
 | 3 Métiers | commencé | tensions et apprentissage | matrice et départs (Métiers 2030 : ordre de grandeur) |
-| 4 Ménages | non commencé | micro-macro < 1 %, niveau de vie élargi | — |
-| 5 Incertitude | non commencé | intervalles, émulateur | — |
+| 4 Ménages | **commencé** (13 déc.) | micro-macro < 1 %, niveau de vie élargi | M43 : services publics par décile (Insee CND 2023) ; patrimoine financier des ménages suivi (m42) |
+| 5 Incertitude | **commencé** (13 déc.) | intervalles, émulateur | émulateur additif des conventions structurelles (ρ, Z, φ, commerce) : intervalles et probabilités d'ordre |
 | 6 Optimisation | non commencé | MVPF, Pareto | — |
 | 7 Interface | non commencé | trois niveaux | — |
 

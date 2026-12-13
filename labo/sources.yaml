@@ -164,3 +164,70 @@ cnaf_chiffres:
   etiquette: F
   valeurs: "≈ 96 Md€ de prestations versées en 2025 ; 13,6 M d'enfants couverts"
   calibre: [m29.FAMILLE_PAR_ENFANT, MASSES_CAF_MD]
+
+# --- Lot 4 « niveau de vie élargi » (veille du 13/12/2026, labo/fiches/L4/) ---
+
+insee_ia118_cnd_2023:
+  titre: "Insee Analyses n° 118 (2025) — Revenus des ménages élargis à l'ensemble de l'économie en 2023 (comptes nationaux distribués 2023, base 2020)"
+  producteur: Insee
+  url: [https://www.insee.fr/fr/statistiques/8974371, https://www.insee.fr/fr/statistiques/fichier/8974371/IA118.xlsx]
+  donnees: data/raw/insee_IA118_cnd_2023_deciles.xlsx
+  fiabilite: A
+  etiquette: E
+  valeurs: "2023 : transferts sociaux en nature individualisables 505,9 Md€ (10 800 €/UC ; D1 13 400, D2 15 200, D10 7 900 €/UC) ; dépenses collectives 241,5 Md€ (≈ 5 000 €/UC, profil plat) ; par fonction (Md€) : santé 209,4, enseignement 128,1, action sociale 80,8, culture et loisirs 52,6, aides au logement et chèque énergie 16,1, frais de la Sécurité sociale 18,9 ; 47,0 M d'UC ; ventilation par vingtième"
+  calibre: [clé de répartition par décile et par fonction des services publics individualisables (L4, services_publics_deciles.csv), niveau de base du niveau de vie élargi par décile]
+  limites: "statistique expérimentale ; dixièmes de personnes classées par niveau de vie usuel (ERFS 2021 vieillie par Ines), différents des déciles de ménages de M16 ; Md€ arrondis à 0,1 par vingtième (imprécision forte pour le logement des dixièmes aisés) ; santé imputée par consommation moyenne de catégories de ménages (profil irrégulier) ; inclut les ISBLSM (≈ 65 Md€)"
+
+insee_ia88_cnd_2019:
+  titre: "André, Germain, Sicsic — La redistribution élargie… améliore le niveau de vie de 57 % des personnes, Insee Analyses n° 88, septembre 2023 (CND 2019)"
+  producteur: Insee
+  url: [https://www.insee.fr/fr/statistiques/7669723, https://www.insee.fr/fr/statistiques/fichier/7669723/IA88.xlsx]
+  donnees: [data/raw/insee_IA88_redistribution_elargie_2019.xlsx, data/raw/insee_IA88_redistribution_elargie_2019.pdf]
+  fiabilite: A
+  etiquette: E
+  valeurs: "2019 : transferts en nature 415,0 Md€ (8 920 €/UC), dépenses collectives 195,2 Md€ (4 200 €/UC) ; par vingtième (tabl. compl. 4) santé 4 280 €/UC (V1) à 3 230 (V20), éducation 3 700 à 1 950, autres transferts individualisables 5 000 à 1 290, collectives ≈ 4 200 partout ; par âge de la personne de référence (fig. 7) santé 1 750 €/UC (18-24 ans) à 10 420 (80 ans ou plus)"
+  calibre: [contrôle de stabilité des clés par fonction (2019 contre 2023), profil par âge (variante de clé santé)]
+  limites: "champ des transferts en nature plus étroit qu'en 2023 (base 2014, ISBLSM traitées différemment) ; vingtièmes de personnes"
+
+insee_rpm2021_redistribution_elargie_2018:
+  titre: "Accardo, André, Billot, Germain, Sicsic — Réduction des inégalités : la redistribution est deux fois plus ample en intégrant les services publics, Insee Références « Revenus et patrimoine des ménages », 2021 (CND 2018)"
+  producteur: Insee
+  url: ["https://www.insee.fr/fr/statistiques/5371275?sommaire=5371304", https://www.insee.fr/fr/statistiques/fichier/5371275/RPM2021_D2.xlsx]
+  donnees: data/raw/insee_RPM2021_D2_redistribution_elargie_2018.xlsx
+  fiabilite: A
+  etiquette: E
+  valeurs: "2018 : santé 183,0 Md€ (3 950 €/UC), enseignement 104,9 (2 260), action sociale et logement 80,6 (1 740), collectives 191,0 (4 130) ; enseignement par filière et dixième (fig. 4) : primaire-secondaire 81,9 Md€ dont 14,6 % au D1 et 7,4 % au D10 ; supérieur 22,1 Md€ dont 16,1 % au D1 et 11,9 % au D10 ; variantes de répartition des collectives (fig. 3)"
+  calibre: [clé de répartition par filière d'enseignement (primaire-secondaire, lycée professionnel, supérieur), variante haute/basse de répartition des dépenses collectives]
+  limites: "année 2018, base 2014 ; parts par dixième publiées à 0,1 point près"
+
+insee_note_methodo_cnd_2025:
+  titre: "Insee — Note méthodologique des comptes nationaux distribués 2025-2026"
+  producteur: Insee
+  url: [https://www.insee.fr/fr/statistiques/fichier/8981444/Note-methodo-CND_2025-2026.pdf]
+  donnees: data/raw/insee_note_methodo_CND_2025_2026.pdf
+  fiabilite: A
+  etiquette: F
+  valeurs: "clés d'imputation : santé = consommation moyenne par catégorie (Ines-Omar, EHIS 2019 appariée au SNDS) ; enseignement = effectifs par niveau × coût moyen DEPP ; crèches = ménages avec enfant de moins de 3 ans ; EHPAD/USLD = ménages avec une personne de plus de 70 ans ; culture et associations = uniforme par personne ; logement = Ines ; collectives nationales = uniformes par personne, localisables = masse salariale publique par bassin de vie ; parts du RNN : santé 8,8 %, enseignement 5,4 %, action sociale et culture 5,6 %, logement 0,7 %, collectives 10,2 %"
+  calibre: [nature des clés (usage observé ou hypothèse) par fonction]
+  limites: "valorisation au coût de production (convention comptable), sans mesure de qualité ni de valeur pour l'usager"
+
+eurostat_gov_10a_cofog_2023:
+  titre: "Eurostat gov_10a_main et gov_10a_exp (COFOG) — dépense de consommation finale des APU, individuelle (P31) et collective (P32), France ; nasa_10_nf_tr (ISBLSM, S15)"
+  producteur: Eurostat (transmission Insee)
+  url: [https://ec.europa.eu/eurostat/databrowser/view/gov_10a_main/default/table, https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table]
+  donnees: [data/raw/eurostat_gov_10a_main_FR_P3_P31_P32_2017_2024.json, data/raw/eurostat_gov_10a_exp_FR_cofog_2023.json, data/raw/eurostat_nasa_10_nf_tr_FR_S15_P3.json]
+  fiabilite: A
+  etiquette: F
+  valeurs: "2023 : P3 APU 682,1 Md€ dont P31 440,6 (64,6 %) et P32 241,5 (35,4 %) ; P31 par fonction : santé 221,6, enseignement 114,5, protection sociale 81,9 (dont logement 15,6, famille 22,8, vieillesse 19,2, invalidité 9,8, exclusion 7,9), culture-loisirs 22,6 ; P3 des ISBLSM 65,4 ; 2024 : P31 455,5, P32 250,1"
+  calibre: [masses de bouclage des clés (P31 S13 + P3 S15 = 506,0 ≈ 505,9 des CND), partage individuelle/collective d'une variation de consommation publique (hypothèse de structure constante)]
+  limites: "gov_10a_main et gov_10a_exp diffèrent de 0,5 Md€ sur P32 2023 (millésimes) ; la nomenclature COFOG ne coïncide pas avec les fonctions CND (santé 221,6 contre 209,4)"
+
+verbist_forster_vaalavuo_2012:
+  titre: "Verbist, Förster, Vaalavuo — The Impact of Publicly Provided Services on the Distribution of Resources: Review of New Results and Methods, OECD Social, Employment and Migration WP n° 130, 2012"
+  producteur: OCDE
+  url: [https://www.oecd.org/en/publications/the-impact-of-publicly-provided-services-on-the-distribution-of-resources_5k9h363c5szq-en.html]
+  fiabilite: B
+  etiquette: E
+  valeurs: "services en nature ≈ 13 % du PIB en moyenne OCDE ; ils réduisent les inégalités de revenu d'un cinquième à un tiers selon l'indicateur"
+  calibre: [contrôle d'ordre de grandeur ; référence méthodologique (valorisation au coût, échelles d'équivalence ajustées des besoins)]
+  limites: "comparaison internationale vers 2007 ; détail méthodologique non relu ici (page lue en partie)"

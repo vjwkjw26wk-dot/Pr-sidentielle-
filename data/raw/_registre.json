@@ -401,11 +401,23 @@
   "sha256": "6ccb65f7205da96f80f19c6ee71b88b84c8e684d54e01077199e8fd14dd05008",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/env_ac_pefasu?format=JSON&geo=FR&unit=TJ&stk_flow=SUP&stk_flow=USE&stk_flow=ER_USE&sinceTimePeriod=2015"
  },
+ "eurostat_gov_10a_exp_FR_cofog_2023.json": {
+  "date": "2026-12-13T12:09:36",
+  "octets": 5259,
+  "sha256": "fcabcf6c4f5d6a9122ae4fa2165622b06c1512e78d37cea91d4d9d88bb9ab7cf",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10a_exp?format=JSON&geo=FR&unit=MIO_EUR&sector=S13&na_item=TE&na_item=P3&na_item=D632&na_item=P31&na_item=P32&cofog99=GF07&cofog99=GF08&cofog99=GF09&cofog99=GF06&cofog99=GF10&cofog99=GF1001&cofog99=GF1002&cofog99=GF1004&cofog99=GF1006&cofog99=GF1007&cofog99=GF01&cofog99=GF02&cofog99=GF03&cofog99=GF04&cofog99=GF05&cofog99=TOTAL&time=2023"
+ },
  "eurostat_gov_10a_main_FR.json": {
   "date": "2026-11-23T18:51:37",
   "octets": 10514,
   "sha256": "158fe6e78d1d93a8bd234d171e1bbc7493474178a0cba0ca03092778f2dcac7b",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10a_main?format=JSON&geo=FR&unit=MIO_EUR&sector=S13&na_item=TR&na_item=TE&na_item=D2REC&na_item=D5REC&na_item=D61REC&na_item=D62PAY&na_item=P3&na_item=D41PAY&na_item=B9&na_item=D1PAY&na_item=P51G&na_item=D3PAY&na_item=D632PAY&na_item=P2&sinceTimePeriod=1995"
+ },
+ "eurostat_gov_10a_main_FR_P3_P31_P32_2017_2024.json": {
+  "date": "2026-12-13T12:09:24",
+  "octets": 3311,
+  "sha256": "4cc1cf3075d6c169902a268e009435ef2b97e8ed9dc52b5cfe59a07a504c3dda",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10a_main?format=JSON&geo=FR&unit=MIO_EUR&sector=S13&na_item=P3&na_item=P31&na_item=P32&na_item=D632&na_item=P31_S13&time=2017&time=2018&time=2019&time=2020&time=2021&time=2022&time=2023&time=2024"
  },
  "eurostat_gov_10dd_edpt1_FR.json": {
   "date": "2026-11-23T18:51:38",
@@ -713,6 +725,24 @@
   "sha256": "8e421a9273259728ff1f6bb963f7ed0ab8523a436b5902f48bc6b796b6aa74c0",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_nf_tr?format=JSON&geo=FR&unit=CP_MEUR&sinceTimePeriod=2019"
  },
+ "eurostat_nasa_10_nf_tr_FR_S15_P3.json": {
+  "date": "2026-12-13T12:09:45",
+  "octets": 3455,
+  "sha256": "cf4c88aa597b8558d9d9cbca7395ea8c0f7a7edf0a48599d9ae1bcefde4223a1",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_nf_tr?format=JSON&geo=FR&unit=CP_MEUR&sector=S15&direct=PAID&na_item=P3&time=2018&time=2019&time=2023"
+ },
+ "eurostat_nasa_10_nf_tr_FR_S15_P31.json": {
+  "date": "2026-12-13T12:09:46",
+  "octets": 3462,
+  "sha256": "012d0b6762e1afd6545d2594c5c736f43ca6b12c52a387191b2f191afd843a44",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_nf_tr?format=JSON&geo=FR&unit=CP_MEUR&sector=S15&direct=PAID&na_item=P31&time=2018&time=2019&time=2023"
+ },
+ "eurostat_nasa_10_nf_tr_FR_S15_P3_2023.json": {
+  "date": "2026-12-13T12:09:35",
+  "octets": 3450,
+  "sha256": "bbde692f9143299464d84b7ca4a2a0d4d056ed44bcb203ecfb023e00fe1af089",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_nf_tr?format=JSON&geo=FR&unit=CP_MEUR&sector=S15&direct=PAID&na_item=P3&na_item=P31&time=2023"
+ },
  "eurostat_nasa_10_nf_tr_S11_FR.json": {
   "date": "2026-11-23T18:52:19",
   "octets": 6708,
@@ -947,6 +977,30 @@
   "sha256": "735d0443b799b4c18c145055f87244a355a48b6286ee98ddbab272491d9792e0",
   "url": "https://www.francetravail.org/files/live/sites/peorg/files/documents/Statistiques-et-analyses/Open-data/BMO/Base-open-data-BMO-2026.xlsx"
  },
+ "insee_IA118_cnd_2023_deciles.xlsx": {
+  "date": "2026-12-13T12:08:41",
+  "octets": 61614,
+  "sha256": "6f5f27809be12e192afdca5008022a0e0c63f832869d29be8dc837abbdeec0eb",
+  "url": "https://www.insee.fr/fr/statistiques/fichier/8974371/IA118.xlsx"
+ },
+ "insee_IA88_redistribution_elargie_2019.pdf": {
+  "date": "2026-12-13T12:10:06",
+  "octets": 1865261,
+  "sha256": "bea7e5a8f9489b47aabae51487a212b4c14f5eef0836633365fc5c905db41ed8",
+  "url": "https://www.cor-retraites.fr/sites/default/files/2023-11/Doc_08_Insee_Andre_IA88.pdf"
+ },
+ "insee_IA88_redistribution_elargie_2019.xlsx": {
+  "date": "2026-12-13T12:08:41",
+  "octets": 71447,
+  "sha256": "aa1f60ca324d5a4f939703935792f0538e9f89116627044ebd6ac5a247815298",
+  "url": "https://www.insee.fr/fr/statistiques/fichier/7669723/IA88.xlsx"
+ },
+ "insee_RPM2021_D2_redistribution_elargie_2018.xlsx": {
+  "date": "2026-12-13T12:08:56",
+  "octets": 91795,
+  "sha256": "5c0d9980e97aef2e4be58c3f5b954b9419152ebed950cd077d56c3ef7095835b",
+  "url": "https://www.insee.fr/fr/statistiques/fichier/5371275/RPM2021_D2.xlsx"
+ },
  "insee_bdm_000822484.xml": {
   "date": "2026-11-24T07:54:27",
   "octets": 81943,
@@ -1024,6 +1078,12 @@
   "octets": 71728,
   "sha256": "33fd2a0496c1cd6c60c82969eb9158f1cfefc08da7b0acaa06e4a96cdc1b5b3a",
   "url": "https://www.insee.fr/fr/statistiques/fichier/9004289/ip2108.xlsx"
+ },
+ "insee_note_methodo_CND_2025_2026.pdf": {
+  "date": "2026-12-13T12:10:00",
+  "octets": 478971,
+  "sha256": "3eb7e97c6afe0c46fe12c9c0975b19c7c8dd2bc44349c1be3cde65691bf2a5a9",
+  "url": "https://www.insee.fr/fr/statistiques/fichier/8981444/Note-methodo-CND_2025-2026.pdf"
  },
  "insee_proj2026_00_central.xlsx": {
   "date": "2026-11-23T18:52:32",

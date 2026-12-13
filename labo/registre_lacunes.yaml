@@ -795,7 +795,7 @@
     partie de la demande ; seul le terme de fermeture Z ramène lentement vers le potentiel (V2-07, MAC-03). Correction à
     la source envisagée : cible de capital fondée sur la production potentielle (anticipations), consommation sur revenu
     permanent ; à ré-estimer et confronter à Mésange.
-  historique: ["2026-12-10 ouverture"]
+  historique: ["2026-12-10 ouverture", "2026-12-13 : critère atteint dans pE8 (choc de productivité +1 % : salaire réel +0,77 % et PIB +0,69 % en 2046, emploi ≈ 0) grâce à ρ = 0,20 ; dépend de la fermeture Z (sans Z : salaire réel +0,48 %)"]
 
 - id: L1-06
   titre: Règle d'or D — clause de récession contournable par une baisse durable de l'activité
@@ -1404,3 +1404,23 @@
     reste du monde reçoivent 0,945 de la variation, S11 n'en paie que 0,389 (fuite −0,15 à −0,25 point ; audit A1).
   critere_succes: "Capacité de S11 expliquée ou corrigée ; distribution des dividendes bouclée par secteur payeur."
   historique: ["2026-12-13 D8"]
+- id: L2-D8d
+  titre: Point d'indice (L20, Mélenchon) appliqué à toute la rémunération publique
+  type: traduction
+  gravite: moyenne
+  priorite: 2
+  statut: ouvert
+  description: >
+    Audit A1 : +10 % appliqué à l'ensemble de la rémunération publique, ≈ 37 Md€ simulés contre 17 Md€ annoncés (×2,2).
+    À confronter au texte du programme (périmètre : fonctionnaires seuls, ou agents des trois fonctions publiques).
+  critere_succes: "Montant simulé conforme au chiffrage annoncé ou écart justifié par le texte."
+  historique: ["2026-12-13 D8 (audit A1)"]
+- id: L2-D8e
+  titre: Rendement des droits de succession lu au niveau central dans le routage
+  type: erreur
+  gravite: faible
+  priorite: 3
+  statut: ouvert
+  description: "flux_routage (m25) lit net_centrale_M€ quel que soit le niveau de comportement retenu (−0,17 point en variante défavorable)."
+  critere_succes: "Niveau lu depuis la traduction."
+  historique: ["2026-12-13 D8 (audit A1)"]
