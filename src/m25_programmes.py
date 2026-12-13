@@ -427,6 +427,11 @@ def appliquer_ecarts(trad: dict, ex, mod=None):
             ex.niveaux = n2
     if M8.SPEC.get("postes_publics") and mod is not None:
         postes_publics(trad, ex, mod)
+    f = M8.SPEC.get("coin_facteur")
+    if f is not None and f != 1 and ex.niveaux:
+        # émulateur v3 : pente de la courbe de salaire β = 0,044 (v1.2) au lieu de 0,018 : effet de long terme des
+        # déterminants de la courbe WS (coin socio-fiscal, SMIC relatif) sur u* ×0,41
+        ex.niveaux = {k: (v * f if k in ("coin_socio_fiscal", "smic_ws") else v) for k, v in ex.niveaux.items()}
     if M8.SPEC.get("paie_publique_brut") and mod is not None:
         paie_publique_brut(trad, ex, mod)
     if "capital_v1" in M8.SPEC.get("mecanismes", ()) and ex.productivite is not None:

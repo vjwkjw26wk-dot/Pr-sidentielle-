@@ -13,4 +13,5 @@ pareto_additivite.csv <- labo/fiches/L6/resultats/l603_additivite_pG2.csv
 audit_travail.csv <- labo/fiches/L6/resultats/l605_audit_travail.csv
 leviers.csv <- labo/fiches/L3/resultats/l305_leviers_pG2.csv
 immigration.csv <- labo/fiches/L3/resultats/l307_immigration_cap_pG2.csv
-ABSENT : labo/fiches/L5/resultats/l5_emulateur_v2.csv
+incertitude_emulateur.csv <- labo/fiches/L5/resultats/l5_emulateur_v3.csv
+pareto_combinaisons_jointes.csv <- labo/fiches/L6/resultats/l603_additivite_cibles_pG2.csv

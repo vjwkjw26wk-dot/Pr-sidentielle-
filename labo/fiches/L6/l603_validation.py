@@ -8,8 +8,20 @@ from mesures_lot6 import MESURES
 OUT = pathlib.Path(__file__).parent / "resultats"
 COMBOS = {"V1_niveau_vie_dette0": "M01 M05 M06 M07 M08 M12 M15 M18 M20 M21 M22".split(),
           "V2_egalite_dette0": "M01 M06 M08 M14 M16 M18 M19 M20 M21 M22".split()}
+# consolidation (13 déc. soir) : combinaisons optimales sous contrainte de dette 2046 ≤ 0 et ≤ +5 points, pour les trois
+# objectifs, au central (pG2) et avec β = 0,044 (pG2b) — doublons retirés
+import os
+if os.environ.get("COMBOS_CIBLES"):
+    COMBOS = {}
+    for sfx in ("pG2", "pG2b"):
+        cb = pd.read_csv(OUT / f"l602_cibles_{sfx}.csv")
+        for _, r in cb[cb.dette_max_pt >= 0].iterrows():
+            ms = r.combinaison.split("+")
+            if ms not in COMBOS.values():
+                COMBOS[f"{sfx}_{r.objectif}_dette{int(r.dette_max_pt)}"] = ms
+f_suffixe = "_cibles" if os.environ.get("COMBOS_CIBLES") else ""
 cle = lambda p: next(k for k in MESURES if k.startswith(p + "_"))  # noqa: E731
-f = OUT / "l603_traductions.pkl"
+f = OUT / f"l603_traductions{f_suffixe}.pkl"
 if sys.argv[1] == "traduire":
     import m23_regimes as G, m25_programmes as P
     from simulateur import executer as X
@@ -44,5 +56,5 @@ else:
         rows.append({"combinaison": n, "annee": 2046, "indicateur": "cout_VA_Md", "joint": v["cout_net_VA_M€"] / 1e3,
                      "somme": sum(R[cle(p)]["eval"]["va"][("central", 2046)]["cout_net_VA_M€"] for p in ms) / 1e3})
         rows[-1]["ecart"] = rows[-1]["joint"] - rows[-1]["somme"]
-    D = pd.DataFrame(rows); D.to_csv(OUT / f"l603_additivite_{conf}.csv", index=False)
+    D = pd.DataFrame(rows); D.to_csv(OUT / f"l603_additivite{f_suffixe}_{conf}.csv", index=False)
     print(D[D.annee.isin([2036, 2046])].round(2).to_string())

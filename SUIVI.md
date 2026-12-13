@@ -293,3 +293,14 @@ reproductible.
   de front retenu.
 - Lot 7 : `l701_base_resultats.py` → `livrables/base/` (source unique) ; structure des livrables `livrables/STRUCTURE.md`.
 - Prochain jalon : lot 7 (interface du simulateur sur pG2, graphiques de la base), émulateur v2 sur pG2.
+
+## 13 déc. 2026 (soir, suite) — lot 7, émulateur v3, combinaisons jointes
+
+- Lot 7 : `livrables/base/<conf>/` (pG2, pG1, pG2b), `livrables/interface/index.html` (page autonome : sélecteur de
+  configuration, programmes, distribution, mesures, combinaisons ; source de chaque bloc indiquée), 20 figures
+  `livrables/figures/<conf>/` et `MANIFESTE.csv` (figure → fichier, colonnes, script).
+- Émulateur v3 (pG2, `l5_emulateur_v3.py`) : ρ, β (deux calibrages, dépendance ρ|β), allocation de Z, φ, M44, commerce
+  (inactif, L5-03). Dette 2046 (p10 / p50 / p90) : Mélenchon 4 / 21 / 41 ; Le Pen 16 / 22 / 28 ; Philippe −31 / −18 / −8.
+  Ordre de la dette : Le Pen > Mélenchon > Philippe 0,5 ; Mélenchon > Le Pen > Philippe 0,4 ; Philippe dernier 0,9.
+- Combinaisons jointes (12, `l603` COMBOS_CIBLES) : +0,7 à +1,4 pt de dette par rapport au métamodèle (L6-06).
+- Prochain jalon : rédaction du rapport et des planches depuis la base.

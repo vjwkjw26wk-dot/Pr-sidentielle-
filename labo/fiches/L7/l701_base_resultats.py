@@ -14,7 +14,7 @@ sys.path[:0] = [str(RAC / "src"), str(RAC), str(RAC / "labo" / "fiches" / "C")]
 import numpy as np, pandas as pd
 conf = sys.argv[1] if len(sys.argv) > 1 else "pG2"
 F = RAC / "labo" / "fiches"
-OUT = RAC / "livrables" / "base"; OUT.mkdir(parents=True, exist_ok=True)
+OUT = RAC / "livrables" / "base" / conf; OUT.mkdir(parents=True, exist_ok=True)
 journal = []
 
 
@@ -26,12 +26,13 @@ def copier(src, dst):
 
 
 # trajectoires annuelles des programmes (R2 central)
-T = pickle.load(open(F / "D8" / "resultats" / f"d8_traj_{conf}.pkl", "rb"))
-b = T[(conf, "reference")]
+ct = "pG2" if conf == "pG2b" else conf          # pG2b : variante β des mesures seulement ; trajectoires de pG2
+T = pickle.load(open(F / "D8" / "resultats" / f"d8_traj_{ct}.pkl", "rb"))
+b = T[(ct, "reference")]
 lg = lambda x, y: 100 * np.log(x / y)  # noqa: E731
 rows = []
 for pn in ("melenchon", "le_pen", "philippe"):
-    a = T[(conf, pn)]
+    a = T[(ct, pn)]
     for t in a.index:
         if t < 2025:
             continue
@@ -59,6 +60,7 @@ copier(F / "L6" / "resultats" / f"l603_additivite_{conf}.csv", "pareto_additivit
 copier(F / "L6" / "resultats" / "l605_audit_travail.csv", "audit_travail.csv")
 copier(F / "L3" / "resultats" / f"l305_leviers_{conf}.csv", "leviers.csv")
 copier(F / "L3" / "resultats" / f"l307_immigration_cap_{conf}.csv", "immigration.csv")
-copier(F / "L5" / "resultats" / "l5_emulateur_v2.csv", "incertitude_emulateur.csv")
+copier(F / "L5" / "resultats" / "l5_emulateur_v3.csv", "incertitude_emulateur.csv")
+copier(F / "L6" / "resultats" / f"l603_additivite_cibles_{conf}.csv", "pareto_combinaisons_jointes.csv")
 (OUT / "JOURNAL.txt").write_text(f"Base de résultats, configuration {conf}\n" + "\n".join(journal) + "\n")
 print("\n".join(journal))
