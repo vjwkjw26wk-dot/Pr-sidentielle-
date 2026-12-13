@@ -212,7 +212,9 @@ SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecan
                    "postes_publics": False,
                    "paie_publique_brut": False,
                    "conso_effectif_reference": False,
-                   "coin_facteur": 1.0,   # émulateur v3 : facteur sur le coin socio-fiscal et le SMIC relatif des variantes   # L6-02 : terme dividendes de M14 appliqué aussi à la référence   # L6-01 : paie publique hors effet des cotisations des employeurs privés   # L2-G2 : postes publics annoncés en effectifs (VA non marchande, achats maintenus)
+                   "coin_facteur": 1.0,
+                   "fermeture_vecteur_coherent": False,   # AUD-11 : vecteur de demande de Z selon fermeture_part_investissement (au lieu de 60/40 codé en dur)
+                   "fermeture_sans_fiscalite": False,     # AUD-11 (variante) : consommation de fermeture hors assiette des impôts sur les produits   # émulateur v3 : facteur sur le coin socio-fiscal et le SMIC relatif des variantes   # L6-02 : terme dividendes de M14 appliqué aussi à la référence   # L6-01 : paie publique hors effet des cotisations des employeurs privés   # L2-G2 : postes publics annoncés en effectifs (VA non marchande, achats maintenus)
                    "participation_publique": 0.0,   # D4 (11 déc. 2026) : actifs supplémentaires par emploi public (p)
                    "travail_regle": None, "interets_detenteurs": False,
                    "phi_borne_haute": 3.0,
@@ -1134,7 +1136,7 @@ class Modele:
                 z_dev = Z_dem
             # D8 : consommation de fermeture en volume des comptes, pour l'assiette des impôts sur les produits (_finances)
             A.setdefault("c_z_vol", {})[t] = ((1 - SPEC["fermeture_part_investissement"]) * z_dev * m.c[B] / dem0["C"]
-                                              if SPEC.get("routage_flux") else 0.0)
+                                              if SPEC.get("routage_flux") and not SPEC.get("fermeture_sans_fiscalite") else 0.0)
             z_ext = z_dev if SPEC["fermeture_comptable"] == "exterieur" else 0.0
             z_dev = 0.0 if z_ext else z_dev                    # "secteurs" : z_dev ; "exterieur" : z_ext
             # chantier A (L2-02) : écart d'offre non réalisé (données de t − 1), pour l'investissement et la consommation
@@ -1375,7 +1377,8 @@ class Modele:
                          + I_men_B * Imen / A["Imen"][B] + I_cap
                          + _par(ex, "THETA_TRESORERIE") * self._profits(ex, t)["conserve"] / pi_idx)
                 self._postes_dx = self._postes_publics(ex, t) if SPEC.get("postes_publics") else None
-                self.dem = {"C": dem0["C"] * C_cn / m.c[B] + 0.6 * (Z_dem - z_ext), "G": dem0["G"] * G_idx, "I": I_tot + 0.4 * (Z_dem - z_ext), "S": dem0["S"] + _cal(ex, "stocks", t) * sum(self.va0),
+                _pz = SPEC["fermeture_part_investissement"] if SPEC.get("fermeture_vecteur_coherent") else 0.4
+                self.dem = {"C": dem0["C"] * C_cn / m.c[B] + (1 - _pz) * (Z_dem - z_ext), "G": dem0["G"] * G_idx, "I": I_tot + _pz * (Z_dem - z_ext), "S": dem0["S"] + _cal(ex, "stocks", t) * sum(self.va0),
                             "X": dem0["X"] * X_cn / m.x[B] + z_ext}
                 # ---- 5. importations (équation agrégée) et production
                 rm = r["importations"]

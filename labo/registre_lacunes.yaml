@@ -1617,3 +1617,15 @@
   titre: "Corrections de communication en attente (pas de modification des publications avant arbitrage) : demi-vie Z (6 à 9 ans, pas 5) ; « Philippe le plus favorable à la dette dans toutes les hypothèses » faux avec Z figé (rapport v2, planches v3)"
   statut: ouverte
   date: 2026-12-13
+- id: AUD-11-statut
+  titre: "Configurations pH1 (vecteur 100 % C cohérent) et pH2 (sans fiscalité sur Z) testées : pH1 sans effet notable (≤0,3 pt de dette), pH2 réduit la dette Mélenchon de 22 à 2 pts mais dégrade l'identité (résidu 1,6 pt). Recommandation : pH1 au central après instrumentation d'une fuite résiduelle (résidu en écart 0,6 pt)"
+  statut: proposee
+  date: 2026-12-13
+- id: AUD-12-statut
+  titre: "Z de référence = contrepartie de la consolidation croissante de R2 (R0 : 0,2 % ; R2 : 4,1 % ; RD : 8,8 %) ; sans Z à effort identique : PIB −2,8 %, emploi −694 k, dette 241 au lieu de 203 ; taux d'épargne 17 → 9 % avec Z. Limite de niveau de la référence, à publier"
+  statut: diagnostiquee
+  date: 2026-12-13
+- id: AUD-13-statut
+  titre: "SMIC +15 % : u* +2,24 (deux canaux), +1,23 (WS seule), +1,59 (composition seule) ; dette Mélenchon 22 / 6 / 11. Recouvrement probable ; effet ≈3-5× une estimation OFCE de court terme. Convention à arbitrer"
+  statut: arbitrage_utilisateur
+  date: 2026-12-13

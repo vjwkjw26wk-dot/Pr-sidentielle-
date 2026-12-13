@@ -352,3 +352,7 @@ reproductible.
 - `labo/fiches/A2/a202`-`a204` et `INVESTIGATION_complementaire.md` : formule et demi-vie de Z (6-9 ans), effet de Z
   sur la dette décomposé, trois canaux comptables, chaîne de u* reconstruite, matrice de robustesse, goulots.
 - Nouvelles entrées : AUD-11 à AUD-14.
+
+## 13 déc. 2026 (soir) — Lot AUD-11/12/13 et matrice de robustesse
+- Configurations expérimentales pH1, pH2, pH1_b, pH2_b (drapeaux fermeture_vecteur_coherent, fermeture_sans_fiscalite, défaut inactifs) ; non-régression p5 = 0.
+- Rapport : labo/fiches/A2/LOT_AUD11_12_13.md (a205–a208). Recommandation : pH1 au central après instrumentation du résidu ; pH2 borne ; SMIC à arbitrer.
