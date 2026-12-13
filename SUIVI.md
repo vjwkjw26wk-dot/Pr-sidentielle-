@@ -267,3 +267,14 @@ reproductible.
   Philippe −9,8 / +2,6 % (pF3 : −5,1, l'écart vient des corrections A3).
 - Non-régression p5 : écart 0,0. Configurations antérieures inchangées.
 - Prochain jalon : lot 3 leviers (apprentissage, reconversions), microsimulation statique Philippe (L4-01), puis lot 6.
+
+## 13 déc. 2026 (fin d'après-midi) — pG1, lot 4 complet, lot 6, leviers du lot 3
+
+- **pG1** = pF5 + postes publics en effectifs (L2-G2) : Philippe −230 000 emplois non marchands en 2032 (−130 000 en pF5).
+- **Lot 4** : microsimulation statique de Philippe ; distribution complète homogène des trois programmes (l403 pG1).
+- **Lot 6** : M46 (coût net, CAP, MVPF, déciles, horizons), 23 mesures élémentaires, 4,2 millions de combinaisons,
+  fronts de Pareto, additivité validée (≤ 0,5 pt de dette) — RAPPORT_lot6.md. Fronts conditionnels à L6-01.
+- **Lot 3** : M47 (apprentissage, formation, reconversions, immigration, mobilité) intégré et testé.
+- Comparaison centrale pG1 (R2, 2046) : Mélenchon dette +24,9 / PIB −3,7 % ; Le Pen +22,8 / −4,6 % ; Philippe −4,7 / +2,5 %.
+- Non-régression p5 : 0,0. Prochain travail : audit L6-01 (autofinancement des baisses de prélèvements sur le travail),
+  L6-02, puis lot 7 (restitution).
