@@ -204,7 +204,8 @@ SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecan
                    "comptes_exterieurs": False,
                    "routage_flux": False,
                    "point_indice_corrige": False,
-                   "dividendes_s12": False,         # L2-D8c : dividendes non payés par S11 à la charge de S12   # L2-D8d : point d'indice limité au traitement indiciaire (0,57)
+                   "dividendes_s12": False,
+                   "routage_flux_v2": False,        # audit A3 : UE, exonération des heures supplémentaires, impôts de production         # L2-D8c : dividendes non payés par S11 à la charge de S12   # L2-D8d : point d'indice limité au traitement indiciaire (0,57)
                    "fermeture_capital": True,       # D8 : la part FBCF de la fermeture crée du capital productif           # D8 : contreparties sectorielles des mesures (hors APU, prélèvements sur le patrimoine)
                    "fermeture_part_investissement": 0.4,   # D7 : part de la fermeture attribuée à la FBCF des sociétés     # D7 : "v2" = revenus secondaires et niveau des revenus primaires observés
                    "emploi_public_strict": False,   # D4 : φ et p portent sur l'emploi public seul (sans emploi_additionnel)
@@ -386,6 +387,7 @@ class Exogenes:
     capital_reference: dict = None   # L2-F1 : stocks de capital de la référence (M44)
     coupe_investissement_public: dict = None   # L2-F1 : coupes de FBCF publique imposées par une règle (M€ de base)
     rd_additionnelle: dict = None    # L2-F1 : R&D additionnelle des mesures (M€ de base)
+    ustar_ajout: dict = None         # lot 3 : décalage du chômage structurel par les inadéquations de métiers (M45, points)
     ustar_reference: dict = None
     lpot_ref: pd.Series = None             # v0.7 : log du PIB potentiel de la référence (anticipation des chocs d'offre)
     lk_ref: pd.Series = None               # v0.7 : log du capital marchand de la référence (emploi de long terme)
@@ -1507,6 +1509,8 @@ class Modele:
                 # 3,06 % simulé, écart −1,21 point), constantes en part du PIB [D, Eurostat nasa_10_nf_tr]. Comptabilité
                 # seulement : rev_prim n'entre dans aucune équation de comportement.
                 rev_prim += (REVENUS_SECONDAIRES_RDM + ECART_REVENUS_PRIMAIRES) * fp["pib_nominal"]
+            if SPEC.get("routage_flux_v2"):
+                rev_prim += routage_part(ex, "ue_part_pib", t) * fp["pib_nominal"]
             A.setdefault("pi_idx", {})[t] = pi_idx
             prelev = routage_prelevements(ex, t, fp["pib_nominal"])
             A.setdefault("prelevements_patrimoine", {})[t] = prelev
@@ -1596,7 +1600,9 @@ class Modele:
         d5 = mb.d5 * base_imp / (mb.d1 + mb.ebe + mb.d4 + mb.d62) + mm.get("impots", 0.0) * self._idx_mesure(mm, pib_nom, t) \
             + _niv(ex, "impots_menages_pib", t) / 100 * self.macro.pib_cp[self.B] * pib_nom
         # D8 : part « masse salariale publique » du coût public d'une hausse du SMIC, versée aux agents publics (ménages)
-        r_men = routage_part(ex, "smic_menages_part_pib", t) * self.macro.pib_cp[self.B] * pib_nom
+        r_men = (routage_part(ex, "smic_menages_part_pib", t)
+                 + (routage_part(ex, "exoneration_menages_part_pib", t) if SPEC.get("routage_flux_v2") else 0.0)) \
+            * self.macro.pib_cp[self.B] * pib_nom
         return d1 + autres + d62 - d61 - d5 + r_men
 
     def _are(self, ex, t, niv, A, emploi_t):
@@ -1767,7 +1773,9 @@ class Modele:
                                       *((float(ex.taux_is_apparent[t]) / float(ex.taux_is_apparent[B]), 1.0)
                                         if ex.taux_is_apparent is not None and t in ex.taux_is_apparent.index else (tau / tau0, corr_tb)),
                                       mesure_profits=self._profits(ex, t, pib_nom).get("brut", 0.0)
-                                      + routage_part(ex, "smic_profits_part_pib", t) * float(self.macro.pib_cp[B]) * pib_nom,
+                                      + (routage_part(ex, "smic_profits_part_pib", t)
+                                         + (routage_part(ex, "impots_production_s11_part_pib", t) if SPEC.get("routage_flux_v2") else 0.0))
+                                      * float(self.macro.pib_cp[B]) * pib_nom,
                                       taux_court=(float(ex.taux_court[t]) if ex.taux_court is not None and t in ex.taux_court.index else None),
                                       fiscalite=(ex.variante_societes or {}).get("fiscalite"))
             is_t = soc_out["is_s11"] + float(sb.is_s12) * pib_nom

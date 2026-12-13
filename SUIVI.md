@@ -253,3 +253,17 @@ reproductible.
 
 2. Lot 1 : dépenses liées à l'âge dans la référence ; campagne des trois programmes sous `regime_lot1` (p6).
 3. Lot 2 : corriger L2-00, puis module de croissance (EU KLEMS).
+
+## 13 déc. 2026 (après-midi) — L2-F1, lot 4, lot 5 v2, corrections A3, lot 3
+
+- **L2-F1 terminé** : M44 (capital public, R&D, capital éducatif endogènes) ; test d'une règle budgétaire qui coupe
+  l'investissement public : dette 2046 +18 pts, productivité −3,3 % (RAPPORT_capital_humain.md).
+- **Lot 4** : niveau de vie élargi par décile (M43, services publics) et évaluation distributive complète (RAPPORT_lot4.md).
+- **pF3** : point d'indice corrigé + fuite des dividendes ; **pF4** : corrections A3 (contribution UE, heures
+  supplémentaires, impôts de production) — résidus Le Pen ≤ 0,13, Philippe ≤ 0,27 (avant +0,63 / −1,27).
+- **Lot 5** : émulateur v2, poids documentés, simulations jointes (RAPPORT_lot5.md).
+- **Lot 3** : M45 inadéquation → u*, pF5 ; effets ≤ 0,05 pt de chômage, ≤ 0,4 pt de dette (RAPPORT_lot3.md).
+- Comparaison centrale pF4 (R2, dette 2046 / PIB 2046) : Mélenchon +25,4 / −3,7 % ; Le Pen +22,8 / −4,6 % ;
+  Philippe −9,8 / +2,6 % (pF3 : −5,1, l'écart vient des corrections A3).
+- Non-régression p5 : écart 0,0. Configurations antérieures inchangées.
+- Prochain jalon : lot 3 leviers (apprentissage, reconversions), microsimulation statique Philippe (L4-01), puis lot 6.

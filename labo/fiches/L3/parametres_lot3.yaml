@@ -1,0 +1,170 @@
+# Lot 3 — paramètres candidats pour relier les déséquilibres par métier (M37) au cœur (M8). Veille du 13 déc. 2026.
+# preuve : [D] donnée, [E] estimé (publié ou par le laboratoire), [L] littérature transposée, [H] hypothèse.
+# fiabilite : note de la source principale (REGLES.md §2) ; une source C/D ne fixe jamais une valeur centrale.
+# Références détaillées : labo/sources.yaml (clés « source ») ; justification : NOTE_calibrage_lot3.md.
+# Convention de non-régression : toutes les équations sont écrites en écart à la trajectoire de référence (I_ref,t =
+# indice calculé par M37 sur la trajectoire de référence), les valeurs par défaut (« defaut ») rendent le lot 3 neutre.
+
+indice_inadequation:
+  definition: "I_t = 1 − Σ_d p_d^α s_d^(1−α) ; p_d part du domaine d dans les postes à pourvoir (M37), s_d part dans l'offre entrante (débutants + immigrés récents en emploi + reconversions) ; moyenne mobile centrée sur 3 ans"
+  alpha:
+    central: 0.5
+    fourchette: [0.3, 0.7]
+    preuve: L
+    source: sahin_song_topa_violante_2014
+    fiabilite: A
+    note: "part des emplois vacants dans la fonction d'appariement ; les auteurs jugent 0,5 approprié"
+  indice_controle: "I_JR = ½ Σ_d |p_d − s_d| (Jackman-Roper), publié à côté, non utilisé dans u*"
+  valeurs_reference_m37:
+    preuve: E
+    source: "labo/fiches/L3/resultats/l302_indice.csv (référence p8 R2, profil de sortie M36 [H])"
+    I_S: {2027: 0.053, 2030: 0.028, 2036: 0.023, 2046: 0.016}
+    I_JR: {2027: 0.20, 2030: 0.17, 2036: 0.14, 2046: 0.10}
+    note: "années 2023-2026 instables (postes 425-900 milliers : chocs de la trajectoire d'emploi) ; à recalculer avec le profil de sortie M9"
+
+chomage_structurel:
+  equation: "u*_t = u*_coeur,t + clip(κ_eff · 100 · (I_t − I_ref,t), −0,5, +0,5)   (u* en points)"
+  kappa_structurel:
+    description: "points de chômage par point d'indice, κ = 100·u(1−u)/(1−I) (état stationnaire u = s/(s+f), f = (1−I)·f*)"
+    central: 0.07
+    fourchette: [0.05, 0.15]
+    preuve: L
+    source: sahin_song_topa_violante_2014
+    fiabilite: A
+    note: "0,07 = valeur analytique à u = 7,5 %, I = 3 % ; 0,15 = ratio observé aux États-Unis 2006-2009 (indice par branche +≈5 pts, 0,75 pt de chômage) ; aucune estimation française trouvée"
+  omega_dilution:
+    description: "part de l'inadéquation des flux d'entrants (M37) qui se reporte sur le stock de demandeurs d'emploi (le reste des chômeurs se répartit comme l'emploi)"
+    central: 0.5
+    fourchette: [0.25, 1.0]
+    preuve: H
+    source: aucune
+    note: "non identifié ; 1,0 = borne haute (tous les chômeurs ont la distribution des entrants)"
+  kappa_effectif:
+    central: 0.035
+    fourchette: [0.0125, 0.15]
+    preuve: H
+    note: "κ_eff = ω·κ ; hérite de l'étiquette la plus faible (H)"
+  borne_delta_ustar_pts:
+    central: 0.5
+    preuve: H
+    note: "garde-fou ; l'essor de l'apprentissage 2018-2025 n'a réduit u* que de 0,1 pt (bdf_devulder_palladino_2026)"
+  defaut: {kappa_effectif: 0.0}
+  controle_signe:
+    source: kiss_turrini_vandeplas_2022
+    fiabilite: B
+    preuve: E
+    valeur: "coefficient de l'inadéquation des qualifications sur le chômage à pénuries données : 0,45-0,57 (MCO), 0,04-0,08 (MCG), positif et significatif"
+
+leviers:
+  apprentissage:
+    semi_elasticite_entrees_par_1000eur:
+      central: 0.07
+      fourchette: [0.04, 0.10]
+      preuve: L
+      source: [ipp_rapport51_apprentissage_2024, insee_ndc_juin_2025_emploi]
+      fiabilite: B
+      note: "fourchette [H] autour de la valeur citée par l'Insee ; à remplacer par l'estimation c3_apprentissage (non encore produite : c_parametres_estimes.json absent)"
+    stock_alternants_prives_2024:
+      central: 1040000
+      preuve: D
+      source: insee_ndc_juin_2025_emploi
+    part_emplois_nets:
+      central: 0.5
+      fourchette: [0.25, 0.8]
+      preuve: H
+      note: "aucune estimation publiée trouvée de la part d'emplois nets ; l'IPP attribue à l'aide 56 % de la hausse 2019-2020 (≠ part d'emplois nets)"
+    effet_insertion_24_mois_pts:
+      central: 10
+      fourchette: [0, 15]
+      preuve: H
+      source: [depp_inserjeunes_2026, cahuc_hervelin_2020, tresor_eco_376_2025]
+      note: "écart brut 2023 : +14 pts (73 % contre 59 %), CAP +29, bac pro +21, BTS +7 [D, sélection] ; +15 pts à 2 ans par la rétention (Cahuc-Hervelin) ; avantage nul au master"
+    effet_chomage_jeunes_par_pt_de_part:
+      central: -0.07
+      fourchette: [-0.07, 0.0]
+      preuve: E
+      source: cahuc_hervelin_2020
+      fiabilite: B
+      note: "+10 pts de part d'apprentis → chômage des jeunes 24,3 % → 23,6 % (modèle calibré, CAP)"
+    cout_public_par_apprenti_eur:
+      central: 14700
+      fourchette: [14700, 23830]
+      preuve: D
+      source: [tresor_eco_376_2025, igas_igf_2024_apprentissage_formation]
+    effet_sur_I: "par M37 : apprentis supplémentaires ajoutés à l'offre entrante s_d au prorata des domaines des apprentis (recensement 2022, EMPL = 11) [H]"
+    controle_macro: "bdf_devulder_palladino_2026 : essor 2018-2025 → u* −0,1 pt [E, B]"
+  reconversion:
+    effet_reprise_emploi_12_mois:
+      central: 0.09
+      fourchette: [0.0, 0.10]
+      preuve: E
+      source: frick_hazard_mayaux_zuber_2024
+      fiabilite: B
+      note: "toutes formations +0,089 ; certifiantes +0,102 ; identification fragile selon les auteurs → borne basse 0"
+    effet_reprise_emploi_24_mois:
+      central: 0.06
+      fourchette: [0.0, 0.08]
+      preuve: E
+      source: frick_hazard_mayaux_zuber_2024
+    verrouillage_3_mois:
+      central: -0.03
+      fourchette: [-0.04, 0.0]
+      preuve: E
+      source: frick_hazard_mayaux_zuber_2024
+    part_vers_domaine_cible:
+      central: 0.6
+      fourchette: [0.4, 0.8]
+      preuve: H
+      source: igas_igf_2024_apprentissage_formation
+      note: "PTP : 61 % en emploi en lien avec la formation à 6 mois [D, descriptif] ; la formation ne réoriente pas systématiquement vers les marchés tendus (frick_hazard_mayaux_zuber_2024)"
+    cout_par_reconversion_eur:
+      central: 29716
+      preuve: D
+      source: igas_igf_2024_apprentissage_formation
+      note: "PTP 2023 ; CPF : coût moyen ≈ 1 500 €/dossier (2,3 Md€ / 1,5 M), effet causal non trouvé"
+  immigration_ciblee:
+    entrees_motif_economique_2024:
+      central: 55600
+      preuve: D
+      source: dgef_titres_2024
+    eviction_emploi_natifs:
+      central: 0.0
+      fourchette: [-0.2, 0.0]
+      preuve: E
+      source: signorelli_2025
+      fiabilite: A
+      note: "embauches de Français inchangées après l'ouverture de 2008 ; borne −0,2 [H]"
+    effet_tension_par_hausse_50pct_embauches_etrangers:
+      central: -0.04
+      preuve: E
+      source: signorelli_2025
+      note: "tension −4 % et emploi des métiers ciblés +1,4 %"
+    elasticite_salaire_relatif_natifs:
+      central: 0.0
+      fourchette: [-1.0, 0.33]
+      preuve: E
+      source: [signorelli_2025, borjas_edo_2026, ortega_verdugo_2014]
+      note: "désaccord : −0,7 à −1,0 par cellule (Borjas-Edo), ≈ 0 en moyenne pour les métiers qualifiés ciblés (Signorelli ; salaires d'embauche ≈ −7 %), +3,3 % pour +10 pts de part d'immigrés (Ortega-Verdugo) ; valeur centrale 0 = résultat de l'évaluation la plus proche du levier"
+    effet_sur_I: "par M37 (levier_immigration, domaines de la liste des métiers en tension : liste_metiers_tension_2025)"
+
+salaires_et_capacites:
+  phi_W_salaire_relatif_branche:
+    equation: "Δln w_b,t = Δln w_t + φ_W · (T_b,t−1 − T̄_t−1), T = part d'entreprises signalant une pénurie (pts)"
+    central: 0.0
+    variante: 0.0002
+    fourchette: [0.0, 0.0005]
+    preuve: E
+    source: [c4_panel_penuries_ue, insee_ndc_2019_salaires_tensions, dokmeci_jmp]
+    note: "estimation 0,00019 (0,00023) non significative ; au niveau agrégé, les difficultés de recrutement n'ajoutent rien au chômage (Insee 2019) ; défaut 0 (pas de double compte avec u − u*)"
+  phi_Q_capacites:
+    equation: "ln Q_b,t = ln Q_b,t^coeur − φ_Q · max(0, déséquilibre_b,t) (déséquilibre M37 en % de l'emploi, ventilé en branches)"
+    central: 0.0
+    fourchette: [0.0, 0.5]
+    preuve: H
+    source: [c4_panel_penuries_ue, signorelli_2025]
+    note: "aucune perte de production détectée en panel (coefficient +0,0010, non significatif) ; gain d'entreprise transitoire (≈ 2 ans) quand l'embauche est facilitée ; variante seulement"
+  productivite:
+    central: 0.0
+    preuve: H
+    source: patterson_sahin_topa_violante_2016
+    note: "Royaume-Uni : l'inadéquation par profession à 3 chiffres expliquerait jusqu'aux 2/3 de l'écart de productivité à sa tendance depuis 2007 (borne haute, non transposée) ; Adalet McGowan et Andrews 2015 non lu ; aucune valeur française : seul le canal de composition de M36 reste actif"

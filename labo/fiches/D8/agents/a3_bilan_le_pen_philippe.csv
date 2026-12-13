@@ -1,0 +1,23 @@
+,programme,2027,2028,2030,2033,2036,2040,2046
+P04 contribution UE (recette APU sans contrepartie extérieure),le_pen,0.3009,0.3009,0.3009,0.3009,0.3009,0.3009,0.3009
+P10 TVA énergie (APU −10 ; ménages coin ; S11 +5),le_pen,-0.108,-0.0565,-0.0565,-0.0566,-0.0567,-0.0568,-0.0569
+G1 dividendes (S11 ne paie que kappa),le_pen,0.0228,0.0684,0.162,0.2107,0.2274,0.2416,0.2524
+G2 D61 (519 payés / 442 reçus),le_pen,0.0001,0.0042,0.0027,0.0004,-0.0012,-0.0015,-0.0006
+G3 D62 (566 reçus / 510 versés),le_pen,0.0148,0.0312,0.0414,0.0566,0.0708,0.0845,0.0983
+G4 D5 (impôt sur prestations hors base ; progressivité IR),le_pen,-0.0533,-0.0166,-0.0083,-0.0111,-0.0096,-0.0037,0.0086
+G5 EBE marchand hors S11 (1 - 0.979),le_pen,-0.0012,-0.012,-0.018,-0.0218,-0.0238,-0.0251,-0.026
+G6 intérêts aux ménages (décalage d'un an),le_pen,-0.0008,0.0,-0.0015,-0.0006,-0.0033,-0.0072,-0.0183
+somme identifiée,le_pen,0.1753,0.3196,0.4226,0.4784,0.5045,0.5328,0.5584
+résidu observé pE8,le_pen,0.1915,0.2237,0.3476,0.4282,0.4864,0.5563,0.6303
+non expliqué,le_pen,0.0162,-0.0958,-0.075,-0.0502,-0.0181,0.0236,0.0719
+"H06 exonération des heures sup. (APU −16,8 ; ménages paient toujours D61)",philippe,-0.5607,-0.5607,-0.5607,-0.5607,-0.5607,-0.5607,-0.5607
+"H11a impôts de production (APU −25 + IS 1,9 ; S11 +7,5)",philippe,0.0,-0.5176,-0.5176,-0.5176,-0.5176,-0.5176,-0.5176
+G1 dividendes (S11 ne paie que kappa),philippe,-0.009,-0.0415,-0.0485,-0.0389,-0.0478,-0.0607,-0.0839
+G2 D61 (519 payés / 442 reçus),philippe,-0.0083,-0.1677,-0.1476,-0.1299,-0.1188,-0.1168,-0.1242
+G3 D62 (566 reçus / 510 versés),philippe,-0.0073,-0.023,0.0025,-0.0051,-0.0271,-0.0494,-0.0535
+G4 D5 (impôt sur prestations hors base ; progressivité IR),philippe,-0.0095,-0.0081,-0.0288,-0.0376,-0.0173,0.0095,0.0232
+G5 EBE marchand hors S11 (1 - 0.979),philippe,0.0013,0.0141,0.0135,0.0124,0.0119,0.0139,0.0168
+G6 intérêts aux ménages (décalage d'un an),philippe,-0.0075,-0.0111,-0.0012,-0.0047,-0.005,-0.0016,0.004
+somme identifiée,philippe,-0.6009,-1.3155,-1.2884,-1.2821,-1.2824,-1.2834,-1.2959
+résidu observé pE8,philippe,-0.5336,-1.1237,-1.2995,-1.3144,-1.3335,-1.3234,-1.2707
+non expliqué,philippe,0.0674,0.1918,-0.0111,-0.0323,-0.051,-0.04,0.0252

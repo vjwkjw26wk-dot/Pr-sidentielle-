@@ -68,3 +68,24 @@ R&D −3,6 % (activité plus faible) → −0,14 % ; enseignement (stock d'il y 
 contre +0,65 % pour l'ancien forfait du seul investissement public. Le Pen : la baisse d'activité réduit la R&D et la
 baisse de consommation publique réduit le capital éducatif : PIB −0,2 point de plus. Les effets sur la dette restent
 inférieurs à 1 point : à l'horizon 2047, les stocks n'ont pas le temps de produire de gros écarts (délais, dépréciation).
+
+## Restrictions d'investissement imposées par une règle budgétaire (pF2)
+
+Même économie sous R2, l'effort porté par la consommation publique (30 % de l'effort) étant reporté sur
+l'investissement public (nouvel instrument), simulée en variante de R2 (`l2f1b_regle_investissement_variante.py`) :
+
+| | 2030 | 2036 | 2046 |
+|---|---|---|---|
+| Capital public | −1,5 % | −11,8 % | −44,0 % |
+| Productivité (niveau) | −0,12 % | −0,93 % | −3,34 % |
+| PIB | +0,31 % | −0,06 % | −0,95 % |
+| Chômage | −0,27 pt | −0,40 pt | −0,86 pt |
+| Prix | +0,07 % | +0,66 % | +1,79 % |
+| Dette | +0,4 pt | +3,9 pts | **+18,4 pts** |
+
+Couper l'investissement plutôt que la consommation publique ménage la demande à court terme (multiplicateur plus
+faible, contenu en importations plus élevé), mais l'effort exigé par la règle passe de 6,5 à 7,5 points de PIB et la
+perte de capital public (coupe de l'ordre de la moitié de la FBCF des APU en fin de période) réduit la productivité de
+3,3 % en 2046 : la dette finit 18 points plus haute. Le chômage baisse parce que la production reste contrainte par la
+demande (moins de productivité, plus d'emplois pour la même production) : effet de la fermeture, à lire avec L2-E1.
+Avec les forfaits (pF1), la même coupe n'avait aucun effet sur la productivité.

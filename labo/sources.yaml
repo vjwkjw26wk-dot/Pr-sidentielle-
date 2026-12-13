@@ -231,3 +231,214 @@ verbist_forster_vaalavuo_2012:
   valeurs: "services en nature ≈ 13 % du PIB en moyenne OCDE ; ils réduisent les inégalités de revenu d'un cinquième à un tiers selon l'indicateur"
   calibre: [contrôle d'ordre de grandeur ; référence méthodologique (valorisation au coût, échelles d'équivalence ajustées des besoins)]
   limites: "comparaison internationale vers 2007 ; détail méthodologique non relu ici (page lue en partie)"
+
+# ---- Lot 3 (L3) : inadéquation, tensions, apprentissage, formation, migrations de travail (veille du 13 déc. 2026) ----
+sahin_song_topa_violante_2014:
+  titre: "Şahin, Song, Topa, Violante — Mismatch Unemployment, American Economic Review 104(11), 2014, p. 3529-3564 (NBER WP 18265)"
+  producteur: AER (comité de lecture)
+  url: [https://www.nber.org/papers/w18265, https://violante.economics.princeton.edu/sites/g/files/toruqf5621/files/documents/mismatchpaper_AER_resubmission_final.pdf]
+  fiabilite: A
+  etiquette: E
+  valeurs: "États-Unis 2006→oct. 2009 : hausse du chômage 5,4 pts dont inadéquation par branche 0,59-0,75 pt (11-14 %), par profession à 2 chiffres 0,60-1,15 pt (11-21 %), à 3 chiffres 0,94-1,58 pt (17-29 %) ; indice par branche ≈ 2-3 % avant 2006, 7-8 % mi-2009 ; α = 0,5 ; inadéquation géographique négligeable"
+  calibre: [forme de l'indice I_S (éq. 8), α, ordre de grandeur κ (pts de chômage par point d'indice ≈ 0,12-0,15 aux États-Unis 2009)]
+  limites: "États-Unis, récession 2008-2009 ; borne supérieure (efficacité d'appariement égale entre segments) ; pas d'estimation française de cette méthode trouvée"
+
+kiss_turrini_vandeplas_2022:
+  titre: "Kiss, Turrini, Vandeplas — Slack vs. tightness in euro area labour markets: growing mismatch after COVID-19?, Quarterly Report on the Euro Area 21(2), Commission européenne, 2022 (ip184)"
+  producteur: Commission européenne (DG ECFIN)
+  url: [https://economy-finance.ec.europa.eu/system/files/2022-07/ip184_en-chapter%20II.pdf]
+  fiabilite: B
+  etiquette: E
+  valeurs: "courbe de Beveridge en panel (19 pays de la zone euro, trimestriel) : indicateur d'inadéquation des qualifications (dispersion relative des taux d'emploi par niveau, Kiss et Vandeplas 2015) coefficient 0,45-0,57 (MCO) ou 0,04-0,08 (MCG faisables), significatif ; dispersion sectorielle des pénuries non significative ; 2020-2021 : contribution faible de l'inadéquation"
+  calibre: [contrôle de signe et borne du lien inadéquation → chômage à pénuries données]
+  limites: "unités de l'indicateur non précisées dans le texte lu ; France absente des graphiques d'emplois vacants ; coefficient très sensible à l'estimateur"
+
+bdf_devulder_palladino_2026:
+  titre: "Devulder, Palladino — Les réformes du marché du travail et la baisse du chômage structurel en France : rétrospective 2015-2025, Bulletin de la Banque de France 264/1, mai-juin 2026"
+  producteur: Banque de France
+  url: [https://www.banque-france.fr/system/files/2026-05/BDF264-1_Ch%C3%B4mage-structurel_web.pdf]
+  fiabilite: B
+  etiquette: E
+  valeurs: "chômage structurel −1,3 pt (2015-2025) dont réformes 1,1 : paquet pro-emploi (ordonnances 2017, contrôle, formation 2018) −0,4 ; assurance chômage −0,6 ; apprentissage −0,1 ; vieillissement −0,1 ; résidu −0,1 ; courbe de Beveridge déplacée vers l'intérieur depuis 2022"
+  calibre: [borne de l'effet de l'apprentissage sur u* (−0,1 pt pour l'essor 2018-2025), cible de confrontation]
+  limites: "évaluations ex ante additionnées, interactions ignorées ; pas d'indice d'inadéquation"
+
+tresor_eco_404_2026:
+  titre: "Baaklini, Nguyen — Marché du travail : quelles marges pour retrouver le chemin du plein emploi ?, Trésor-Éco n° 404, septembre 2026"
+  producteur: DG Trésor
+  url: [https://www.tresor.economie.gouv.fr/Articles/58cdabc0-da6b-44df-9e9d-df575577c925/files/f0c8a33f-4c6a-4d15-8d4f-b0c919294af6]
+  fiabilite: B
+  etiquette: F
+  valeurs: "taux d'emplois vacants 2,3 % (T4 2025, privé) ; BMO 2026 : 2,28 M de projets, 43,8 % jugés difficiles (50,1 % en 2025) ; 2/3 des 30 métiers les plus en tension exigent une formation spécifique ; chômage structurel 2025 : CE 7,4 %, BdF 7,8 %"
+  calibre: [contrôle des niveaux de tension et de u* de départ]
+  limites: "synthèse ; pas d'estimation du lien inadéquation → chômage"
+
+dares_tensions_2024:
+  titre: "Ducatel, Villedieu, Chartier, Lainé — Les tensions sur le marché du travail en 2024 : en repli après un niveau record, Dares Résultats n° 5, février 2026 (Dares-France Travail)"
+  producteur: Dares, France Travail
+  url: [https://dares.travail-emploi.gouv.fr/publication/les-tensions-sur-le-marche-du-travail-en-2024, https://centre-val-de-loire.dreets.gouv.fr/sites/centre-val-de-loire.dreets.gouv.fr/IMG/pdf/dares_dr_tensions_2024.pdf]
+  fiabilite: A
+  etiquette: F
+  valeurs: "6 métiers sur 10 en tension forte ou très forte en 2024 (7 sur 10 en 2023) ; 55 % des salariés (près des 2/3 en 2023) ; 2023 = maximum depuis 2011 ; intensité d'embauche 0,35 → 0,18 ; 23 des 30 métiers les plus tendus ont une non-attractivité salariale faible ou très faible ; FAP 2021 (228 postes) ; normalisation 2011-2022"
+  calibre: [cible de confrontation des déséquilibres M37 par domaine ; signe du lien tension-salaire (descriptif)]
+  limites: "site Dares protégé par captcha : fichiers de données (séries 2011-2024 par FAP) non téléchargés ici ; indicateur synthétique sans série numérique dans le texte lu"
+
+dares_tensions_2025:
+  titre: "Dares-France Travail — Les tensions sur le marché du travail en 2025, Dares Résultats n° 46, octobre 2026"
+  producteur: "Dares, France Travail (lu via presse : tpeactu.fr 23/10/2026, socialmag.news 25/10/2026)"
+  url: [https://dares.travail-emploi.gouv.fr/publication/les-tensions-sur-le-marche-du-travail-en-2025, https://tpeactu.fr/2026/10/23/metiers-tension-recrutement-tpe-etude-dares-2025/]
+  fiabilite: C
+  etiquette: F
+  valeurs: "53 % des métiers en tension forte ou très forte en 2025 (64 % en 2024, chiffre révisé) ; 46 % de l'emploi salarié (56 % en 2024) ; hors crise sanitaire, niveau le plus bas depuis 2017"
+  calibre: [contrôle de la tendance récente des tensions]
+  limites: "lu par la presse (source primaire inaccessible, captcha) : note C tant que non relu ; l'écart 60 %/64 % pour 2024 tient sans doute à une révision"
+
+insee_ndc_2019_salaires_tensions:
+  titre: "Insee — Note de conjoncture juin 2019, éclairage salaires (difficultés de recrutement et salaires)"
+  producteur: Insee
+  url: [https://www.insee.fr/fr/statistiques/fichier/4176760/062019_ndc_eclairage_salaires.pdf]
+  fiabilite: B
+  etiquette: E
+  valeurs: "SMPT trimestriel (branches marchandes non agricoles, 1991-2017) sur les difficultés de recrutement (enquêtes de conjoncture) : coefficients positifs 0,0089 (0,005) et 0,0146 (0,003) selon la sous-période (avant/après 2015), plus faible après 2015 ; les difficultés n'apportent pas d'information au-delà du chômage"
+  calibre: [justifie de ne pas ajouter de terme de tension agrégé dans l'équation de salaire au-delà de u − u*]
+  limites: "attribution des deux coefficients aux sous-périodes illisible dans la version lue ; agrégé, pas par métier"
+
+c4_panel_penuries_ue:
+  titre: "Laboratoire, chantier C4 — panel Eurostat (27 pays × 3 secteurs, 2005-2024) : pénuries de main-d'œuvre, salaires relatifs et production"
+  producteur: laboratoire (labo/fiches/C/c4_salaires_tensions.py, résultats c4_salaires_tensions.md)
+  url: [labo/fiches/C/resultats/c4_salaires_tensions.md]
+  fiabilite: B
+  etiquette: E
+  valeurs: "salaire relatif sectoriel : +0,00019 (0,00023) log/an par point d'entreprises citant une pénurie l'année précédente (0,00026 hors 2020-2021 ; 0,00038 contemporain), non significatif ; production : +0,0010 (0,0006), pas de perte de production détectable"
+  calibre: [φ_W (tension → salaire relatif de branche) ; φ_Q (tension → capacités)]
+  limites: "estimation interne non publiée ; 3 secteurs seulement ; enquêtes de conjoncture comme mesure de tension"
+
+dokmeci_jmp:
+  titre: "Dokmeci — Worker Bargaining Power and Market Tightness: Theory and Evidence (job market paper, données BTS-Postes, FARE, tensions Dares 2011-2023)"
+  producteur: document de travail individuel
+  url: [https://www.tunadokmeci.com/Dokmeci_JMP.pdf]
+  fiabilite: C
+  etiquette: E
+  valeurs: "France 2011-2023, métier × département : effet direct de la tension sur le salaire horaire non significatif (0,011 ; e.t. 0,044) ; la tension accroît la transmission de la productivité marginale au salaire (+13 % pour un écart type) ; tension à l'embauche significative (0,31 ; e.t. 0,03)"
+  calibre: [borne : effet des tensions sur les salaires surtout à l'embauche et par la transmission de la productivité]
+  limites: "non publié ; unités de la tension non précisées dans le passage lu ; lu en partie"
+
+frick_hazard_mayaux_zuber_2024:
+  titre: "Frick, Hazard, Mayaux, Zuber — How Does Vocational Training Impact Job Seekers' Professional Transitions?, Banque de France WP 985, décembre 2024"
+  producteur: Banque de France
+  url: [https://www.banque-france.fr/system/files/2024-12/WP985.pdf]
+  fiabilite: B
+  etiquette: E
+  valeurs: "ForCE 2018-2020, demandeurs d'emploi ayant eu un emploi stable : reprise d'emploi −0,026 / +0,008 / +0,089 / +0,062 à 3/6/12/24 mois (toutes formations) ; certifiantes −0,042 / −0,017 / +0,102 / +0,082 ; à 24 mois, transitions vers un métier éloigné +0,048 (certifiantes +0,063) ; pas de réorientation systématique vers les marchés tendus (+0,032 vers plus tendu, +0,034 vers moins tendu)"
+  calibre: [effet d'une reconversion sur l'emploi à 12-24 mois ; part des formés qui changent de métier ; effet de verrouillage initial]
+  limites: "hypothèse d'identification jugée fragile par les auteurs (non clairement causal)"
+
+igas_igf_2024_apprentissage_formation:
+  titre: "IGAS-IGF — Revue de dépenses publiques d'apprentissage et de formation professionnelle, mars 2024 (IGF 2023-M-112-04 / IGAS 2023-123R)"
+  producteur: IGAS, IGF
+  url: ["https://igas.gouv.fr/sites/igas/files/2024-09/Rapport%20Igas%20-IGF%20Apprentissage-Formation%20(revue%20de%20d%C3%A9penses).pdf"]
+  fiabilite: B
+  etiquette: F
+  valeurs: "apprentissage : ≈ 14 Md€ en 2022 (direction du budget ; 19,9 Md€ selon l'OFCE) ; entrées 321 038 (2018) → 852 000 (2023) ; coût complet unitaire 23 830 € ; effets d'aubaine évoqués sans chiffrage ; CPF : ≈ 3 Md€ (2,1 M dossiers) en 2022, 2,3 Md€ (1,5 M) en 2023 ; 27 % des demandeurs d'emploi déclarent que la formation les a aidés ; PTP : > 18 000 reconversions en 2023, coût moyen 29 716 €, 61 % en emploi en lien avec la formation à 6 mois"
+  calibre: [coût par contrat d'apprentissage, coût par reconversion (PTP), volumes]
+  limites: "indicateurs déclaratifs ou descriptifs pour le CPF et le PTP (pas d'effet causal) ; rapport lu en partie"
+
+tresor_eco_376_2025:
+  titre: "Barde, Gantois, Gouy-Waz, Leclair — L'apprentissage en France : quel bilan pour quels objectifs ?, Trésor-Éco n° 376, novembre 2025"
+  producteur: DG Trésor
+  url: [https://www.tresor.economie.gouv.fr/Articles/2025/11/25/l-apprentissage-en-france-quel-bilan-pour-quels-objectifs]
+  fiabilite: B
+  etiquette: F
+  valeurs: "879 000 contrats en 2024 (306 000 en 2017) ; > 1 M d'apprentis fin 2024 ; coût public ≈ 15 Md€ en 2023, 14 700 € par apprenti ; CAP : 63 % des apprentis en emploi à 18 mois contre 36 % des scolaires (sortants 2021) ; avantage décroissant avec le niveau, limité au master"
+  calibre: [coût budgétaire par apprenti ; gradient de l'effet d'insertion par niveau]
+  limites: "écarts d'insertion descriptifs (sélection) ; page de synthèse lue"
+
+ipp_rapport51_apprentissage_2024:
+  titre: "Chouc, Filippucci, Garrouste, Messi, Rain, Uhlendorff — Évaluation du plan 1 jeune 1 solution : aides à l'apprentissage, rapport IPP n° 51, janvier 2024"
+  producteur: Institut des politiques publiques
+  url: [https://www.ipp.eu/wp-content/uploads/2024/01/1_jeune_1_solution_apprentissage-1.pdf]
+  fiabilite: B
+  etiquette: E
+  valeurs: "différence de discontinuités au seuil de 250 salariés (DSN 2017-2020) : −18 % d'embauches d'apprentis au-dessus du seuil en 2020 ; 80 500 embauches de 2020 attribuées à l'aide, soit 56 % de la hausse 2019-2020 ; pas de substitution aux CDD ni aux stages ; élasticité +7 % d'entrées pour 1 000 € (citée par l'Insee, NDC juin 2025)"
+  calibre: [semi-élasticité des entrées en apprentissage à l'aide (0,07 par 1 000 €) ; part de la hausse due à l'aide]
+  limites: "effet local au seuil de 250 salariés ; tendances préalables pour le supérieur ; rapport lu en partie (jusqu'au § 3.2.2)"
+
+insee_ndc_juin_2025_emploi:
+  titre: "Insee — Note de conjoncture juin 2025, fiche Emploi"
+  producteur: Insee
+  url: [https://insee.fr/fr/statistiques/fichier/8594879/ndc-juin-2025-emploi.pdf]
+  fiabilite: B
+  etiquette: E
+  valeurs: "alternance ≈ 1/3 de la hausse de l'emploi total fin 2019 → fin 2022 ; alternants du privé ≈ 550 000 (début 2017) → 1 040 000 (fin 2024) ; baisse des aides 2025 (6 000 → 5 000 € ; 2 000 € au-delà de 250 salariés) : −85 000 alternants en 2025 ; élasticité IPP +7 %/1 000 €"
+  calibre: [contrôle de l'effet emploi d'une variation des aides ; contribution de l'alternance à l'emploi]
+  limites: "prévision ; part d'emplois nets non explicitée"
+
+depp_inserjeunes_2026:
+  titre: "DEPP — Notes d'information 26.26 (lycéens professionnels) et 26.27 (apprentis) : insertion deux ans après la sortie en 2023, juin 2026"
+  producteur: DEPP (Éducation nationale), Dares (InserJeunes)
+  url: [https://www.education.gouv.fr/sites/default/files/document/depp-ni-2026-27inserjeuens-apprentispdf-518171.pdf, https://www.education.gouv.fr/sites/default/files/document/depp-ni-2026-26inserjeuneslyceens-propdf-518165.pdf]
+  fiabilite: A
+  etiquette: F
+  valeurs: "taux d'emploi salarié à 24 mois, sortants 2023 : apprentis 73 % (CAP 70, bac pro 78, BTS 77), CAP à 6 mois 59 %, CDI ou fonction publique 48 % ; lycéens professionnels 59 % (CAP 41, bac pro 57, BTS 70), ≈ 45 % à 6 mois"
+  calibre: [écart brut d'insertion apprentis − scolaires par niveau (borne haute de l'effet causal)]
+  limites: "écarts descriptifs : sélection à l'entrée en apprentissage ; emploi salarié seulement"
+
+cahuc_hervelin_2020:
+  titre: "Cahuc, Hervelin — Apprenticeship and Youth Unemployment, IZA DP 13154, avril 2020"
+  producteur: IZA (document de travail d'équipe reconnue)
+  url: [https://docs.iza.org/dp13154.pdf]
+  fiabilite: B
+  etiquette: E
+  valeurs: "taux d'emploi à 2 ans des apprentis ≈ +15 pts par rapport aux scolaires de même diplôme ; testing (3 110 candidatures, CAP cuisinier et maçon, 2018) : rappels 28,3 % contre 27,5 % (non significatif) ; 33,6 % des apprentis embauchés par l'entreprise formatrice (8,5 % des stagiaires) ; +10 pts de part d'apprentis → chômage des jeunes 24,3 % → 23,6 %"
+  calibre: [effet macro d'une hausse de la part d'apprentis sur le chômage des jeunes (−0,07 pt par point de part) ; mécanisme de rétention]
+  limites: "deux métiers, niveau CAP ; modèle calibré pour l'effet agrégé"
+
+signorelli_2025:
+  titre: "Signorelli — Do Skilled Migrants Compete with Native Workers? Analysis of a Selective Immigration Policy, Journal of Human Resources (2025, DOI 10.3368/jhr.0922-12535R3) ; résumé IPP Policy Brief n° 63, 2021"
+  producteur: JHR (comité de lecture) ; IPP
+  url: [https://ideas.repec.org/p/hal/journl/halshs-04954740.html, https://www.ipp.eu/wp-content/uploads/2021/11/Note_IPP_63_en_compressed.pdf]
+  fiabilite: A
+  etiquette: E
+  valeurs: "réforme de 2008 (30 métiers en tension ouverts aux non-UE, ≈ 10 % de l'emploi privé) : embauches d'étrangers +50 % et plus, embauches de Français inchangées, emploi des métiers ciblés +1,4 %, tension −4 % ; salaire moyen des étrangers −3,3 %, des Français non significatif ; salaires d'embauche −14 % (étrangers), ≈ −7 % (Français) ; entreprises +1,4 % d'effectif, productivité inchangée ; effets sectoriels dissipés en ≈ 2 ans"
+  calibre: [effet de l'immigration ciblée sur l'emploi des métiers en tension et sur la tension ; absence d'éviction des natifs ; effet transitoire sur les capacités]
+  limites: "métiers qualifiés techniques ; chiffres lus dans le résumé IPP (2021) ; la version JHR peut différer"
+
+borjas_edo_2026:
+  titre: "Borjas, Edo — Gender, Selection into Employment, and the Wage Impact of Immigration, Journal of Labor Economics 44(2), 2026, p. 515-552 (NBER WP 28682)"
+  producteur: JOLE (comité de lecture)
+  url: [https://www.nber.org/papers/w28682]
+  fiabilite: A
+  etiquette: E
+  valeurs: "France : élasticité du salaire des natifs à l'offre immigrée d'une cellule qualification × expérience −0,7 à −1,0 après correction de la sélection, hommes et femmes"
+  calibre: [borne basse de l'effet salarial relatif de l'immigration ciblée (cellule)]
+  limites: "effet relatif par cellule (pas l'effet agrégé de long terme)"
+
+ortega_verdugo_2014:
+  titre: "Ortega, Verdugo — The impact of immigration on the French labor market: Why so different?, Labour Economics 29, 2014, p. 14-27"
+  producteur: Labour Economics (comité de lecture)
+  url: [https://econpapers.repec.org/RePEc:eee:labeco:v:29:y:2014:i:c:p:14-27]
+  fiabilite: A
+  etiquette: E
+  valeurs: "+10 pts de part d'immigrés dans une cellule → salaires des natifs +3,3 % (contraste avec Borjas 2003 pour les États-Unis)"
+  calibre: [borne haute (effet salarial positif) : désaccord avec Borjas et Edo]
+  limites: "période et données antérieures ; résumé lu seulement"
+
+liste_metiers_tension_2025:
+  titre: "Arrêté du 21 mai 2025 (JO du 22 mai 2025) fixant la liste des métiers en tension pour les travailleurs étrangers (loi du 26 janvier 2024)"
+  producteur: ministères de l'Intérieur et du Travail (lu via info.gouv.fr et Journal du Net)
+  url: [https://www.info.gouv.fr/actualite/travailleurs-etrangers-la-liste-des-metiers-en-tension-actualisee, https://www.journaldunet.com/business/1541863-metiers-en-tension-2025-publication-tardive-contestations-immediates]
+  fiabilite: B
+  etiquette: F
+  valeurs: "liste régionale d'environ 80 professions (BTP, agriculture salariée, aide à domicile, cuisine, ménage, hôtellerie-restauration…) ; critères : tension et présence de travailleurs non UE ; succède à la liste de 2021 ; ouvre une admission exceptionnelle au séjour (3 ans de présence, 12 bulletins sur 24 mois)"
+  calibre: [domaines cibles du levier d'immigration professionnelle de M37]
+  limites: "nombre de métiers lu dans la presse (C) ; titres délivrés au titre de la liste non publiés dans les sources lues"
+
+patterson_sahin_topa_violante_2016:
+  titre: "Patterson, Şahin, Topa, Violante — Working Hard in the Wrong Place: A Mismatch-Based Explanation to the UK Productivity Puzzle, European Economic Review 84, 2016, p. 42-56 (IZA DP 9629)"
+  producteur: EER (comité de lecture)
+  url: [https://iza.org/publications/dp/9629]
+  fiabilite: A
+  etiquette: E
+  valeurs: "Royaume-Uni : l'inadéquation par profession (3 chiffres) expliquerait jusqu'aux deux tiers de l'écart de la productivité du travail à sa tendance depuis 2007"
+  calibre: [borne haute d'un canal inadéquation → productivité (non retenu)]
+  limites: "Royaume-Uni ; borne supérieure ; résumé lu seulement"

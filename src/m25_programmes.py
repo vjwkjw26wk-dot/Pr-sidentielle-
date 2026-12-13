@@ -247,6 +247,26 @@ def flux_routage(trad: dict):
     e = (trad.get("ecarts") or {}).get("autres_investissements")
     if e and e[0] == "ratio":
         out["ratio_ai"] = {int(a): float(v) for a, v in e[1].items()}
+    # routage v2 (audit A3, 13 déc. 2026) — utilisé seulement si M8.SPEC["routage_flux_v2"]
+    ue = {}
+    for x in com.get("recettes_ciblees", []):
+        if x["assiette"] == "ue":                     # moindre contribution au budget de l'UE : le reste du monde reçoit moins
+            for a, v in x["net_M€"].items():
+                ue[int(a)] = ue.get(int(a), 0.0) + v / pib0
+    out["ue_part_pib"] = ue
+    tt = com.get("temps_travail_v11")
+    if tt:                                            # exonération des heures supplémentaires : D61 rendu aux salariés
+        deb = next((int(c[2]) for c in trad.get("curseurs", []) if c[0] == "temps_travail"), 2027)
+        out["exoneration_menages_part_pib"] = {a: tt["exoneration_cotisations_M€"] / pib0 * (0.5 if a == deb else 1.0)
+                                               for a in range(deb, 2048)}
+    lam = float(com.get("incidence_impots_production_salaires") or 0.0)
+    ip = {}
+    for c in trad.get("curseurs", []):
+        if c[0] == "impots_production":               # S11 reçoit (ou paie) toute la variation de l'impôt ; les canaux prix
+            md, deb = float(c[1]), int(c[2])          # (répercussion 50 %) et salaires (incidence λ) jouent déjà par ailleurs
+            for a in range(deb, 2048):
+                ip[a] = ip.get(a, 0.0) - md * 1e3 * (0.5 + lam) / pib0
+    out["impots_production_s11_part_pib"] = ip
     # coût public d'une hausse du SMIC (calage des recettes, 660 M€ par point) : 400 M€ d'allègements (employeurs) et
     # 260 M€ de masse salariale publique (ménages), Institut Montaigne 2022, repris de simulateur/executer.py
     for c in trad.get("curseurs", []):

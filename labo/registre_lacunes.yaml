@@ -1458,3 +1458,39 @@
   description: "La traduction en cache de Philippe n'a pas de distribution M10 : l'effet direct des mesures par décile manque (lot 4). Exécuter OpenFisca pour ce programme."
   critere_succes: "Distribution statique de Philippe disponible ; contrôle micro-macro < 1 %."
   historique: ["2026-12-13 lot 4"]
+- id: L2-G1
+  titre: Écarts comptables génériques restants (D61, D62 des régimes privés, assiette D5, TVA énergie Le Pen)
+  type: erreur
+  gravite: faible
+  priorite: 3
+  statut: ouvert
+  description: >
+    Audit A3 (labo/fiches/D8/agents/A3_tracabilite_le_pen_philippe.md, propositions a3_registre_propositions.yaml) :
+    cotisations et prestations des régimes privés (S12) non rattachées (−0,12 à −0,17 pt Philippe, +0,10 Le Pen) ;
+    TVA énergie de Le Pen (−0,06 à −0,11) ; assiette D5 des APU. Corrigés dans pF4 : contribution à l'UE, exonération
+    des heures supplémentaires, impôts de production, dividendes (pF3).
+  critere_succes: "Résidu de chaque variante égal à celui de la référence à 0,3 point près."
+  historique: ["2026-12-13 audit A3"]
+- id: L2-G2
+  titre: Traduction de l'emploi public de Philippe (−250 000 postes → −98 000 emplois non marchands en 2046)
+  type: traduction
+  gravite: moyenne
+  priorite: 2
+  statut: ouvert
+  description: "Audit A3 : H03 devient une baisse de 14 Md€ du volume de consommation publique, pas une suppression de postes ; Le Pen (P05) retire −222 000 emplois dès 2027. Harmoniser la traduction des suppressions de postes."
+  critere_succes: "Suppressions de postes traduites de façon homogène entre programmes."
+  historique: ["2026-12-13 audit A3"]
+
+- id: L3-01
+  titre: "Lot 3 — leviers formation/apprentissage/reconversion et migrations non modélisés ; indice d'inadéquation sur tous domaines"
+  statut: ouverte
+  date: 2026-12-13
+  hypothese_provisoire: "M45 : seul le canal inadéquation -> u* (kappa 0,035) ; effets <= 0,05 pt"
+- id: L2-F1-statut
+  titre: "L2-F1 développé (M44, pF2) et testé (règle d'investissement)"
+  statut: fermee
+  date: 2026-12-13
+- id: L2-G1-statut
+  titre: "Écarts comptables Le Pen / Philippe corrigés dans pF4 (résidus <= 0,27)"
+  statut: fermee
+  date: 2026-12-13

@@ -1,0 +1,73 @@
+# Propositions d'entrées pour labo/registre_lacunes.yaml (agent A3, contradicteur, 13 déc. 2026) — à fusionner par
+# l'intégrateur. Détail : labo/fiches/D8/agents/A3_tracabilite_le_pen_philippe.md. Aucune simulation lancée.
+
+- id: D8-A3-01
+  titre: Contribution à l'UE réduite (P04) — recette APU sans contrepartie dans le compte extérieur
+  type: erreur
+  gravite: moderee
+  priorite: 1
+  statut: ouverte
+  description: >
+    recette_ciblee assiette « ue » : calage des recettes +0,301 pt, rev_prim inchangé. Résidu +0,30 constant (Le Pen).
+    Correction : flux_routage["ue_part_pib"] ajouté à rev_prim (D76). Hypothèse discutable : baisse unilatérale des
+    ressources propres (décision 2020/2053), retours de l'UE inchangés.
+  test_falsification: Le Pen sans P04 sous pE8 — écart de résidu plus bas de 0,30 ± 0,03 à toutes les dates.
+  depend_de: [L2-D7c]
+  historique: ["2026-12-13 A3 (lecture du calage en cache : 0,3009 pt)"]
+
+- id: D8-A3-02
+  titre: Exonération des heures supplémentaires (H06) — APU perdent 16,8 Md€, les ménages paient toujours le D61
+  type: erreur
+  gravite: moderee
+  priorite: 1
+  statut: ouverte
+  description: >
+    executer.py temps_travail : ajouter_recette_apu(−hausse_w × D61 2025) sans baisse du D61 des ménages (_rdb).
+    Résidu −0,56 constant dès 2027. Exonération pleine dès 2027 alors que les heures montent en 2 ans (surévaluée de
+    8,4 Md€ en 2027) et assise sur le D61 total (public compris).
+  test_falsification: Philippe sans H06 sous pE8 — résidu 2027 proche de −0,04 (au lieu de −0,53).
+  depend_de: [L2-D7c]
+  historique: ["2026-12-13 A3"]
+
+- id: D8-A3-03
+  titre: Impôts de production — S11 ne reçoit (ou ne paie) que la part non répercutée ; IS du calage sans payeur
+  type: erreur
+  gravite: moderee
+  priorite: 1
+  statut: ouverte
+  description: >
+    executer.py impots_production : calage md + IS 25 % × 0,3 md ; mesure_profits −0,3 md non imposé ; l'EBE du modèle
+    (VA − salaires) ne contient pas D29 et encaisse la répercussion de prix et de salaires. Flux à un seul côté de
+    0,7 md − IS : Philippe −0,52 dès 2028 ; Mélenchon L06 +0,06. L'IS endogène baisse aussi sur une base fausse
+    (≈ 6 Md€, solde public).
+    Correction : Δd29 dans l'EBE de m21.compte, sans mesure_profits ni calage d'IS.
+  test_falsification: Philippe sans H11 sous pE8 — résidu 2028-2046 plus haut de 0,52 ± 0,05 (hors G2 sur H11b, ≈ 0,1).
+  depend_de: [L2-D7c, D8-A1-04]
+  historique: ["2026-12-13 A3"]
+
+- id: D8-A3-04
+  titre: Postes génériques encore actifs dans pE8 (dividendes, D61, D62, assiette D5 des APU)
+  type: simplification
+  gravite: moderee
+  priorite: 2
+  statut: ouverte
+  description: >
+    G1 dividendes +0,556 ΔD (dividendes_s12 inactif dans pE8) : Le Pen jusqu'à +0,25 ; G2 D61 −0,173 Δcot : Philippe
+    −0,12 à −0,17 ; G3 D62 +0,110 Δprest. de base : Le Pen +0,10 ; G4 D5 : les ménages paient l'impôt sur ajust/mesures/ARE,
+    pas les APU (±0,05).
+  test_falsification: pE8 + dividendes_s12 — résidu Le Pen 2046 plus bas de 0,25 ± 0,05.
+  depend_de: [L2-D8c]
+  historique: ["2026-12-13 A3"]
+
+- id: D8-A3-05
+  titre: Emploi public traduit en volume de G au prorata (H03 −98 k au lieu de −250 k ; P05 −222 k non annoncés)
+  type: hypothese
+  gravite: moderee
+  priorite: 2
+  statut: ouverte
+  description: >
+    emploi_public et depense_fonction passent par _serie_g : environ la moitié de la coupe porte sur les achats et
+    n_nm ∝ q_nm. Asymétrie entre programmes, sans effet sur le résidu ; effet sur l'emploi, le PIB et le solde publiés.
+  test_falsification: comparer Δemploi_non_marchand (pE8) aux annonces — Philippe −98 k en 2046, Le Pen −222 k en 2027.
+  depend_de: []
+  historique: ["2026-12-13 A3 (trajectoires pE8)"]
