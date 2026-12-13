@@ -1,0 +1,16 @@
+Base de résultats, configuration pG2
+programmes_trajectoires.csv, reference.csv <- d8_traj_pG2.pkl
+programmes_synthese.csv <- eP_variantes.csv
+distribution.csv <- labo/fiches/L4/resultats/l403_distribution_pG2.csv
+distribution_coherence.csv <- labo/fiches/L4/resultats/l403_coherence_pG2.csv
+mesures_mvpf.csv <- labo/fiches/L6/resultats/l602_mvpf_pG2.csv
+mesures_deciles_2036.csv <- labo/fiches/L6/resultats/l602_deciles_2036_pG2.csv
+pareto_fronts.csv <- labo/fiches/L6/resultats/l602_fronts_pG2.csv
+pareto_pareto5.csv <- labo/fiches/L6/resultats/l602_pareto5_pG2.csv
+pareto_cibles.csv <- labo/fiches/L6/resultats/l602_cibles_pG2.csv
+pareto_frequence_front.csv <- labo/fiches/L6/resultats/l602_frequence_front_pG2.csv
+pareto_additivite.csv <- labo/fiches/L6/resultats/l603_additivite_pG2.csv
+audit_travail.csv <- labo/fiches/L6/resultats/l605_audit_travail.csv
+leviers.csv <- labo/fiches/L3/resultats/l305_leviers_pG2.csv
+immigration.csv <- labo/fiches/L3/resultats/l307_immigration_cap_pG2.csv
+ABSENT : labo/fiches/L5/resultats/l5_emulateur_v2.csv

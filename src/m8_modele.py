@@ -209,7 +209,9 @@ SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecan
                    "fermeture_capital": True,       # D8 : la part FBCF de la fermeture crée du capital productif           # D8 : contreparties sectorielles des mesures (hors APU, prélèvements sur le patrimoine)
                    "fermeture_part_investissement": 0.4,   # D7 : part de la fermeture attribuée à la FBCF des sociétés     # D7 : "v2" = revenus secondaires et niveau des revenus primaires observés
                    "emploi_public_strict": False,   # D4 : φ et p portent sur l'emploi public seul (sans emploi_additionnel)
-                   "postes_publics": False,   # L2-G2 : postes publics annoncés en effectifs (VA non marchande, achats maintenus)
+                   "postes_publics": False,
+                   "paie_publique_brut": False,
+                   "conso_effectif_reference": False,   # L6-02 : terme dividendes de M14 appliqué aussi à la référence   # L6-01 : paie publique hors effet des cotisations des employeurs privés   # L2-G2 : postes publics annoncés en effectifs (VA non marchande, achats maintenus)
                    "participation_publique": 0.0,   # D4 (11 déc. 2026) : actifs supplémentaires par emploi public (p)
                    "travail_regle": None, "interets_detenteurs": False,
                    "phi_borne_haute": 3.0,
@@ -1669,11 +1671,13 @@ class Modele:
         """Correction du revenu pris en compte par l'équation de consommation (M14) : profil des propensions par décile
         appliqué aux gains et pertes de la microsimulation, propension du dernier centile pour les dividendes."""
         mm = ex.mesure_menages or {}
-        if not mm:
+        if not mm and not SPEC.get("conso_effectif_reference"):
+            # L6-02 (13 déc. 2026) : sans ce drapeau, le terme des dividendes ci-dessous n'est appliqué qu'aux variantes
+            # comportant une mesure microsimulée (pas à la référence) : biais d'environ −2 Md€ de revenu effectif
             return 0.0
         import m14_heterogeneite as H14
         pib_nom = self.A_courant["pib_nom_idx"][t]
-        v = mm.get("conso", 0.0) * self._idx_mesure(mm, pib_nom, t)
+        v = mm.get("conso", 0.0) * self._idx_mesure(mm, pib_nom, t) if mm else 0.0
         if mm.get("conso_serie"):
             # moteur dynamique (M34) : correction annuelle issue de la microsimulation dynamique (M€ courants), qui
             # remplace la correction statique ci-dessus (mise à zéro par M34) ; absente par défaut (v1.2 inchangée)

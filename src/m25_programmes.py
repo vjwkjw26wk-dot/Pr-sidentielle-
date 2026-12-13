@@ -350,6 +350,31 @@ def postes_publics(trad: dict, ex, mod):
     ex.postes_publics_blocs = blocs
 
 
+def paie_publique_brut(trad: dict, ex, mod):
+    """L6-01 (13 déc. 2026) : la rémunération par tête des emplois non marchands suit le salaire marchand par tête de M8,
+    qui est un COÛT salarial (cotisations employeurs comprises). Une variation des cotisations des employeurs privés
+    (curseur cotisations_employeurs, choc de coût log(1 + md/D1 marchand)) modifiait donc la paie publique (−0,38 % en
+    2036 pour −10 Md€), une économie ou une dépense artificielle. Correction : décalage permanent de la paie publique
+    égal à l'opposé du choc de coût, à partir de l'année de la mesure (la paie publique suit le salaire brut)."""
+    from simulateur import executer as X
+    cur = trad.get("curseurs") or {}
+    items = [(k, v, None) for k, v in cur.items()] if isinstance(cur, dict) else [(c[0], c[1], c[2] if len(c) > 2 else None) for c in cur]
+    A0 = X.FIN_REF
+    d1_m = float(mod.men.d1[A0]) - float(mod.apu.d1pay[A0])
+    idx = ex.conso_publique.index
+    off = pd.Series(0.0, index=idx)
+    for k, v, d in items:
+        if k == "cotisations_employeurs":
+            d = int(d) if d is not None else X.DEBUT_DEFAUT
+            off = off + pd.Series({t: (-float(np.log1p(float(v) * 1e3 / d1_m)) if t >= d else 0.0) for t in idx})
+    if off.abs().sum() == 0:
+        return
+    niv = dict(ex.niveaux or {})
+    base = niv.get("salaire_public")
+    niv["salaire_public"] = off if not isinstance(base, pd.Series) else base.add(off, fill_value=0.0)
+    ex.niveaux = niv
+
+
 def appliquer_ecarts(trad: dict, ex, mod=None):
     ex.flux_routage = flux_routage(trad)
     for k, (mode, val) in trad["ecarts"].items():
@@ -402,6 +427,8 @@ def appliquer_ecarts(trad: dict, ex, mod=None):
             ex.niveaux = n2
     if M8.SPEC.get("postes_publics") and mod is not None:
         postes_publics(trad, ex, mod)
+    if M8.SPEC.get("paie_publique_brut") and mod is not None:
+        paie_publique_brut(trad, ex, mod)
     if "capital_v1" in M8.SPEC.get("mecanismes", ()) and ex.productivite is not None:
         # L2-F1 : le stock de capital public est calculé par M44 ; le forfait de la traduction est retiré
         f = forfait_investissement_public(trad)

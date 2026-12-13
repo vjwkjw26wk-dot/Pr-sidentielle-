@@ -1529,3 +1529,19 @@
   titre: "Convention de CAP pour l'immigration (revenu des entrants compté ou non) — arbitrage méthodologique"
   statut: ouverte
   date: 2026-12-13
+- id: L6-01-statut
+  titre: "Autofinancement des baisses de cotisations : défaut paie publique corrigé (pG2) ; reste = calibrage Mésange (β 0,018), sensibilité β 0,044 publiée"
+  statut: en_cours
+  date: 2026-12-13
+- id: L6-02-statut
+  titre: "Biais de consommation des variantes microsimulées (terme dividendes M14 absent de la référence) corrigé dans pG2"
+  statut: fermee
+  date: 2026-12-13
+- id: L6-02b
+  titre: "Part perdue de 67 % des hausses d'IR des taux supérieurs (M13) élevée par rapport à e = 0,2"
+  statut: ouverte
+  date: 2026-12-13
+- id: L6-05-statut
+  titre: "Immigration : deux périmètres de bénéfices calculés et conservés (ensemble / résidents initiaux)"
+  statut: fermee
+  date: 2026-12-13

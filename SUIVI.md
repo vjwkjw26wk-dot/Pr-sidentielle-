@@ -278,3 +278,18 @@ reproductible.
 - Comparaison centrale pG1 (R2, 2046) : Mélenchon dette +24,9 / PIB −3,7 % ; Le Pen +22,8 / −4,6 % ; Philippe −4,7 / +2,5 %.
 - Non-régression p5 : 0,0. Prochain travail : audit L6-01 (autofinancement des baisses de prélèvements sur le travail),
   L6-02, puis lot 7 (restitution).
+
+## 13 déc. 2026 (soir) — audits L6-01/L6-02/L6-05, configuration pG2, base de résultats (lot 7)
+
+- **pG2** = pG1 + deux corrections : paie publique indexée sur le salaire brut (L6-01) ; terme dividendes de la
+  consommation appliqué aussi à la référence (L6-02, biais de −0,1 % de consommation des variantes microsimulées).
+- Comparaison centrale pG2 (R2, 2046) : Mélenchon dette +22,2 / PIB −3,7 % ; Le Pen +22,3 / −4,6 % ; Philippe −9,8 / +2,4 %.
+- Autofinancement des baisses de cotisations : 98 % → 72 % (correction) ; 54 % avec β = 0,044 ; fronts publiés au
+  central et en variante β (pG2b) : âge légal, 37 h, successions, allocations chômage −10 % et formation restent sur le
+  front ; cotisations 87 % → 57 %.
+- IR des hauts revenus : recette nette 3,8 Md€ actualisée, 1,46 € de bien-être perdu par euro levé.
+- Immigration : bénéfice ensemble des résidents +149 Md€, résidents initiaux −36 Md€ (deux périmètres conservés).
+- Additivité pG2 : écart de dette jusqu'à 1,4 pt pour 11 mesures combinées : revalider par simulation jointe tout point
+  de front retenu.
+- Lot 7 : `l701_base_resultats.py` → `livrables/base/` (source unique) ; structure des livrables `livrables/STRUCTURE.md`.
+- Prochain jalon : lot 7 (interface du simulateur sur pG2, graphiques de la base), émulateur v2 sur pG2.

@@ -76,3 +76,55 @@ commerciale (validation v0.4 : 3,9 points).
 - L6-05 : l'immigration de travail (lot 3) : faut-il compter le revenu des entrants dans le CAP ? Choix structurant,
   laissé ouvert (MVPF publié comme non interprétable).
 - Les déciles des mesures non microsimulées n'ont que l'effet indirect M16 ; pas de pondération distributive au central.
+
+## Audit du 13 déc. 2026 (soir) — L6-01, L6-02, L6-05 ; configuration pG2
+
+### L6-01 — autofinancement des baisses de prélèvements sur le travail (`l604`, `l605`)
+
+Mécanismes (M08, cotisations employeurs −10 Md€, pG1, points de PIB, 2036) : recettes −0,24 (cotisations −0,30, TVA
++0,07, IS +0,01, IR −0,02) ; dépenses primaires −0,35 : allocations chômage −0,11 (+200 000 emplois, chômage −0,56 pt),
+prestations indexées −0,11 (prix −0,33 %, PIB nominal +0,23 %), consommation publique en volume −0,07, rémunérations
+publiques −0,05. Coût du travail par tête −1,05 % la 1re année (choc), −0,3 % en 2046 : l'essentiel de la baisse revient
+aux salariés à long terme (salaire brut ≈ +0,75 %). Emploi : +77 000 en 2030, +202 000 en 2036, +164 000 en 2046 : la
+baisse du coin socio-fiscal (−0,89 %) abaisse u* de Σ·Δcoin/β ≈ 0,5 point (Σ = 1, β = 0,018, Mésange 2017).
+
+| Hypothèse (VA 2028-2046) | Autofinancement | MVPF | Emploi 2046 |
+|---|---|---|---|
+| Central pG1 | 98 % | 63 | +164 k |
+| Paie publique indexée sur le brut (défaut corrigé) | 72 % | 6,9 | +166 k |
+| β = 0,044 (équation estimée v1.2) | 54 % | 2,4 | +69 k |
+| Σ = 0,5 | 61 % | 2,9 | +84 k |
+| Sans choc immédiat de coût | 115 % | infini | +171 k |
+| Prudente (paie brute + β 0,044) | 28 % | 2,5 | +70 k |
+| ρ = 0,10 / 0,35 | 84 % / 107 % | 7,5 / infini | +163 k / +152 k |
+| Prix propres au lieu des prix de la référence | −3 à −4 points | | |
+CSG activité −1 pt : 80 % (central), 50 % (β 0,044) ; 65 % / 92 % selon ρ.
+
+Diagnostic : (1) **défaut corrigé** (configuration pG2) : la paie publique suivait le coût salarial marchand, cotisations
+employeurs comprises : une baisse de cotisations privées réduisait la paie des fonctionnaires (26 points d'autofinancement
+artificiels ; à l'inverse, la hausse de 25 Md€ de cotisations de Philippe augmentait la paie publique : dette Philippe
+2046 −4,7 → −9,8 points en pG2) ; (2) le reste tient au calibrage Mésange de la courbe de salaire (β = 0,018, Σ = 1),
+conservé au central : avec la pente estimée sur données françaises (0,044) l'effet emploi est divisé par 2,4 ;
+(3) différences de périmètre avec les évaluations publiées : baisses générales non ciblées sur les bas salaires (effets
+emploi plus faibles dans les évaluations du CICE que pour les allègements ciblés), dépenses publiques fixées en volume
+ici (le PIB plus élevé réduit leur poids), horizon long (2046) et fermeture par u*. La base de mesures « β = 0,044 »
+(`l601_resultats_pG2b`) et ses fronts (`l602_*_pG2b`) sont publiés à côté du central.
+
+### L6-02 — IR des hauts revenus (`l606`, instrumentation de M8)
+
+Rendement : statique 0,85 Md€, net des comportements 0,28 Md€ (part perdue 67 % au central, M13), cohérent avec les
+recettes simulées (+0,011 pt de PIB). La recette était effacée par **un défaut** : la correction de consommation de
+M14 pour les dividendes (propension du dernier centile) n'était appliquée qu'aux variantes comportant une mesure
+microsimulée, jamais à la référence : biais de −2,0 Md€ de revenu effectif pour la consommation (−0,1 % de
+consommation), pour toutes les mesures microsimulées et pour les programmes Mélenchon et Le Pen (pas Philippe).
+Corrigé dans pG2 (`conso_effectif_reference`) : IR +5 pts : recette nette actualisée 3,8 Md€, coût en bien-être
+1,46 € par euro levé. La part perdue de 67 % (élasticités M13 sur les taux supérieurs) reste élevée par rapport à
+e = 0,2 (18 %) : registre L6-02b.
+
+### L6-05 — immigration de travail : deux périmètres (`l307`, M47.cap_residents_initiaux)
+
++50 000 entrées nettes par an (pG2, R0, VA 2028-2046) : coût net −58 Md€ (gain pour les finances publiques), emploi
++376 000 en 2046. Bénéfice pour l'ensemble des résidents (entrants compris) +149 Md€ (MVPF infini) ; pour la population
+résidente initiale −36 Md€ (revenu des entrants et dilution des services publics : 185 Md€), soit 0,61 € de bien-être
+perdu par euro gagné par les finances publiques ; si ce gain était rendu aux résidents initiaux, solde de +22 Md€.
+Les deux résultats sont conservés ; à moyen terme (2036), MVPF 11 (ensemble) et −5,6 (résidents initiaux).

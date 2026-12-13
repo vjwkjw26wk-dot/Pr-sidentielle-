@@ -18,7 +18,11 @@ nv_dec = C.distribution(base, base).set_index("decile").niveau_de_vie_moyen if "
     else C.distribution(base, base).niveau_de_vie_moyen
 env = G.Environnement.charger(conf, "part_constante")
 reg = G.regime_central("R0", "centrale")
-fres = OUT / f"l601_resultats_{conf}.pkl"
+import os, copy
+# L6-01 : COIN_FACTEUR=0.41 → effet de long terme du coin socio-fiscal et du SMIC relatif sur u* ×0,41 (pente de la courbe
+# de salaire estimée v1.2, β = 0,044, au lieu de 0,018 Mésange) ; sorties suffixées « b »
+COIN = float(os.environ.get("COIN_FACTEUR", "1"))
+fres = OUT / (f"l601_resultats_{conf}.pkl" if COIN == 1 else f"l601_resultats_{conf}b.pkl")
 RES = pickle.load(open(fres, "rb")) if fres.exists() else {}
 b = G.simuler(env, reg)["trajectoire"]
 RES["_reference"] = b
@@ -52,6 +56,11 @@ for cle in (cles or [k for k in TR]):
         continue
     t0 = time.time()
     trad = TR[cle]["trad"]
+    if COIN != 1:
+        trad = copy.deepcopy(trad)
+        mode, niv = trad["ecarts"].get("niveaux", ("dictionnaire", {}))
+        niv = {k_: (v_ * COIN if k_ in ("coin_socio_fiscal", "smic_ws") else v_) for k_, v_ in (niv or {}).items()}
+        trad["ecarts"]["niveaux"] = (mode, niv)
     a = G.simuler(env, reg, P.programme(trad), ref_traj=b)["trajectoire"]
     ev = E46.evaluer(a, b)
     D, glob = deciles(cle, trad, TR[cle]["m16"], a)

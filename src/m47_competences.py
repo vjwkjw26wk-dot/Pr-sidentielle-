@@ -67,6 +67,7 @@ def appliquer(ex, mod, leviers: dict, debut: int = 2028, niveau: str = "central"
     Iref = pd.Series(I_ref).reindex(range(min(idx), max(idx) + 1)).interpolate().bfill().ffill()
     cout_g, cout_sub = pd.Series(0.0, index=idx), pd.Series(0.0, index=idx)   # M€ de 2025
     du, dprod_niv, dpa = pd.Series(0.0, index=idx), pd.Series(0.0, index=idx), pd.Series(0.0, index=idx)
+    emp_imm, pop_imm = pd.Series(0.0, index=idx), pd.Series(0.0, index=idx)
     k = float(leviers.get("apprentissage", 0.0))
     if k:
         for t in idx:
@@ -106,6 +107,8 @@ def appliquer(ex, mod, leviers: dict, debut: int = 2028, niveau: str = "central"
                 stock_actif += k * survie * p("imm_taux_activite", niveau)
                 emplois += k * survie * te(t - c + 1)
             dpa[t] = stock_actif
+            emp_imm[t] = emplois
+            pop_imm[t] = stock_actif / p("imm_taux_activite", niveau)
             # chômage des entrants au-delà du taux moyen : relève u* au prorata (part non employée des actifs entrants)
             du[t] += 100 * max(stock_actif - emplois, 0.0) / (pa0 + stock_actif) - 100 * 0.07 * stock_actif / (pa0 + stock_actif)
             dprod_niv[t] -= (1 - p("imm_productivite_rel", niveau)) * emplois / emploi0 * min(1.0, 5 / max(1, t - debut + 1))
@@ -135,4 +138,25 @@ def appliquer(ex, mod, leviers: dict, debut: int = 2028, niveau: str = "central"
     if dpa.abs().sum():
         M30.ajouter(ex, "migrations", dpa)
     return pd.DataFrame({"cout_conso_M€": cout_g, "cout_subvention_M€": cout_sub, "delta_ustar_pt": du,
-                         "productivite_niveau": dprod_niv, "population_active_k": dpa, "delta_indice": dI})
+                         "productivite_niveau": dprod_niv, "population_active_k": dpa, "delta_indice": dI,
+                         "emplois_immigres_k": emp_imm, "population_immigree_k": pop_imm})
+
+
+def cap_residents_initiaux(a, b, canaux, conv=None):
+    """L6-05 (13 déc. 2026) : bénéfices de l'immigration de travail pour la population résidente initiale (M€ de 2025 par
+    an). CAP de l'ensemble des résidents (M46 : revenu disponible réel de tous les ménages + services) moins :
+    (1) le revenu disponible des entrants : salaire net (0,77 du coût salarial par tête [H]) × productivité relative ×
+    emplois des entrants, plus un revenu de remplacement pour les entrants actifs sans emploi (0,3 du salaire net [H]) ;
+    (2) la dilution des services publics individualisables entre plus d'habitants (volume inchangé, M43 au coût) :
+    part des entrants dans la population × services individualisables.
+    Variante « ensemble » : CAP de M46 inchangé (les entrants sont des résidents comme les autres)."""
+    import m43_niveau_vie_elargi as M43
+    import m46_evaluation as E46
+    conv = conv or E46.CONVENTIONS
+    pc0 = float(b.pc[conv["annee_prix"]])
+    w_net = 0.77 * a.salaire / a.pc * pc0                             # k€ par tête (salaire de M8 en k€) : × milliers = M€
+    emp, act = canaux.emplois_immigres_k.reindex(a.index).fillna(0.0), canaux.population_active_k.reindex(a.index).fillna(0.0)
+    rev = w_net * p("imm_productivite_rel") * emp + 0.3 * w_net * (act - emp).clip(lower=0)
+    pop0 = 68_000.0                                                     # milliers d'habitants (ordre de grandeur) [D]
+    serv = M43.G_2023 * M43.PART_INDIV * 1.07 * canaux.population_immigree_k.reindex(a.index).fillna(0.0) / pop0
+    return rev + serv
