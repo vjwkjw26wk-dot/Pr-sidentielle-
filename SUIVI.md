@@ -324,3 +324,11 @@ reproductible.
 - PIB et revenu par habitant (`L8/l803`) : Le Pen PIB −4,6 % = −2,6 % par habitant − 2,0 % de population.
 - Livrables complets : `livrables/rapport/RAPPORT_v2.md`, `livrables/presentation/PLANCHES_v2.md` ; 23 figures,
   manifeste et références vérifiés automatiquement ; non-régression p5 : 0,0.
+
+## 13 déc. 2026 (soir) — Phase 1 : présentation v3 (mécanismes)
+
+- `livrables/presentation/PLANCHES_v3.md`, `planches_v3.html`, `Presentation_simulateur_v3.pdf` (20 pages 16:9), générés
+  par une source unique `labo/fiches/L7/l703_planches.py`.
+- `livrables/presentation/CARTOGRAPHIE_MECANISMES.md` : 52 mécanismes classés (endogène / paramétrique / exogène /
+  absent) avec leur emplacement dans le code.
+- Contrôles : 20 pages, valeurs clés de la base retrouvées, figures et fichiers cités présents, rendu vérifié.
