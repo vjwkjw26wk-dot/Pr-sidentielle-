@@ -257,6 +257,9 @@ def flux_routage(trad: dict):
     return out
 
 
+PART_POINT_INDICE = 0.57   # L2-D8d : part de la rémunération publique indexée sur le point d'indice [D, voir appliquer_ecarts]
+
+
 def forfait_investissement_public(trad: dict):
     """L2-F1 : série de productivité forfaitaire ajoutée par la traduction pour l'investissement public
     (simulateur/executer.py, même formule : élasticité 0,08, capital public 55 % du PIB, dépréciation 4 %, effet
@@ -316,6 +319,17 @@ def appliquer_ecarts(trad: dict, ex):
     if trad["mesure_menages"]:
         ex.mesure_menages = copy.deepcopy(trad["mesure_menages"])
     import m8_modele as M8
+    if M8.SPEC.get("point_indice_corrige") and any(c[0] == "point_indice" for c in trad.get("curseurs", [])) \
+            and ex.niveaux is not None and isinstance(ex.niveaux.get("salaire_public"), pd.Series):
+        # L2-D8d (13 déc. 2026) : le point d'indice ne s'applique qu'au traitement indiciaire (hors primes et hors part
+        # des contractuels non indexée) : 1 % de point d'indice ≈ 2,1 Md€ (revalorisation de 3,5 % de juillet 2022 :
+        # 7,5 Md€ en année pleine, Gouvernement [D]) pour une rémunération publique de ≈ 370 Md€ (Insee, D1 des APU
+        # 2023 [D]), soit 0,57 de la masse. La traduction appliquait la hausse à toute la rémunération publique.
+        prog = (trad["ecarts"].get("niveaux", (None, {}))[1] or {}).get("salaire_public")
+        if isinstance(prog, pd.Series):
+            n2 = dict(ex.niveaux)
+            n2["salaire_public"] = ex.niveaux["salaire_public"].sub((1 - PART_POINT_INDICE) * prog, fill_value=0.0)
+            ex.niveaux = n2
     if "capital_v1" in M8.SPEC.get("mecanismes", ()) and ex.productivite is not None:
         # L2-F1 : le stock de capital public est calculé par M44 ; le forfait de la traduction est retiré
         f = forfait_investissement_public(trad)

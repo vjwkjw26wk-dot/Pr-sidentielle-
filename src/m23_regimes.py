@@ -232,10 +232,10 @@ REGIME_PRINCIPAL = "R2"
 RHO_V2 = 0.10
 # Lot 2 (13 déc. 2026) : productivité relative des seniors maintenus ou sortis, par leur composition d'éducation (M36, RP
 # 2022, 60-66 ans contre l'ensemble des actifs occupés, salaires relatifs EU KLEMS) : 0,96 [D] au lieu de 1 [H]
-VA_SENIORS_CONF = {"pF1": 0.96, "pF1_hc": 0.96, "pF1_r10": 0.96, "pF1_r35": 0.96, "pF2": 0.96, "pF2_cong": 0.96}
+VA_SENIORS_CONF = {"pF1": 0.96, "pF1_hc": 0.96, "pF1_r10": 0.96, "pF1_r35": 0.96, "pF2": 0.96, "pF2_cong": 0.96, "pF3": 0.96, "pF3_r10": 0.96, "pF3_r35": 0.96, "pF3_zf": 0.96, "pF3_r35_zf": 0.96, "pF3_r10_zf": 0.96, "pF3_phi0": 0.96, "pF3_r35_phi0": 0.96}
 # D5 (11 déc. 2026) : vitesse de rappel de Z par configuration (demi-vie d'un écart de chômage après un choc de demande
 # permanent : ρ 0,10 → ≈ 9 ans ; 0,20 → ≈ 5 ans ; 0,35 → ≈ 2-3 ans ; données 1975-2025 : 2 à 5 ans, labo/fiches/D5)
-RHO_CONF = {"pZr05": 0.05, "pE3": 0.20, "pE4": 0.20, "pE5": 0.20, "pE5_sansZ": 0.20, "pE5_r10": 0.10, "pE5_r35": 0.35, "pE6": 0.20, "pE6_sansZ": 0.20, "pE6_r10": 0.10, "pE6_r35": 0.35, "pE7": 0.20, "pE7_sansZ": 0.20, "pE7_r10": 0.10, "pE7_r35": 0.35, "pE8": 0.20, "pE8_sansZ": 0.20, "pE8_r10": 0.10, "pE8_r35": 0.35, "pE8_zk": 0.20, "pE8_zf": 0.20, "pF1": 0.20, "pF1_hc": 0.20, "pF1_r10": 0.10, "pF1_r35": 0.35, "pF2": 0.20, "pF2_cong": 0.20, "pE3_sansZ": 0.20, "pE3_r10": 0.10, "pE3_r35": 0.35}
+RHO_CONF = {"pZr05": 0.05, "pE3": 0.20, "pE4": 0.20, "pE5": 0.20, "pE5_sansZ": 0.20, "pE5_r10": 0.10, "pE5_r35": 0.35, "pE6": 0.20, "pE6_sansZ": 0.20, "pE6_r10": 0.10, "pE6_r35": 0.35, "pE7": 0.20, "pE7_sansZ": 0.20, "pE7_r10": 0.10, "pE7_r35": 0.35, "pE8": 0.20, "pE8_sansZ": 0.20, "pE8_r10": 0.10, "pE8_r35": 0.35, "pE8_zk": 0.20, "pE8_zf": 0.20, "pF1": 0.20, "pF1_hc": 0.20, "pF1_r10": 0.10, "pF1_r35": 0.35, "pF2": 0.20, "pF2_cong": 0.20, "pF3": 0.20, "pF3_r10": 0.10, "pF3_r35": 0.35, "pF3_zf": 0.20, "pF3_r35_zf": 0.35, "pF3_r10_zf": 0.10, "pF3_phi0": 0.20, "pF3_r35_phi0": 0.35, "pE3_sansZ": 0.20, "pE3_r10": 0.10, "pE3_r35": 0.35}
 # refonte v2 (V2-02) : maintien dans l'emploi des seniors après un relèvement de l'âge (part k de M9, estimée) [E] ;
 # False = variante « absorption par le marché du travail » (comportement de la v1.2 et de la première version de p5)
 RETENTION_SENIORS_V2 = True
@@ -411,6 +411,17 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                   # L2-F1 (13 déc. 2026) : capital public, R&D et capital humain endogènes (M44), forfaits retirés
                   "pF2": lambda: (CONFIGURATIONS["pE8"](), _mecanismes_plus("capital_v1")),
                   "pF2_cong": lambda: (CONFIGURATIONS["pF2"](), _m44(congestion=1.0)),
+                  # pF3 : pF2 + point d'indice limité au traitement indiciaire (L2-D8d) + dividendes bouclés par S12 (L2-D8c)
+                  "pF3": lambda: (CONFIGURATIONS["pF2"](), M8.SPEC.update({"point_indice_corrige": True, "dividendes_s12": True})),
+                  # lot 5 : sensibilités et combinaisons (test d'additivité)
+                  "pF3_r10": lambda: CONFIGURATIONS["pF3"](),
+                  "pF3_r35": lambda: CONFIGURATIONS["pF3"](),
+                  "pF3_zf": lambda: (CONFIGURATIONS["pF3"](), M8.SPEC.update({"fermeture_part_investissement": 0.4,
+                                                                               "fermeture_capital": False})),
+                  "pF3_r35_zf": lambda: CONFIGURATIONS["pF3_zf"](),
+                  "pF3_r10_zf": lambda: CONFIGURATIONS["pF3_zf"](),
+                  "pF3_phi0": lambda: (CONFIGURATIONS["pF3"](), M8.SPEC.update({"fermeture_part_publique": 0.0})),
+                  "pF3_r35_phi0": lambda: CONFIGURATIONS["pF3_phi0"](),
                   "pF1_r10": lambda: CONFIGURATIONS["pE8"](),
                   "pF1_r35": lambda: CONFIGURATIONS["pE8"](),
                   "pF1_hc": lambda: CONFIGURATIONS["pE8"](),
@@ -489,7 +500,7 @@ class Environnement:
         RF.VIEILLISSEMENT_REFERENCE = False
         RF.OAT_LOT1_HISTORIQUE = RF.TAUX_COURT_OBSERVE = RF.POSTES_2026_PROLONGES = False
         if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13",
-                    "pZ0", "pZb05", "pZb1", "pZr05", "pC1", "pC2", "pC3", "pC4", "pC5", "pC5x", "pD1_p13", "pD1_ecart", "pD1_aucune", "pD2", "pD3_25", "pD3_50", "pE1", "pE1_p0", "pE1_phi0", "pE1_phi50", "pE1_sansZ", "pC5_sansZ", "pE2", "pE2_dm", "pE2_m135", "pE2_sansZ", "pE3", "pE3_r10", "pE3_r35", "pE3_sansZ", "pE4", "pE5", "pE5_r10", "pE5_r35", "pE5_sansZ", "pE6", "pE6_r10", "pE6_r35", "pE6_sansZ", "pE7", "pE7_r10", "pE7_r35", "pE7_sansZ", "pE8", "pE8_r10", "pE8_r35", "pE8_sansZ", "pE8_zk", "pE8_zf", "pF1", "pF1_hc", "pF1_r10", "pF1_r35", "pF2", "pF2_cong"):
+                    "pZ0", "pZb05", "pZb1", "pZr05", "pC1", "pC2", "pC3", "pC4", "pC5", "pC5x", "pD1_p13", "pD1_ecart", "pD1_aucune", "pD2", "pD3_25", "pD3_50", "pE1", "pE1_p0", "pE1_phi0", "pE1_phi50", "pE1_sansZ", "pC5_sansZ", "pE2", "pE2_dm", "pE2_m135", "pE2_sansZ", "pE3", "pE3_r10", "pE3_r35", "pE3_sansZ", "pE4", "pE5", "pE5_r10", "pE5_r35", "pE5_sansZ", "pE6", "pE6_r10", "pE6_r35", "pE6_sansZ", "pE7", "pE7_r10", "pE7_r35", "pE7_sansZ", "pE8", "pE8_r10", "pE8_r35", "pE8_sansZ", "pE8_zk", "pE8_zf", "pF1", "pF1_hc", "pF1_r10", "pF1_r35", "pF2", "pF2_cong", "pF3", "pF3_r10", "pF3_r35", "pF3_zf", "pF3_r35_zf", "pF3_r10_zf", "pF3_phi0", "pF3_r35_phi0"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)

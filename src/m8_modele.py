@@ -203,6 +203,8 @@ SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecan
                    "fermeture_part_publique": 0.0,
                    "comptes_exterieurs": False,
                    "routage_flux": False,
+                   "point_indice_corrige": False,
+                   "dividendes_s12": False,         # L2-D8c : dividendes non payés par S11 à la charge de S12   # L2-D8d : point d'indice limité au traitement indiciaire (0,57)
                    "fermeture_capital": True,       # D8 : la part FBCF de la fermeture crée du capital productif           # D8 : contreparties sectorielles des mesures (hors APU, prélèvements sur le patrimoine)
                    "fermeture_part_investissement": 0.4,   # D7 : part de la fermeture attribuée à la FBCF des sociétés     # D7 : "v2" = revenus secondaires et niveau des revenus primaires observés
                    "emploi_public_strict": False,   # D4 : φ et p portent sur l'emploi public seul (sans emploi_additionnel)
@@ -1524,7 +1526,12 @@ class Modele:
                        capacite_s12_interets=((1 - (PEN_SI if SPEC["comptes_exterieurs"] == "v3" else PART_INTERETS_RDM)
                                                - PART_INTERETS_MENAGES) * A.get("d41_ecart", {}).get(t, 0.0)
                                               if SPEC["interets_detenteurs"] else 0.0)
-                                             + A.get("rev_pen_prive", {}).get(t, 0.0),
+                                             + A.get("rev_pen_prive", {}).get(t, 0.0)
+                                             # L2-D8c : les dividendes reçus par les ménages et le reste du monde au-delà de ce
+                                             # que paient les sociétés non financières sont versés par les sociétés financières
+                                             - ((self.soc.part_men + self.soc.part_rdm - self.soc.kappa_s11) * self.soc.ecart_div(t)
+                                                if (SPEC.get("dividendes_s12") and self.soc is not None and "div" in self.soc.etat
+                                                    and t in self.soc.etat["div"]) else 0.0),
                        solde_exterieur=px * ((X_cn + z_ext * m.x[B] / dem0["X"]) if z_ext else X_cn) - pm_agg * M_cn + rev_prim)
             if SPEC["comptes_exterieurs"] == "v3":
                 # PEN suivie dans le moteur (D8) : ancrée fin 2025 (Banque de France), cumul du solde extérieur corrigé de
