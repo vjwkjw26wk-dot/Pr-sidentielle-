@@ -50,8 +50,10 @@ def residu(a):
 
 
 def residu_s12(a):
-    """D7 : résidu comptable après prise en compte de l'épargne des sociétés financières sur les intérêts supplémentaires."""
-    return residu(a) - (100 * a.capacite_s12_interets / a.pib_nominal if "capacite_s12_interets" in a else 0.0)
+    """Résidu comptable (somme des capacités de financement − solde extérieur) en incluant l'épargne des sociétés
+    financières sur les intérêts supplémentaires. Correction du 13 déc. 2026 : le terme S12 était soustrait au lieu
+    d'être ajouté (résidus publiés le 11 déc. faux de 2 × S12)."""
+    return residu(a) + (100 * a.capacite_s12_interets / a.pib_nominal if "capacite_s12_interets" in a else 0.0)
 
 
 def indicateurs(a, b, t):

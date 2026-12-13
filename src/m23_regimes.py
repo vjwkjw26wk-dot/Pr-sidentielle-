@@ -230,7 +230,7 @@ REGIME_PRINCIPAL = "R2"
 RHO_V2 = 0.10
 # D5 (11 déc. 2026) : vitesse de rappel de Z par configuration (demi-vie d'un écart de chômage après un choc de demande
 # permanent : ρ 0,10 → ≈ 9 ans ; 0,20 → ≈ 5 ans ; 0,35 → ≈ 2-3 ans ; données 1975-2025 : 2 à 5 ans, labo/fiches/D5)
-RHO_CONF = {"pZr05": 0.05, "pE3": 0.20, "pE4": 0.20, "pE3_sansZ": 0.20, "pE3_r10": 0.10, "pE3_r35": 0.35}
+RHO_CONF = {"pZr05": 0.05, "pE3": 0.20, "pE4": 0.20, "pE5": 0.20, "pE5_sansZ": 0.20, "pE5_r10": 0.10, "pE5_r35": 0.35, "pE6": 0.20, "pE6_sansZ": 0.20, "pE6_r10": 0.10, "pE6_r35": 0.35, "pE3_sansZ": 0.20, "pE3_r10": 0.10, "pE3_r35": 0.35}
 # refonte v2 (V2-02) : maintien dans l'emploi des seniors après un relèvement de l'âge (part k de M9, estimée) [E] ;
 # False = variante « absorption par le marché du travail » (comportement de la v1.2 et de la première version de p5)
 RETENTION_SENIORS_V2 = True
@@ -380,6 +380,20 @@ CONFIGURATIONS = {"p4": M8.configurer_phase4, "v09": M8.configurer_v09, "v08": M
                   # pE4 : pE3 + attribution comptable de l'écart de Z aux secteurs (60 % consommation des ménages, 40 %
                   # investissement des sociétés, option lot 2 « secteurs ») : cohérence stocks-flux des variantes
                   "pE4": lambda: (CONFIGURATIONS["pE2"](), M8.SPEC.update({"fermeture_comptable": "secteurs"})),
+                  # pE5 (13 déc. 2026, D7) : pE3 + attribution de TOUTE la fermeture aux secteurs (référence comprise) +
+                  # comptes extérieurs complétés (revenus secondaires, niveau des revenus primaires observé)
+                  "pE5": lambda: (CONFIGURATIONS["pE2"](), M8.SPEC.update({"fermeture_comptable": "secteurs_total",
+                                                                           "comptes_exterieurs": "v2"})),
+                  # pE6 : comme pE5, mais toute la fermeture est attribuée à la consommation des ménages (pas de FBCF, donc
+                  # pas de capital productif créé par Z : attribution purement comptable, la trajectoire réelle de pE3 est
+                  # conservée). Dans pE5, la part FBCF augmente le capital, donc le potentiel, donc Z (boucle).
+                  "pE6": lambda: (CONFIGURATIONS["pE5"](), M8.SPEC.update({"fermeture_part_investissement": 0.0})),
+                  "pE6_r10": lambda: CONFIGURATIONS["pE6"](),
+                  "pE6_r35": lambda: CONFIGURATIONS["pE6"](),
+                  "pE6_sansZ": lambda: (CONFIGURATIONS["pE6"](), M8.SPEC.update({"fermeture_variantes": "aucune"})),
+                  "pE5_r10": lambda: CONFIGURATIONS["pE5"](),
+                  "pE5_r35": lambda: CONFIGURATIONS["pE5"](),
+                  "pE5_sansZ": lambda: (CONFIGURATIONS["pE5"](), M8.SPEC.update({"fermeture_variantes": "aucune"})),
                   "pE3_sansZ": lambda: (CONFIGURATIONS["pE2"](), M8.SPEC.update({"fermeture_variantes": "aucune"})),
                   "pE2_sansZ": lambda: (CONFIGURATIONS["pE2"](), M8.SPEC.update({"fermeture_variantes": "aucune"})),
                   "pC5_sansZ": lambda: (CONFIGURATIONS["pC5"](), M8.SPEC.update({"fermeture_variantes": "aucune"}))}
@@ -431,7 +445,7 @@ class Environnement:
         RF.VIEILLISSEMENT_REFERENCE = False
         RF.OAT_LOT1_HISTORIQUE = RF.TAUX_COURT_OBSERVE = RF.POSTES_2026_PROLONGES = False
         if conf in ("p5", "p5_beta044", "p5x", "p5x_cap", "p5abs", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13",
-                    "pZ0", "pZb05", "pZb1", "pZr05", "pC1", "pC2", "pC3", "pC4", "pC5", "pC5x", "pD1_p13", "pD1_ecart", "pD1_aucune", "pD2", "pD3_25", "pD3_50", "pE1", "pE1_p0", "pE1_phi0", "pE1_phi50", "pE1_sansZ", "pC5_sansZ", "pE2", "pE2_dm", "pE2_m135", "pE2_sansZ", "pE3", "pE3_r10", "pE3_r35", "pE3_sansZ", "pE4"):
+                    "pZ0", "pZb05", "pZb1", "pZr05", "pC1", "pC2", "pC3", "pC4", "pC5", "pC5x", "pD1_p13", "pD1_ecart", "pD1_aucune", "pD2", "pD3_25", "pD3_50", "pE1", "pE1_p0", "pE1_phi0", "pE1_phi50", "pE1_sansZ", "pC5_sansZ", "pE2", "pE2_dm", "pE2_m135", "pE2_sansZ", "pE3", "pE3_r10", "pE3_r35", "pE3_sansZ", "pE4", "pE5", "pE5_r10", "pE5_r35", "pE5_sansZ", "pE6", "pE6_r10", "pE6_r35", "pE6_sansZ"):
             # refonte v2 : la référence garde sa fermeture calibrée ; les variantes se ferment sur l'écart de chômage au
             # chômage structurel endogène, en écart à la référence (M8 : Exogenes.fermeture_ecart), sans anticipation θ
             env.R = copy.deepcopy(env.R)

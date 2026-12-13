@@ -707,11 +707,53 @@
   "sha256": "0a5a37bae4b2c20eeec3dfae0d771e4cda235b83b1c263ed43c7595c8c675391",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_nf_tr?format=JSON&geo=FR&unit=CP_MEUR&sector=S11&sector=S12&sector=S14_S15&sector=S13&sector=S2&sinceTimePeriod=1995"
  },
+ "eurostat_nasa_B101_S1_FR.json": {
+  "date": "2026-12-13T02:11:30",
+  "octets": 3972,
+  "sha256": "c3ea24ac47b7b990d986ba4b99801938db94b3b228b015af792471f85ca072df",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_nf_tr?format=JSON&geo=FR&unit=CP_MEUR&sinceTimePeriod=2015&sector=S1&direct=RECV&direct=PAID&na_item=B101"
+ },
  "eurostat_nasa_B5G_S1_FR.json": {
   "date": "2026-11-23T19:06:10",
   "octets": 4991,
   "sha256": "4f38835f2ccfe0e0134023e50007a0e417fd19b8f0fb8f8be5d4a259b3881a0a",
   "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_nf_tr?format=JSON&geo=FR&unit=CP_MEUR&sinceTimePeriod=1995&sector=S1&direct=RECV&direct=PAID&na_item=B5G"
+ },
+ "eurostat_nasa_B6G_S1_FR.json": {
+  "date": "2026-12-13T02:11:25",
+  "octets": 3965,
+  "sha256": "32ffc1f2763d13514d4996182b813b23f970e68bd8dfcf0e3538cedf73e958f3",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_nf_tr?format=JSON&geo=FR&unit=CP_MEUR&sinceTimePeriod=2015&sector=S1&direct=RECV&direct=PAID&na_item=B6G"
+ },
+ "eurostat_nasa_B9_S11_FR.json": {
+  "date": "2026-12-13T02:11:57",
+  "octets": 3758,
+  "sha256": "0385dce57e715dd6d2b401ba36c07fd24637f68624192611fa82ce4a09287ef6",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_nf_tr?format=JSON&geo=FR&unit=CP_MEUR&sinceTimePeriod=2019&sector=S11&direct=PAID&direct=RECV&na_item=B9"
+ },
+ "eurostat_nasa_B9_S12_FR.json": {
+  "date": "2026-12-13T02:12:00",
+  "octets": 3754,
+  "sha256": "ce4859c1f51c0faff2a95a863ade23a31b721b36abe066407db885fb5e16c46f",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_nf_tr?format=JSON&geo=FR&unit=CP_MEUR&sinceTimePeriod=2019&sector=S12&direct=PAID&direct=RECV&na_item=B9"
+ },
+ "eurostat_nasa_B9_S13_FR.json": {
+  "date": "2026-12-13T02:12:02",
+  "octets": 3778,
+  "sha256": "84f37b36cdc4108054ae974d8f50f399202d7354a50b3bb35942c237801c6d8f",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_nf_tr?format=JSON&geo=FR&unit=CP_MEUR&sinceTimePeriod=2019&sector=S13&direct=PAID&direct=RECV&na_item=B9"
+ },
+ "eurostat_nasa_B9_S14_S15_FR.json": {
+  "date": "2026-12-13T02:12:04",
+  "octets": 3806,
+  "sha256": "9d50c0a6dbf9b39edd9e9bfe659e268b17fe60c95233b33e894f309d32f7fe0f",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_nf_tr?format=JSON&geo=FR&unit=CP_MEUR&sinceTimePeriod=2019&sector=S14_S15&direct=PAID&direct=RECV&na_item=B9"
+ },
+ "eurostat_nasa_B9_S1_FR.json": {
+  "date": "2026-12-13T02:11:27",
+  "octets": 3936,
+  "sha256": "26c803b5a50cee1ac7b1438d03679f230254e88ecba9491afc87dc9e2a56517e",
+  "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasa_10_nf_tr?format=JSON&geo=FR&unit=CP_MEUR&sinceTimePeriod=2015&sector=S1&direct=RECV&direct=PAID&na_item=B9"
  },
  "eurostat_nasa_D39_D1_S11_S13_FR.json": {
   "date": "2026-11-23T21:05:44",

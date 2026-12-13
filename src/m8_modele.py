@@ -143,6 +143,9 @@ SPEC = {
 # de la dette négociable de l'État (Banque de France, AFT, 2024-2025) ; ménages ≈ 17 % (assurance-vie en euros : les
 # assureurs détiennent ≈ 20 % de la dette publique, taux de reversement ≈ 85 %) ; le reste (banques, assureurs,
 # Eurosystème) reste dans les sociétés financières, hors champ des comptes d'agents du modèle.
+REVENUS_SECONDAIRES_RDM = -0.0173   # D7 : B6G − B5G (S1), moyenne 2023-2025, part du PIB
+ECART_REVENUS_PRIMAIRES = -0.0121   # D7 : B5G observé − revenus primaires simulés, moyenne 2023-2025
+FIN_OBS_COMPTES = 2025              # D7 : dernière année observée (années calées exclues de l'attribution totale de Z)
 PART_INTERETS_RDM = 0.50
 PART_INTERETS_MENAGES = 0.17
 
@@ -163,6 +166,8 @@ def _crochet(nom, defaut, ctx):
 # refonte v2 : valeurs par défaut des interrupteurs ajoutés après la v1.2 (exclues de la clé du cache de la référence)
 SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecanismes": (), "fermeture_perimetre": "total",
                    "fermeture_part_publique": 0.0,
+                   "comptes_exterieurs": False,
+                   "fermeture_part_investissement": 0.4,   # D7 : part de la fermeture attribuée à la FBCF des sociétés     # D7 : "v2" = revenus secondaires et niveau des revenus primaires observés
                    "emploi_public_strict": False,   # D4 : φ et p portent sur l'emploi public seul (sans emploi_additionnel)
                    "participation_publique": 0.0,   # D4 (11 déc. 2026) : actifs supplémentaires par emploi public (p)
                    "travail_regle": None, "interets_detenteurs": False,
@@ -1067,6 +1072,11 @@ class Modele:
             # lot 2 : part de la fermeture en écart à la référence (volume, unités du tableau entrées-sorties)
             z_dev = (Z_dem - float(ex.z_reference[t])) if (SPEC["fermeture_comptable"] and ex.fermeture_ecart is not None
                                                             and ex.z_reference is not None and t in ex.z_reference) else 0.0
+            if SPEC["fermeture_comptable"] == "secteurs_total" and t > FIN_OBS_COMPTES:
+                # D7 (13 déc. 2026) : TOUTE la demande de fermeture (référence comprise) est attribuée aux secteurs
+                # (60 % consommation des ménages, 40 % FBCF des sociétés), pour que la somme des capacités de financement
+                # égale le solde extérieur dans la référence comme dans les variantes. Années observées exclues (calées).
+                z_dev = Z_dem
             z_ext = z_dev if SPEC["fermeture_comptable"] == "exterieur" else 0.0
             z_dev = 0.0 if z_ext else z_dev                    # "secteurs" : z_dev ; "exterieur" : z_ext
             # chantier A (L2-02) : écart d'offre non réalisé (données de t − 1), pour l'investissement et la consommation
@@ -1362,7 +1372,7 @@ class Modele:
                 # des prix de base du tableau en volume des comptes de branche au prorata de la FBCF de base
                 i_cap_vol = I_cap_br.get(b, 0.0) * self.hist[b].i[B] / max(self.hist[b].i_cp[B] * conv_I, 1e-9)
                 # lot 2 (fermeture comptable) : part investissement de Zdev répartie au prorata de la FBCF des branches
-                i_z = (0.4 * z_dev / conv_I * (I_new[b] / self.hist[b].i[B] * self.hist[b].i_cp[B] * conv_I) / max(fbcf_br, 1e-9)
+                i_z = (SPEC["fermeture_part_investissement"] * z_dev / conv_I * (I_new[b] / self.hist[b].i[B] * self.hist[b].i_cp[B] * conv_I) / max(fbcf_br, 1e-9)
                        * self.hist[b].i[B] / max(self.hist[b].i_cp[B], 1e-9)) if z_dev else 0.0
                 hb["k"][t] = hb["k"][t - 1] * (1 - delta) + I_new[b] + i_cap_vol + i_z
             A["w"][t], A["pva_m"][t], A["prod_m"][t], A["pc"][t] = w, pva_m, prod_m, pc
@@ -1415,7 +1425,7 @@ class Modele:
                            "q": dict(q_br), "q_nm": q_nm, "n_nm": n_nm, "u": u_cur}
             etat["phi"] = phi
             # FBCF des branches marchandes en valeur, rapportée à la base (compte des sociétés)
-            A.setdefault("fbcf_ent_ratio", {})[t] = (fbcf_br + 0.4 * z_dev) * pi_idx / (fbcf_br_B * conv_I)
+            A.setdefault("fbcf_ent_ratio", {})[t] = (fbcf_br + SPEC["fermeture_part_investissement"] * z_dev) * pi_idx / (fbcf_br_B * conv_I)
             fp = self._finances(t, A, niv, mb, ab, ex, w, n_br, n_nm, pc, pib_vol, q_br, pva)
             tuc_m = sum(self._tuc(b, t, q_br[b], H) * H[b]["q"][B] for b in S.TUC_BRANCHE) / sum(H[b]["q"][B] for b in S.TUC_BRANCHE)
             IND = [b for b in BR if b.startswith("C")]
@@ -1432,7 +1442,13 @@ class Modele:
                 int_pib0 = float(self.apu.loc[B, "d41pay"]) / float(m.pib_cp[B])
                 A.setdefault("d41_ecart", {})[t] = fp["interets"] - int_pib0 * fp["pib_nominal"]
                 rev_prim -= PART_INTERETS_RDM * A["d41_ecart"][t]
-            c_z = 0.6 * z_dev * m.c[B] / dem0["C"]               # lot 2 : consommation de la fermeture (volume des comptes)
+            if SPEC["comptes_exterieurs"] == "v2":
+                # D7 (13 déc. 2026) : revenus secondaires nets reçus du reste du monde (B6G − B5G, moyenne 2023-2025 :
+                # −1,73 % du PIB) et correction du niveau des revenus primaires (B5G observé 2023-2025 : 1,85 % du PIB contre
+                # 3,06 % simulé, écart −1,21 point), constantes en part du PIB [D, Eurostat nasa_10_nf_tr]. Comptabilité
+                # seulement : rev_prim n'entre dans aucune équation de comportement.
+                rev_prim += (REVENUS_SECONDAIRES_RDM + ECART_REVENUS_PRIMAIRES) * fp["pib_nominal"]
+            c_z = (1 - SPEC["fermeture_part_investissement"]) * z_dev * m.c[B] / dem0["C"]               # lot 2 : consommation de la fermeture (volume des comptes)
             c_nom = (C_cn + c_z) * pc
             i_men_nom = float(dl.i_cp[B]) * Imen / A["Imen"][B] * pi_idx
             ext = dict(rnb=fp["pib_nominal"] + rev_prim, revenus_primaires_nets=rev_prim, epargne_menages=rdb - c_nom,
