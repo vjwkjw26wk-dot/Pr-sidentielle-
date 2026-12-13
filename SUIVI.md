@@ -17,6 +17,17 @@ Registre des lacunes : `labo/registre_lacunes.yaml` (entrées L0-*, L1-*, L2-*).
 | 6 Optimisation | non commencé | MVPF, Pareto | — |
 | 7 Interface | non commencé | trois niveaux | — |
 
+## D8 (13 décembre 2026)
+
+Audit de cohérence (rapport `labo/fiches/D8/RAPPORT.md`, audits A1 et A2 dans `labo/fiches/D8/agents/`). Écart
+Mélenchon retrouvé et corrigé à la source (hors APU porté par S11, prélèvements sur le patrimoine, SMIC, seniors, TVA
+sur Z) ; PEN dans le moteur avec revenus tirés des stocks (v3). Candidate comptable **pE8** (non validée) ; allocation
+de Z et ρ restent déterminants (L2-D8b, L2-E1) ; Le Pen et Philippe gardent un écart (L2-D8a).
+
+Registre des configurations E : pE1 (φ, p) → pE2 (commerce) → pE3 (ρ 0,20) → pE6 (Z en consommation, comptes
+extérieurs v2) → pE7 (routage des flux des mesures) → **pE8** (comptes extérieurs v3, TVA sur Z) ; sensibilités pE8_r10,
+pE8_r35, pE8_sansZ, pE8_zf (60/40 sans capital), pE8_zk (écartée) ; pE4, pE5 écartées. Toutes conservées.
+
 ## D7 (13 décembre 2026)
 
 ρ = 0,20 central provisoire (arbitrage de Jean), 0,10 et 0,35 en sensibilité. Sensibilité à ρ décomposée (PIB nominal

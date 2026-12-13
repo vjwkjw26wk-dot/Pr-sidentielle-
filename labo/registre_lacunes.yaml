@@ -1357,7 +1357,7 @@
     de PIB de 2030 à 2046 (autres programmes et chocs : < 0,3 point d'écart à la référence). Masqué en pE3 par Z non
     attribué, de signe opposé. À tracer mesure par mesure (traduction M27 → comptes des ménages, S11, APU). Voir labo/fiches/D7.
   critere_succes: "Résidu de chaque variante égal à celui de la référence à 0,3 point près."
-  historique: ["2026-12-13 D7"]
+  historique: ["2026-12-13 D7", "2026-12-13 D8 : causes retrouvées (hors APU, recettes sans payeur, SMIC, seniors, TVA sur Z) et corrigées à la source (pE8) ; Mélenchon dans le critère ; Le Pen +0,6 et Philippe −1,3 restent (L2-D8a)"]
 - id: L2-D7d
   titre: Référence sous règle d'or reposant sur une désépargne massive des ménages
   type: mecanisme
@@ -1370,3 +1370,37 @@
     règle est insoutenable (déficit 17 %, dette 253 % en 2046), d'où des efforts massifs. Voir labo/fiches/D7 § 2 et 3.
   critere_succes: "Référence R0 soutenable ou effort de la règle compensé par des canaux explicites (taux, change, confiance)."
   historique: ["2026-12-13 D7"]
+- id: L2-D8a
+  titre: Écarts comptables propres aux programmes Le Pen (+0,6) et Philippe (−1,3 point de PIB)
+  type: erreur
+  gravite: moyenne
+  priorite: 1
+  statut: ouvert
+  description: >
+    pE8 : identiques avec Z gelé, donc liés aux mesures. Pistes : moindre contribution à l'UE sans contrepartie extérieure
+    (Le Pen) ; traduction H11 et impôts de production (Philippe). Même méthode que l'audit A1 (labo/fiches/D8/agents).
+  critere_succes: "Résidu de chaque variante égal à celui de la référence à 0,3 point près."
+  historique: ["2026-12-13 D8"]
+- id: L2-D8b
+  titre: Contenu fiscal et allocation de la demande de fermeture Z
+  type: hypothese
+  gravite: haute
+  priorite: 1
+  statut: ouvert
+  description: >
+    Avec Z attribué à la consommation des ménages et soumis à la TVA (pE8), Z a un contenu fiscal : Mélenchon +34,7 points
+    de dette 2046 (pE6 sans TVA : +19,7 ; 60/40 sans capital : +28,1). L'allocation avec capital productif crée une boucle
+    (Z de référence RD 13,6 % du PIB) et est écartée. À arbitrer ; voie de fond : canaux explicites de compensation.
+  critere_succes: "Allocation arbitrée et justifiée empiriquement, ou Z réduit à un résidu de faible poids."
+  historique: ["2026-12-13 D8"]
+- id: L2-D8c
+  titre: Capacité de financement persistante des sociétés (+4 % du PIB) et dividendes non bouclés
+  type: mecanisme
+  gravite: moyenne
+  priorite: 2
+  statut: ouvert
+  description: >
+    Référence pE8 : S11 à +4,2-4,7 % du PIB en 2046, dette des sociétés de 77 à 45 % du PIB (R0). Dividendes : ménages et
+    reste du monde reçoivent 0,945 de la variation, S11 n'en paie que 0,389 (fuite −0,15 à −0,25 point ; audit A1).
+  critere_succes: "Capacité de S11 expliquée ou corrigée ; distribution des dividendes bouclée par secteur payeur."
+  historique: ["2026-12-13 D8"]
