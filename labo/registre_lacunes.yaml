@@ -1449,3 +1449,12 @@
     référence de chaque configuration ; à corriger (clé de cache commune ou tolérance plus stricte).
   critere_succes: "test_reference_identique de nouveau satisfait."
   historique: ["2026-12-13 tests du jalon lot 2"]
+- id: L4-01
+  titre: Microsimulation statique du programme Philippe absente de la traduction
+  type: donnee
+  gravite: moyenne
+  priorite: 2
+  statut: ouvert
+  description: "La traduction en cache de Philippe n'a pas de distribution M10 : l'effet direct des mesures par décile manque (lot 4). Exécuter OpenFisca pour ce programme."
+  critere_succes: "Distribution statique de Philippe disponible ; contrôle micro-macro < 1 %."
+  historique: ["2026-12-13 lot 4"]

@@ -31,3 +31,40 @@ prochain jalon du lot 2 (registre L2-F1).
 ## Tests
 
 Non-régression p5 : 0,0. Identités comptables inchangées (résidus des variantes identiques à pE8 à 0,01 point près).
+
+---
+
+# L2-F1 — Capital productif endogène (M44, configuration pF2 ; 13 déc. 2026, après-midi)
+
+Module `src/m44_capital.py`, mécanisme « capital_v1 » de M8 (crochet de fin d'année). Paramètres et sources en tête
+du module. Trois stocks accumulés par le moteur, dans la référence et dans les variantes :
+
+| Stock | Flux (moteur) | Délai | Dépréciation | Rendement | Remplace |
+|---|---|---|---|---|---|
+| Capital public | FBCF des APU : base 4,3 % du PIB × croissance des autres investissements + investissement public des mesures − coupes imposées par une règle | 2 ans | 4 %/an | élasticité 0,08 [L] ; congestion c = 0 (variante c = 1) | forfait de la traduction (retiré, m25) |
+| R&D | 1,45 % du PIB de l'année (endogène à l'activité) + R&D additionnelle des mesures | 2 ans | 15 %/an | élasticité de la PGF 0,04 [L] | — (nouveau) |
+| Enseignement | 18,8 % de la consommation publique en volume | 10 ans (scolarisation → emploi) | 1/40 par an | 0,3 [L, H transposition] | — (nouveau) |
+
+L'écart de niveau de productivité à la référence entre dans `Exogenes.productivite` l'année suivante : il agit par le
+moteur sur le potentiel, l'emploi, les salaires, les prix et, par le PIB, sur les recettes. Distinction courant /
+investissement : seule la FBCF publique entre au stock de capital public ; la dépense d'enseignement est une dépense
+courante qui forme un stock de capital humain. Interactions vérifiées : salaires réels, emploi et chômage réagissent
+(tableaux ci-dessous). Effets de diffusion internationale de la R&D non représentés (hypothèse prudente).
+
+Nouvel instrument de règle budgétaire : `investissement_public` (M23), coupe de la FBCF publique, pour tester les
+restrictions d'investissement imposées par une règle.
+
+## Résultats (R2, 2046 ; pF1 = forfaits, pF2 = stocks endogènes, pF2_cong = avec congestion)
+
+| | PIB pF1 | PIB pF2 | PIB pF2_cong | Dette pF1 | Dette pF2 | Dette pF2_cong |
+|---|---|---|---|---|---|---|
+| Mélenchon | −3,42 % | −3,59 % | −3,33 % | +34,5 | +35,1 | +34,4 |
+| Le Pen | −4,40 % | −4,59 % | −4,35 % | +22,8 | +22,8 | +22,0 |
+| Philippe | +2,61 % | +2,58 % | +2,42 % | −5,2 | −5,1 | −5,0 |
+| Conso. publique +1 pt | +0,53 % | +0,66 % | +0,64 % | +18,2 | +18,4 | +18,7 |
+
+Décomposition Mélenchon (2046) : capital public +4,6 % (10 Md€/an d'investissement public) → +0,37 % de productivité ;
+R&D −3,6 % (activité plus faible) → −0,14 % ; enseignement (stock d'il y a 10 ans) +0,8 % → +0,24 % ; total +0,46 %,
+contre +0,65 % pour l'ancien forfait du seul investissement public. Le Pen : la baisse d'activité réduit la R&D et la
+baisse de consommation publique réduit le capital éducatif : PIB −0,2 point de plus. Les effets sur la dette restent
+inférieurs à 1 point : à l'horizon 2047, les stocks n'ont pas le temps de produire de gros écarts (délais, dépréciation).

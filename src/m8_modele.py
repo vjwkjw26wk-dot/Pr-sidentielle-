@@ -381,6 +381,9 @@ class Exogenes:
     z_reference: dict = None
     u_reference: dict = None
     nnm_reference: dict = None   # D2 : emploi non marchand de la référence (fermeture « marchand »)
+    capital_reference: dict = None   # L2-F1 : stocks de capital de la référence (M44)
+    coupe_investissement_public: dict = None   # L2-F1 : coupes de FBCF publique imposées par une règle (M€ de base)
+    rd_additionnelle: dict = None    # L2-F1 : R&D additionnelle des mesures (M€ de base)
     ustar_reference: dict = None
     lpot_ref: pd.Series = None             # v0.7 : log du PIB potentiel de la référence (anticipation des chocs d'offre)
     lk_ref: pd.Series = None               # v0.7 : log du capital marchand de la référence (emploi de long terme)
@@ -1534,6 +1537,9 @@ class Modele:
                 elif (t - 1) in A.get("pen", {}):
                     A["pen"][t] = A["pen"][t - 1] + ext["solde_exterieur"] - ECART_SOLDE_EXT_BASE * fp["pib_nominal"]
                 ext["pen"] = A.get("pen", {}).get(t, np.nan)
+            if "capital_v1" in SPEC["mecanismes"]:
+                import m44_capital as _M44
+                ext.update(_M44.sorties(A, t))
             _c4 = A.get("_c4", {}).get(t, {})
             ext["patrimoine_financier_menages"] = _c4.get("wf", np.nan)
             res.append(dict(annee=t, **ext, **offre, part_industrie=part_ind, emploi_industrie=sum(n_br[b] for b in IND),

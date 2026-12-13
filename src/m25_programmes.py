@@ -257,6 +257,26 @@ def flux_routage(trad: dict):
     return out
 
 
+def forfait_investissement_public(trad: dict):
+    """L2-F1 : série de productivité forfaitaire ajoutée par la traduction pour l'investissement public
+    (simulateur/executer.py, même formule : élasticité 0,08, capital public 55 % du PIB, dépréciation 4 %, effet
+    l'année suivant l'investissement, montée en charge 1 an), à retirer quand M44 calcule le stock."""
+    import m7_series as S
+    pib0 = float(S.macro().pib_cp[2025])
+    tot = {}
+    for c in trad.get("curseurs", []):
+        if c[0] != "investissement_public":
+            continue
+        md, debut = float(c[1]), int(c[2])
+        kg, prev = 0.0, 0.0
+        for a in range(2019, 2048):
+            niv = 0.08 / 0.55 * kg / (pib0 / 1e3) if a > debut else 0.0
+            tot[a] = tot.get(a, 0.0) + niv - prev
+            prev = niv
+            kg = kg * (1 - 0.04) + (md if a >= debut else 0.0)
+    return tot
+
+
 def appliquer_ecarts(trad: dict, ex):
     ex.flux_routage = flux_routage(trad)
     for k, (mode, val) in trad["ecarts"].items():
@@ -295,6 +315,12 @@ def appliquer_ecarts(trad: dict, ex):
             setattr(ex, k, dd)
     if trad["mesure_menages"]:
         ex.mesure_menages = copy.deepcopy(trad["mesure_menages"])
+    import m8_modele as M8
+    if "capital_v1" in M8.SPEC.get("mecanismes", ()) and ex.productivite is not None:
+        # L2-F1 : le stock de capital public est calculé par M44 ; le forfait de la traduction est retiré
+        f = forfait_investissement_public(trad)
+        if f:
+            ex.productivite = ex.productivite.sub(pd.Series(f).reindex(ex.productivite.index).fillna(0.0), fill_value=0.0)
 
 
 def programme(trad: dict):
