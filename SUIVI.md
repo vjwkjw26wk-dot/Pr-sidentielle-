@@ -377,3 +377,6 @@ reproductible.
 
 ## 14 déc. 2026 — Arbitrage Z3b (architecture candidate C1)
 - z321-z323 ; données data/raw/z3b ; option regle_autres_depenses "desagregee" + autres_depenses_parts ; sortie prix_fbcf_idx ; rapport labo/fiches/Z3b/RAPPORT_Z3b_architecture_candidate.md ; non-régression p5 = 0.
+
+## 14 déc. 2026 — Branche z4-identification : C1 formalisée (pAC1), formulations de Z, u* par mesure
+- Configuration pAC1 (ancrage automatique sur la référence de la variante) ; labo/ARCHITECTURE_C1.md ; z401-z403 ; dossier labo/fiches/Z4/DOSSIER_Z4_identification.md (matière du rapport ultérieur) ; non-régression p5 = 0.

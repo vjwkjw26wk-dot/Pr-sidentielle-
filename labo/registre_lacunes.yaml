@@ -1684,3 +1684,11 @@
   titre: "Architecture candidate C1 (autres dépenses en volume d'ancrage × prix du PIB) : volume / PIB réel −0,36 ± 0,30 (Eurostat 1997-2019) rejette l'élasticité unitaire actuelle. Effet : Mélenchon +11,3, Le Pen +12,4, Philippe −4,8 pts (dépenses +7, intérêts +5 ; PIB inchangé car la fermeture Z neutralise la demande). Salaire public : règle actuelle, θ en sensibilité"
   statut: proposee
   date: 2026-12-14
+- id: Z4-01
+  titre: "Z = fermeture de demande tenant lieu de convergence (potentiel, u*), non estimée ; écarts de dette des programmes ∝ ρ (Mélenchon +3,6 / +33,5 / +54 pour ρ 0,10 / 0,20 / 0,35) ; Zdev imputé à la consommation (épargne Mélenchon +9 pts)"
+  statut: diagnostiquee
+  date: 2026-12-14
+- id: Z4-02
+  titre: "u* des programmes : sans déplacement, Mélenchon −13 (au lieu de +33,5), Philippe −32 (au lieu de −15). Double compte SMIC (composition + WS) ; coin ≈ 2× OCDE (Bassanini-Duval 0,28/pt) ; H11 Philippe = hypothèse non publiée (+1,2) ; effets de participation (RSA, immigration) dans u*. Fourchettes : M +0,8 à +2,3 ; P −0,3 à +1,2 ; LP −0,3 à 0"
+  statut: arbitrage_utilisateur
+  date: 2026-12-14
