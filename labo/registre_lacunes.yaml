@@ -1647,3 +1647,16 @@
   titre: "Pente des prix κ : fourchette littérature 0,1-0,2 ; non identifiée sur le panel de branches ; κ 0,3-0,5 non soutenu. κ 0,2 absorbe ≈ 30 % de l'écart fermé par Z"
   statut: diagnostiquee
   date: 2026-12-14
+- id: Z-03-statut
+  titre: "Paramètre A identifié sur SMB Acemo trimestriel (−0,34 à −0,47/an), salaire par tête (−0,71), CSU (−0,66) ; rétrosimulation favorable à −0,40 (salaires) / −0,66 (désinflation 2013-19) ; −1,0 rejeté dans la forme ECM. Fourchette −0,40 à −0,66. β découplé (SPEC beta_ws_fixe)"
+  statut: diagnostiquee
+  date: 2026-12-14
+- id: Z-04
+  titre: "Sans fermeture (architecture B complète), les programmes ne convergent pas vers u* : la hausse de u* (Mélenchon) devient inflation, la baisse (Philippe) désinflation ; écarts de dette −85/+29. La convergence chômage → u* est un mécanisme manquant au même titre que le retour au potentiel"
+  statut: ouverte
+  nature: mecanisme manquant
+  date: 2026-12-14
+- id: L8-TRAD-b
+  titre: "Charger les traductions p5 (c_commun.programmes) après l'environnement pG2 écrase des globaux : programmes faux (Mélenchon +44 au lieu de +22). Toujours charger les traductions avant l'environnement simulé ; assertion de contrôle sur l'écart publié"
+  statut: regle
+  date: 2026-12-14

@@ -214,6 +214,7 @@ SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecan
                    "conso_effectif_reference": False,
                    "coin_facteur": 1.0,
                    "fermeture_vecteur_coherent": False,   # AUD-11 : vecteur de demande de Z selon fermeture_part_investissement (au lieu de 60/40 codé en dur)
+                   "beta_ws_fixe": None,                  # mandat Z : β (déplacement de u*) fixé indépendamment de γ si renseigné
                    "fermeture_sans_fiscalite": False,     # AUD-11 (variante) : consommation de fermeture hors assiette des impôts sur les produits   # émulateur v3 : facteur sur le coin socio-fiscal et le SMIC relatif des variantes   # L6-02 : terme dividendes de M14 appliqué aussi à la référence   # L6-01 : paie publique hors effet des cotisations des employeurs privés   # L2-G2 : postes publics annoncés en effectifs (VA non marchande, achats maintenus)
                    "participation_publique": 0.0,   # D4 (11 déc. 2026) : actifs supplémentaires par emploi public (p)
                    "travail_regle": None, "interets_detenteurs": False,
@@ -818,6 +819,8 @@ class Modele:
         """Semi-élasticité de long terme du salaire au chômage implicite de l'équation de salaire estimée :
         Δln w = … + γ (u − u*) + λ (ln part − cible) ⇒ à l'équilibre ln part − cible = −(γ/λ)(u − u*), β = γ/λ > 0
         (par point de chômage). Mésange 2017 : 0,018."""
+        if SPEC.get("beta_ws_fixe"):      # mandat Z (14 déc. 2026) : paramètre B découplé de la sensibilité conjoncturelle γ
+            return float(SPEC["beta_ws_fixe"])
         lam = float(self.eq["salaires"].res.params["ecm_c_1" if SPEC["salaires"] in ("cible_conso", "cible_conso_smic") else "ecm_1"])
         return E.PHILLIPS / lam
 
