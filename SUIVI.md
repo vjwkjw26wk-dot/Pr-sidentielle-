@@ -356,3 +356,6 @@ reproductible.
 ## 13 déc. 2026 (soir) — Lot AUD-11/12/13 et matrice de robustesse
 - Configurations expérimentales pH1, pH2, pH1_b, pH2_b (drapeaux fermeture_vecteur_coherent, fermeture_sans_fiscalite, défaut inactifs) ; non-régression p5 = 0.
 - Rapport : labo/fiches/A2/LOT_AUD11_12_13.md (a205–a208). Recommandation : pH1 au central après instrumentation du résidu ; pH2 borne ; SMIC à arbitrer.
+
+## 14 déc. 2026 — Mandat reconstruction de Z, jalon 1
+- labo/fiches/A2/JALON1_reconstruction_Z.md (audit du code, épargne, test a209 du canal prix, cartographie, plan). Aucun changement du central.

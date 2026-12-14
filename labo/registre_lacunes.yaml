@@ -1629,3 +1629,13 @@
   titre: "SMIC +15 % : u* +2,24 (deux canaux), +1,23 (WS seule), +1,59 (composition seule) ; dette Mélenchon 22 / 6 / 11. Recouvrement probable ; effet ≈3-5× une estimation OFCE de court terme. Convention à arbitrer"
   statut: arbitrage_utilisateur
   date: 2026-12-13
+- id: Z-01
+  titre: "Z de référence = correcteur intégral (ρ·Σ écarts de production) ; l'imputation à 100 % à la consommation des ménages sans revenu explique la baisse de l'épargne 17 → 9 % (c_z = 7,5 % du RDB en 2046 ; taux comportemental 16,4 %) ; taux négatif en RD"
+  statut: diagnostiquee
+  nature: artefact comptable
+  date: 2026-12-14
+- id: Z-02
+  titre: "Canal prix sous-représenté (κ = 0,10, branches non industrielles) : avec κ 0,3-0,5 et sans Z, 56-93 % de l'écart fermé par Z est refermé ; mais dette 2046 248-253 % au lieu de 203 % (effet nominal). Plausibilité de κ non vérifiée"
+  statut: ouverte
+  nature: mecanisme manquant
+  date: 2026-12-14
