@@ -214,7 +214,8 @@ SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecan
                    "conso_effectif_reference": False,
                    "coin_facteur": 1.0,
                    "fermeture_vecteur_coherent": False,   # AUD-11 : vecteur de demande de Z selon fermeture_part_investissement (au lieu de 60/40 codé en dur)
-                   "beta_ws_fixe": None,                  # mandat Z : β (déplacement de u*) fixé indépendamment de γ si renseigné
+                   "beta_ws_fixe": None,
+                   "convergence_nu": 0.0,                 # mandat Z2 : dérive de la norme salariale (propriété NAIRU), défaut inactif                  # mandat Z : β (déplacement de u*) fixé indépendamment de γ si renseigné
                    "fermeture_sans_fiscalite": False,     # AUD-11 (variante) : consommation de fermeture hors assiette des impôts sur les produits   # émulateur v3 : facteur sur le coin socio-fiscal et le SMIC relatif des variantes   # L6-02 : terme dividendes de M14 appliqué aussi à la référence   # L6-01 : paie publique hors effet des cotisations des employeurs privés   # L2-G2 : postes publics annoncés en effectifs (VA non marchande, achats maintenus)
                    "participation_publique": 0.0,   # D4 (11 déc. 2026) : actifs supplémentaires par emploi public (p)
                    "travail_regle": None, "interets_detenteurs": False,

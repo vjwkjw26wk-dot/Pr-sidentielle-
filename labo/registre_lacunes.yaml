@@ -1660,3 +1660,11 @@
   titre: "Charger les traductions p5 (c_commun.programmes) après l'environnement pG2 écrase des globaux : programmes faux (Mélenchon +44 au lieu de +22). Toujours charger les traductions avant l'environnement simulé ; assertion de contrôle sur l'écart publié"
   statut: regle
   date: 2026-12-14
+- id: Z-04-statut
+  titre: "Dérive de la norme salariale (SPEC convergence_nu, défaut 0) : propriété NAIRU, convergence par coûts et prix. Demi-vie modèle 9 ans (ν = 0) à 7 ans (0,01, avec dépassement) contre 1,5-3 ans observés (forme réduite). B interprétable pour les grandeurs réelles, pas pour la dette (dominée par le niveau des prix). A + ν = double compte"
+  statut: experimental
+  date: 2026-12-14
+- id: Z-05
+  titre: "Ancrage nominal de la dette en cas d'écart d'inflation durable (taux longs, prime de risque, indexations) : sans lui, les écarts de dette des programmes en B (−160 à +68) ne sont pas interprétables"
+  statut: ouverte
+  date: 2026-12-14

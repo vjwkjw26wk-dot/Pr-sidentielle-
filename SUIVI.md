@@ -365,3 +365,6 @@ reproductible.
 
 ## 14 déc. 2026 — Mandat complémentaire Z (paramètres salariaux, architectures A/B)
 - SPEC beta_ws_fixe (défaut inactif) ; z104-z107 ; données DBnomics data/raw/z1 ; rapport labo/fiches/Z1/RAPPORT_complementaire_salaires_architectures.md. Non-régression p5 = 0 ; A0 reproduit pG2.
+
+## 14 déc. 2026 — Mandat Z2 (convergence chômage → u*)
+- SPEC convergence_nu (m41, défaut 0) ; z201-z204 ; rapport labo/fiches/Z2/RAPPORT_Z2_convergence_chomage.md ; non-régression p5 = 0 ; pG2 reproduit.

@@ -75,6 +75,29 @@ def decalage_ustar(d, ctx):
 
 
 def dlw(v, ctx):
+    """Courbe de salaire (Phillips autour de u*) + dérive de la norme salariale (mandat Z2, défaut inactif)."""
+    v = _dlw_base(v, ctx)
+    nu = float(M8.SPEC.get("convergence_nu") or 0.0)
+    if not nu:
+        return v
+    # Mandat Z2 (14 déc. 2026) : propriété NAIRU. Tant que u₋₁ ≠ u*_t, la norme salariale de long terme dérive :
+    # D_t = D_{t-1} − ν (u₋₁ − u*_t) (log, ν par point et par an) ; terme de rappel λ_w (ln w − cible − D) ⇒ −λ_w D_t.
+    # Sans dérive (ν = 0), un écart persistant ne produit qu'un déplacement BORNÉ du salaire réel (γ/λ_w).
+    self, ex, t = ctx["self"], ctx["ex"], ctx["t"]
+    if t < DEBUT_DERIVE:          # années observées et calées (≤ 2026) inchangées
+        return v
+    d = getattr(ex, "_derive_salaire", None)
+    if d is None:
+        d = ex._derive_salaire = {}
+    if t not in d:
+        d[t] = d.get(t - 1, 0.0) - nu * (ctx["u_prev"] - self.u_star_courant(t))
+    return v - ctx["lam_w"] * d[t]
+
+
+DEBUT_DERIVE = 2027
+
+
+def _dlw_base(v, ctx):
     """Phillips sur u₋₁ − u*_t (u* endogène) ; Σ retiré du terme de rappel (il passe par u*)."""
     if not PARAMS["phillips_ustar"] or _regle() == "p13":
         return v
