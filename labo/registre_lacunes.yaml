@@ -1740,3 +1740,15 @@
   titre: "Distribution par décile sous A1 : résidu micro/macro −2,3 pts pour Mélenchon (somme micro +2,95 % contre RDB macro +0,64 %) → niveaux, moyenne et pauvreté écartés ; profil relatif D1 − D10 stable (+10 à +11,5 pts) conservé comme conditionnel ; Le Pen fiable (résidu 0,15) ; Philippe : D1 −5,5 à −6,7 % (RSA) robuste, moyenne non concluante"
   statut: documentee
   date: 2026-12-14
+- id: G-09
+  titre: "Pôle public bancaire (Mélenchon L33, 100 Md€/an hors APU, [H] montée en charge 2028, additionnalité, hors périmètre APU) : sans ce canal, dette Mélenchon 2036 −12,8 → −1,7 pt, 2046 −3,8 → +15,2 (g14) ; la baisse de la dette à 10 ans est conditionnelle à cette hypothèse"
+  statut: documentee
+  date: 2026-12-14
+- id: G-10
+  titre: "Effets de retour élevés de la dépense publique sous A1 (g10) : éducation +10 Md€ → solde primaire −1,5 Md€ en 2031, −3,7 en 2036 ; emploi public +100 000 quasi autofinancé ; supérieur aux multiplicateurs de la littérature ; le rapport ne fonde aucune recommandation sur l'autofinancement (classement sur le gain brut). Anomalie de modèle non corrigée (pas de nouveau chantier)"
+  statut: diagnostiquee
+  date: 2026-12-14
+- id: G-11
+  titre: "Distribution par groupe (g07b) : population 2024 figée ; les réformes de l'âge légal sont imputées aux ménages proches de l'âge légal (Philippe : retraités −1,6 %), ce qui représente en réalité les futures générations ; analyse par génération (M34) non refaite sous A1"
+  statut: documentee
+  date: 2026-12-14

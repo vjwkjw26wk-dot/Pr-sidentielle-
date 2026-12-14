@@ -1,0 +1,43 @@
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}[Numbers=OldStyle]
+\setsansfont{FiraSans}[UprightFont=*-Regular,BoldFont=*-SemiBold,ItalicFont=*-Italic,BoldItalicFont=*-SemiBoldItalic,Path=/usr/share/fonts/truetype/google-fonts/ofl/firasans/,Extension=.ttf]
+\newfontfamily\chiffres{TeX Gyre Pagella}[Numbers=Lining]
+\usepackage{xcolor}
+\definecolor{encre}{HTML}{1F2A36}
+\definecolor{accent}{HTML}{2E5E7E}
+\definecolor{gristexte}{HTML}{5A5A5A}
+\definecolor{mel}{HTML}{D55E00}\definecolor{lp}{HTML}{0072B2}\definecolor{phi}{HTML}{009E73}
+\addtokomafont{disposition}{\sffamily\color{encre}}
+\addtokomafont{chapter}{\Huge\bfseries}
+\addtokomafont{section}{\Large\bfseries}
+\addtokomafont{subsection}{\large\bfseries\color{accent}}
+\addtokomafont{chapterentry}{\sffamily}
+\RedeclareSectionCommand[beforeskip=0pt,afterskip=1.6\baselineskip]{chapter}
+\renewcommand*{\chapterformat}{\mbox{\color{accent}\thechapter\enskip}}
+\usepackage{booktabs,longtable,array,graphicx,float,caption}
+\captionsetup{font={small,sf},labelfont={bf,color=accent},justification=raggedright,singlelinecheck=false}
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\small\sffamily\chiffres\renewcommand{\arraystretch}{1.18}}
+\setlength{\LTpre}{0.6\baselineskip}\setlength{\LTpost}{0.6\baselineskip}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{encadre}[1]{enhanced,breakable,colback=accent!5!white,colframe=accent!80!black,boxrule=0pt,leftrule=2.5pt,arc=0pt,
+  fonttitle=\sffamily\bfseries\small,coltitle=accent!80!black,colbacktitle=accent!5!white,title={#1},before upper=\small,left=8pt,right=8pt,top=4pt,bottom=4pt}
+\newtcolorbox{conclusion}[1]{enhanced,breakable,colback=gray!6!white,colframe=encre,boxrule=0pt,toprule=1.2pt,bottomrule=0.4pt,arc=0pt,
+  fonttitle=\sffamily\bfseries\small,coltitle=encre,colbacktitle=gray!6!white,title={#1},before upper=\small,left=8pt,right=8pt}
+\newtcolorbox{limite}[1]{enhanced,breakable,colback=orange!5!white,colframe=orange!70!black,boxrule=0pt,leftrule=2.5pt,arc=0pt,
+  fonttitle=\sffamily\bfseries\small,coltitle=orange!60!black,colbacktitle=orange!5!white,title={#1},before upper=\small,left=8pt,right=8pt}
+\usepackage{scrlayer-scrpage}
+\clearpairofpagestyles
+\ohead{\sffamily\footnotesize\color{gristexte}\leftmark}
+\ihead{\sffamily\footnotesize\color{gristexte}Programmes présidentiels 2027 — étude comparative}
+\ofoot{\sffamily\footnotesize\pagemark}
+\setkomafont{pageheadfoot}{\normalfont}
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em}
+\usepackage{enumitem}\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\R}{\textsf{\footnotesize\textbf{\colorbox{encre}{\color{white}R}}}}
+\newcommand{\Cd}{\textsf{\footnotesize\textbf{\colorbox{gray!45}{C}}}}
+\newcommand{\NC}{\textsf{\footnotesize\textbf{\fcolorbox{gray}{white}{NC}}}}
+\usepackage{hyperref}\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent}
+\setcounter{tocdepth}{1}
+\counterwithout{figure}{chapter}\counterwithout{table}{chapter}

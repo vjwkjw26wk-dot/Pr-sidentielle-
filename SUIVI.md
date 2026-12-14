@@ -391,3 +391,7 @@ reproductible.
 - Configuration analytique A1 gelée (labo/CONFIGURATION_A1.md, empreinte labo/fiches/G/empreinte_A1.json, tests/test_non_regression_A1.py) ; central historique p5 inchangé (non-régression = 0).
 - labo/fiches/G : g01 (10 variantes, trajectoires annuelles), g02 (couverture), g03 (tableau comparatif, robustesse, classements), g04 (canaux), g06 (pont v40 → A1) ; DOSSIER_G_simulation_globale.md ; STORYBOARD_RAPPORT.md (à valider) ; registre G-01 à G-05.
 - 14 déc. (soir) : arbitrages appliqués ; contrôles avant rédaction (CONTROLES_G.md : couverture homogène des 66 mesures, omissions quantifiées g08, portée des écarts — variantes V_prime0 et V_refR0, effet dénominateur —, déciles sous A1 g07) ; correction du regroupement des canaux (emploi des seniors) ; matériaux du rapport (g09 → rapport_materiaux) ; contenu des 20 diapositives et annexes (RAPPORT_CONTENU.md, non figé) ; registre G-06 à G-08.
+
+## 14 déc. 2026 (soir) — Rapport économique final A1 (version de travail)
+- Calculs complémentaires sous A1 (sans modification de A1) : g07b (groupes), g10 (23 mesures élémentaires du lot 6, variantes A1/sans Z/ρ 0,10), g11 (3 combinaisons simulées conjointement, 4 variantes), g12 (PIB par habitant, productivité, extérieur), g13 (données de figures), g14 (pôle public bancaire).
+- rapport_A1/ : texte (00-08), figures.py (17 figures), entete.tex, encadres.lua, compiler.sh → build/rapport.pdf (54 p.) ; PRESENTATION_SYNTHETIQUE.md (20 diapositives, proposition). Registre G-09 à G-11.
