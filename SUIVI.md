@@ -371,3 +371,6 @@ reproductible.
 
 ## 14 déc. 2026 — Mandat Z3 (transmission nominale et dette)
 - z301 (décomposition exacte), z302 (tests isolés, taux figés contrôlés), rapport labo/fiches/Z3/RAPPORT_Z3_transmission_nominale_dette.md. Option test SPEC indexation_prestations_k (défaut 1). Non-régression p5 = 0.
+
+## 14 déc. 2026 — Mandat Z3 bis (indexations)
+- Options SPEC regle_autres_depenses / regle_achats_publics / regle_salaire_public_theta / regle_prestations_retard (défaut inactif, en écart à l'ancrage ex._ancrage_fp) ; indice des prestations factorisé (_prest_idx). z311, z312 ; rapport labo/fiches/Z3b/RAPPORT_Z3bis_indexations.md ; erratum Z3. Non-régression p5 = 0 ; central et écarts publiés reproduits.

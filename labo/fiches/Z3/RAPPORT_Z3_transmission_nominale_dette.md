@@ -1,5 +1,7 @@
 # Mandat Z3 — transmission nominale et dette publique (14 déc. 2026)
 
+> **Erratum (Z3 bis, 14 déc. 2026)** : (1) en pG2, les rémunérations publiques suivent les prix de t−1 et une dérive réelle, pas le salaire privé (tableau §1 et réponse 3b corrigés ci-dessous par cette note) ; (2) le test T4 (indexation des prestations) n'agissait que sur le revenu des ménages ; refait avec un indice commun : −7,3 / −7,4 / −7,5 (et non −7,3 / −5,5 / −3,9). Voir `labo/fiches/Z3b/RAPPORT_Z3bis_indexations.md`.
+
 Aucun changement du central publié : non-régression p5 = 0,0 ; référence centrale reproduite (assertion dans z302). Une option de test ajoutée, inactive par défaut (`SPEC["indexation_prestations_k"] = 1`).
 Scripts : `z301_decomposition_dette.py` (décomposition exacte), `z302_tests_isoles.py` (tests). Environnement des tests : architecture B de Z2 avec ν = 0 (R2, effort central imposé, sans fermeture, γ −0,66, β fixé), pour que la fermeture ne réagisse pas aux chocs.
 

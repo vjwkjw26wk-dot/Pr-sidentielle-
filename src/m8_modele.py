@@ -216,7 +216,13 @@ SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecan
                    "fermeture_vecteur_coherent": False,   # AUD-11 : vecteur de demande de Z selon fermeture_part_investissement (au lieu de 60/40 codé en dur)
                    "beta_ws_fixe": None,
                    "convergence_nu": 0.0,
-                   "indexation_prestations_k": 1.0,       # mandat Z3 (test) : élasticité des prestations à l'écart de prix à la référence                 # mandat Z2 : dérive de la norme salariale (propriété NAIRU), défaut inactif                  # mandat Z : β (déplacement de u*) fixé indépendamment de γ si renseigné
+                   "indexation_prestations_k": 1.0,
+                   # mandat Z3 bis (14 déc. 2026) : règles d'indexation alternatives des dépenses publiques, en ÉCART à une
+                   # trajectoire d'ancrage (ex._ancrage_fp, la référence centrale) : le central est inchangé par construction
+                   "regle_autres_depenses": "pib_nominal",   # | "prix_pib" | "prix_conso" (pas de réaction au PIB réel)
+                   "regle_achats_publics": "prix_conso",     # | "prix_pib"
+                   "regle_salaire_public_theta": 0.0,        # part de l'écart de salaire réel privé (t−1) transmise
+                   "regle_prestations_retard": 1,            # | 0 (prix de l'année)       # mandat Z3 (test) : élasticité des prestations à l'écart de prix à la référence                 # mandat Z2 : dérive de la norme salariale (propriété NAIRU), défaut inactif                  # mandat Z : β (déplacement de u*) fixé indépendamment de γ si renseigné
                    "fermeture_sans_fiscalite": False,     # AUD-11 (variante) : consommation de fermeture hors assiette des impôts sur les produits   # émulateur v3 : facteur sur le coin socio-fiscal et le SMIC relatif des variantes   # L6-02 : terme dividendes de M14 appliqué aussi à la référence   # L6-01 : paie publique hors effet des cotisations des employeurs privés   # L2-G2 : postes publics annoncés en effectifs (VA non marchande, achats maintenus)
                    "participation_publique": 0.0,   # D4 (11 déc. 2026) : actifs supplémentaires par emploi public (p)
                    "travail_regle": None, "interets_detenteurs": False,
@@ -1615,6 +1621,21 @@ class Modele:
         return x, M, Ad, Am
 
     # ---------------------------------------------------------------------------------------------------------------
+    def _prest_idx(self, ex, t, A, pc):
+        """Indice (base B) des prestations en espèces hors chômage, COMMUN au revenu des ménages et aux dépenses publiques :
+        volume exogène × prix à la consommation de t−1 (règle légale : inflation moyenne des 12 derniers mois).
+        Options de test (défaut inactif) : Z3 bis, prix de l'année (en écart à l'ancrage) ; Z3, indexation partielle k
+        sur l'écart de prix à la référence."""
+        B = self.B
+        prest = (A["pc"][t - 1] / A["pc"][B]) * float(ex.prestations_volume[t]) / float(ex.prestations_volume[B])
+        anc = getattr(ex, "_ancrage_fp", None)
+        if int(SPEC.get("regle_prestations_retard", 1)) == 0 and anc is not None and t >= 2027 and t in anc.index and (t - 1) in anc.index:
+            prest *= (pc / float(anc.pc[t])) / (A["pc"][t - 1] / float(anc.pc[t - 1]))
+        k = float(SPEC.get("indexation_prestations_k", 1.0))
+        if k != 1.0 and getattr(ex, "_pc_reference", None) is not None and (t - 1) in ex._pc_reference.index:
+            prest *= (A["pc"][t - 1] / float(ex._pc_reference[t - 1])) ** (k - 1.0)
+        return prest
+
     def _rdb(self, t, w, n_br, niv, hist_vol, A, ex, pc, mb):
         """Revenu disponible brut des ménages (M€ courants), composantes indexées :
         rémunérations ∝ masse salariale (salaire par tête × emploi salarié, toutes branches, non marchand compris) ;
@@ -1625,11 +1646,7 @@ class Modele:
         emploi_t = sum(n_br.values()) + niv["n_nm"] + self._extra(ex, "emploi_additionnel", t)
         masse = self._idx_masse(A, t, w, n_br, niv["n_nm"], self._extra(ex, "emploi_additionnel", t))
         pib_nom = A["pib_nom_idx"][t]                         # PIB nominal (indice, base B)
-        prest = (A["pc"][t - 1] / A["pc"][B]) * float(ex.prestations_volume[t]) / float(ex.prestations_volume[B])
-        _k_ix = float(SPEC.get("indexation_prestations_k", 1.0))
-        if _k_ix != 1.0 and getattr(ex, "_pc_reference", None) is not None and (t - 1) in ex._pc_reference.index:
-            # mandat Z3 (test, défaut inactif) : indexation partielle des prestations sur l'ÉCART de prix à la référence
-            prest *= (A["pc"][t - 1] / float(ex._pc_reference[t - 1])) ** (_k_ix - 1.0)
+        prest = self._prest_idx(ex, t, A, pc)
         d1 = mb.d1 * masse + (_niv(ex, "salaire_public", t)) * self.apu.loc[B].d1pay * self._idx_w_public(A, t, w) * (niv["n_nm"] / self.n_nm0)
         ebe, d4 = self._revenus_patrimoine(t, A, ex, pc)
         if SPEC["interets_detenteurs"]:
@@ -1786,7 +1803,15 @@ class Modele:
         pib_nom = A["pib_nom_idx"][t]
         # D8 : la consommation de fermeture achetée par les ménages au prix d'acquisition paie les impôts sur les produits
         cons_nom = (A["C"][t] + A.get("c_z_vol", {}).get(t, 0.0)) / A["C"][B] * pc / A["pc"][B]
-        prest = (A["pc"][t - 1] / A["pc"][B]) * float(ex.prestations_volume[t]) / float(ex.prestations_volume[B])
+        prest = self._prest_idx(ex, t, A, pc)        # même indice que le revenu des ménages (_rdb)
+        _anc = getattr(ex, "_ancrage_fp", None)
+        _anc_ok = _anc is not None and t >= 2027 and t in _anc.index and (t - 1) in _anc.index
+        if _anc_ok:
+            # mandat Z3 bis : écarts relatifs à l'ancrage (égaux à 1 dans la trajectoire d'ancrage elle-même)
+            _r_pc = pc / float(_anc.pc[t])
+            _r_ppib = (self.macro.pib_cp[B] * A["pib_nom_idx"][t] / A["pib"][t]) / float(_anc.pib_nominal[t] / _anc.pib[t])
+            _r_yn = self.macro.pib_cp[B] * A["pib_nom_idx"][t] / float(_anc.pib_nominal[t])
+            _r_wr1 = (A["w"][t - 1] / A["pc"][t - 1]) / float(_anc.salaire[t - 1] / _anc.pc[t - 1])
         # EBE des branches marchandes (approché : VA nominale − rémunérations imputées)
         ebe_m = sum(q_br[b] * pva[b] for b in self.BR) - sum(self.H[b]["cn"][B] * w / A["w"][B] * self._coin_cout(ex, t) * n_br[b] for b in self.BR)
         if SPEC.get("routage_flux"):
@@ -1845,8 +1870,12 @@ class Modele:
         autres_r = (ab.tr - ab.d2rec - ab.d5rec - ab.d61rec) * pib_nom
         tr = d2 + d5_men + is_t + d61 + autres_r
         d1p = ab.d1pay * self._idx_w_public(A, t, w) * (n_nm / self.n_nm0) * (1 + _niv(ex, "salaire_public", t))
+        if _anc_ok and float(SPEC.get("regle_salaire_public_theta") or 0.0):
+            d1p *= _r_wr1 ** float(SPEC["regle_salaire_public_theta"])
         g_vol = float(ex.conso_publique[t]) / float(ex.conso_publique[B])
         p3_autres = (ab.p3 - ab.d1pay) * g_vol * pc / A["pc"][B]
+        if _anc_ok and SPEC.get("regle_achats_publics", "prix_conso") == "prix_pib":
+            p3_autres *= _r_ppib / _r_pc
         are_t = self._are(ex, t, niv, A, emploi_t)
         d62 = ab.d62pay * prest + self._extra(ex, "ajust_prestations", t) + mm.get("prestations", 0.0) * self._idx_mesure(mm, pib_nom, t) \
             + are_t
@@ -1862,6 +1891,9 @@ class Modele:
         ratio0 = (ab.te - ab.p3 - ab.d62pay - ab.d41pay) / self.macro.pib_cp[B]
         ratio = ratio0 if ex.autres_depenses_pib is None else float(ex.autres_depenses_pib.get(t, ratio0))
         autres_d = ratio * self.macro.pib_cp[B] * pib_nom      # subventions, investissement public, autres transferts
+        if _anc_ok and SPEC.get("regle_autres_depenses", "pib_nominal") != "pib_nominal":
+            # base nominale d'ancrage revalorisée par les seuls PRIX (le ratio, porteur des mesures, est conservé)
+            autres_d *= (_r_ppib if SPEC["regle_autres_depenses"] == "prix_pib" else _r_pc) / _r_yn
         pibn = self.macro.pib_cp[B] * pib_nom
         tr += _cal(ex, "recettes", t) / 100 * pibn
         te = d1p + p3_autres + d62 + d41 + autres_d + _cal(ex, "depenses", t) / 100 * pibn

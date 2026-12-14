@@ -1676,3 +1676,7 @@
   titre: "Indexations non explicites : autres dépenses ∝ PIB nominal (≈ 8 % du PIB), rémunérations publiques = salaire privé sans délai, prestations = prix t−1 sans distinction pensions/autres"
   statut: ouverte
   date: 2026-12-14
+- id: Z-06-statut
+  titre: "Indexations auditées : prestations (prix t−1) et achats (prix) défendables ; autres dépenses ∝ PIB nominal = convention sans base empirique de court terme, stabilisateur caché (≈ 12 pts de dette pour Mélenchon et Le Pen en A) ; salaire public partiellement lié au privé (θ 0,5, mal identifié). Proposition RC (R1 + R4). Erratum Z3 : salaire public non indexé sur le privé ; T4 refait (indice des prestations factorisé)"
+  statut: arbitrage_utilisateur
+  date: 2026-12-14
