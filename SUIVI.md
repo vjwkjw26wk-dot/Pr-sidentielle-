@@ -359,3 +359,6 @@ reproductible.
 
 ## 14 déc. 2026 — Mandat reconstruction de Z, jalon 1
 - labo/fiches/A2/JALON1_reconstruction_Z.md (audit du code, épargne, test a209 du canal prix, cartographie, plan). Aucun changement du central.
+
+## 14 déc. 2026 — Mandat Z, étape 1 (prix et salaires)
+- labo/fiches/Z1/ (z101 estimations, z102 configurations R0/R2/RD × 7 spécifications × ρ, rapport). Non-régression p5 = 0. Arbitrages A1 (γ/β) et A2 (dette de référence) soumis.

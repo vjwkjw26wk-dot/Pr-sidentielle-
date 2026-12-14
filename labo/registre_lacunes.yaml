@@ -1639,3 +1639,11 @@
   statut: ouverte
   nature: mecanisme manquant
   date: 2026-12-14
+- id: Z-03
+  titre: "Réaction des salaires au chômage γ = −0,25 pt par point (calibré) contre −0,66 (estimation locale 1997-2025) à ≈ −1,0 (Insee DT2024-20 annualisé). Avec γ estimé, 50-80 % de l'écart fermé par Z est absorbé sans Z ; dette plus élevée (nominal). γ couplé à β (u* des programmes) : arbitrage A1"
+  statut: arbitrage_utilisateur
+  date: 2026-12-14
+- id: Z-02-statut
+  titre: "Pente des prix κ : fourchette littérature 0,1-0,2 ; non identifiée sur le panel de branches ; κ 0,3-0,5 non soutenu. κ 0,2 absorbe ≈ 30 % de l'écart fermé par Z"
+  statut: diagnostiquee
+  date: 2026-12-14
