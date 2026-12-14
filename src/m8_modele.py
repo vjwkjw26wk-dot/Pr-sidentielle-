@@ -222,7 +222,8 @@ SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecan
                    "regle_autres_depenses": "pib_nominal",   # | "prix_pib" | "prix_conso" (pas de réaction au PIB réel)
                    "regle_achats_publics": "prix_conso",     # | "prix_pib"
                    "regle_salaire_public_theta": 0.0,        # part de l'écart de salaire réel privé (t−1) transmise
-                   "regle_prestations_retard": 1,            # | 0 (prix de l'année)       # mandat Z3 (test) : élasticité des prestations à l'écart de prix à la référence                 # mandat Z2 : dérive de la norme salariale (propriété NAIRU), défaut inactif                  # mandat Z : β (déplacement de u*) fixé indépendamment de γ si renseigné
+                   "regle_prestations_retard": 1,            # | 0 (prix de l'année)
+                   "autres_depenses_parts": None,            # arbitrage Z3b : {indice: part} si regle_autres_depenses = "desagregee"       # mandat Z3 (test) : élasticité des prestations à l'écart de prix à la référence                 # mandat Z2 : dérive de la norme salariale (propriété NAIRU), défaut inactif                  # mandat Z : β (déplacement de u*) fixé indépendamment de γ si renseigné
                    "fermeture_sans_fiscalite": False,     # AUD-11 (variante) : consommation de fermeture hors assiette des impôts sur les produits   # émulateur v3 : facteur sur le coin socio-fiscal et le SMIC relatif des variantes   # L6-02 : terme dividendes de M14 appliqué aussi à la référence   # L6-01 : paie publique hors effet des cotisations des employeurs privés   # L2-G2 : postes publics annoncés en effectifs (VA non marchande, achats maintenus)
                    "participation_publique": 0.0,   # D4 (11 déc. 2026) : actifs supplémentaires par emploi public (p)
                    "travail_regle": None, "interets_detenteurs": False,
@@ -1581,7 +1582,7 @@ class Modele:
             ext["patrimoine_financier_menages"] = _c4.get("wf", np.nan)
             res.append(dict(annee=t, **ext, **offre, part_industrie=part_ind, emploi_industrie=sum(n_br[b] for b in IND),
                             vol_industrie=sum(q_br[b] for b in IND) / sum(H[b]["q"][B] for b in IND), supplement_demande_fermeture=Z_dem, phi_imports=phi, phi_en_butee=float(phi > 0.999 * SPEC["phi_borne_haute"]), conso_fermeture=c_z, export_fermeture=z_ext * m.x[B] / dem0["X"], tuc_industrie=tuc_m, revenus_patrimoine_menages=A["d4"][t], ebe_menages=A["ebe"][t], pib=A["pib"][t], c=C_cn, x=X_cn, m=M_cn, fbcf=m.fbcf[B] * I_tot / dem0["I"], emploi=emploi, chomage=u_cur,
-                            salaire=w, pc=pc, pva_m=pva_m, px=px, rdb=rdb, phi=phi, **fp,
+                            salaire=w, pc=pc, prix_fbcf_idx=A["pi_idx"][t], pva_m=pva_m, px=px, rdb=rdb, phi=phi, **fp,
                             **({"ecart_offre": 100 * gs_A, "offre_exogene": 100 * s_A}
                                if (SPEC["investissement_cible"] == "anticipee" or SPEC["conso_revenu"] == "permanent") else {})))
             if points is not None and t in points:
@@ -1893,7 +1894,13 @@ class Modele:
         autres_d = ratio * self.macro.pib_cp[B] * pib_nom      # subventions, investissement public, autres transferts
         if _anc_ok and SPEC.get("regle_autres_depenses", "pib_nominal") != "pib_nominal":
             # base nominale d'ancrage revalorisée par les seuls PRIX (le ratio, porteur des mesures, est conservé)
-            autres_d *= (_r_ppib if SPEC["regle_autres_depenses"] == "prix_pib" else _r_pc) / _r_yn
+            if SPEC["regle_autres_depenses"] == "desagregee":
+                # arbitrage Z3b : parts des sous-postes (Eurostat 2024) × indice propre à chacun
+                _r_pi = A["pi_idx"][t] / float(_anc.prix_fbcf_idx[t])
+                _idx = {"prix_pib": _r_ppib, "prix_conso": _r_pc, "prix_fbcf": _r_pi, "pib_nominal": _r_yn}
+                autres_d *= sum(part * _idx[k] for k, part in SPEC["autres_depenses_parts"].items()) / _r_yn
+            else:
+                autres_d *= (_r_ppib if SPEC["regle_autres_depenses"] == "prix_pib" else _r_pc) / _r_yn
         pibn = self.macro.pib_cp[B] * pib_nom
         tr += _cal(ex, "recettes", t) / 100 * pibn
         te = d1p + p3_autres + d62 + d41 + autres_d + _cal(ex, "depenses", t) / 100 * pibn

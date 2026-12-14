@@ -1680,3 +1680,7 @@
   titre: "Indexations auditées : prestations (prix t−1) et achats (prix) défendables ; autres dépenses ∝ PIB nominal = convention sans base empirique de court terme, stabilisateur caché (≈ 12 pts de dette pour Mélenchon et Le Pen en A) ; salaire public partiellement lié au privé (θ 0,5, mal identifié). Proposition RC (R1 + R4). Erratum Z3 : salaire public non indexé sur le privé ; T4 refait (indice des prestations factorisé)"
   statut: arbitrage_utilisateur
   date: 2026-12-14
+- id: Z-06-arbitrage
+  titre: "Architecture candidate C1 (autres dépenses en volume d'ancrage × prix du PIB) : volume / PIB réel −0,36 ± 0,30 (Eurostat 1997-2019) rejette l'élasticité unitaire actuelle. Effet : Mélenchon +11,3, Le Pen +12,4, Philippe −4,8 pts (dépenses +7, intérêts +5 ; PIB inchangé car la fermeture Z neutralise la demande). Salaire public : règle actuelle, θ en sensibilité"
+  statut: proposee
+  date: 2026-12-14

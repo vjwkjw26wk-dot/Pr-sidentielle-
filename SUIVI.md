@@ -374,3 +374,6 @@ reproductible.
 
 ## 14 déc. 2026 — Mandat Z3 bis (indexations)
 - Options SPEC regle_autres_depenses / regle_achats_publics / regle_salaire_public_theta / regle_prestations_retard (défaut inactif, en écart à l'ancrage ex._ancrage_fp) ; indice des prestations factorisé (_prest_idx). z311, z312 ; rapport labo/fiches/Z3b/RAPPORT_Z3bis_indexations.md ; erratum Z3. Non-régression p5 = 0 ; central et écarts publiés reproduits.
+
+## 14 déc. 2026 — Arbitrage Z3b (architecture candidate C1)
+- z321-z323 ; données data/raw/z3b ; option regle_autres_depenses "desagregee" + autres_depenses_parts ; sortie prix_fbcf_idx ; rapport labo/fiches/Z3b/RAPPORT_Z3b_architecture_candidate.md ; non-régression p5 = 0.
