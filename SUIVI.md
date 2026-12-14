@@ -368,3 +368,6 @@ reproductible.
 
 ## 14 déc. 2026 — Mandat Z2 (convergence chômage → u*)
 - SPEC convergence_nu (m41, défaut 0) ; z201-z204 ; rapport labo/fiches/Z2/RAPPORT_Z2_convergence_chomage.md ; non-régression p5 = 0 ; pG2 reproduit.
+
+## 14 déc. 2026 — Mandat Z3 (transmission nominale et dette)
+- z301 (décomposition exacte), z302 (tests isolés, taux figés contrôlés), rapport labo/fiches/Z3/RAPPORT_Z3_transmission_nominale_dette.md. Option test SPEC indexation_prestations_k (défaut 1). Non-régression p5 = 0.

@@ -215,7 +215,8 @@ SPEC_DEFAUTS_V2 = {"marche_travail": "v12", "fermeture_comptable": False, "mecan
                    "coin_facteur": 1.0,
                    "fermeture_vecteur_coherent": False,   # AUD-11 : vecteur de demande de Z selon fermeture_part_investissement (au lieu de 60/40 codé en dur)
                    "beta_ws_fixe": None,
-                   "convergence_nu": 0.0,                 # mandat Z2 : dérive de la norme salariale (propriété NAIRU), défaut inactif                  # mandat Z : β (déplacement de u*) fixé indépendamment de γ si renseigné
+                   "convergence_nu": 0.0,
+                   "indexation_prestations_k": 1.0,       # mandat Z3 (test) : élasticité des prestations à l'écart de prix à la référence                 # mandat Z2 : dérive de la norme salariale (propriété NAIRU), défaut inactif                  # mandat Z : β (déplacement de u*) fixé indépendamment de γ si renseigné
                    "fermeture_sans_fiscalite": False,     # AUD-11 (variante) : consommation de fermeture hors assiette des impôts sur les produits   # émulateur v3 : facteur sur le coin socio-fiscal et le SMIC relatif des variantes   # L6-02 : terme dividendes de M14 appliqué aussi à la référence   # L6-01 : paie publique hors effet des cotisations des employeurs privés   # L2-G2 : postes publics annoncés en effectifs (VA non marchande, achats maintenus)
                    "participation_publique": 0.0,   # D4 (11 déc. 2026) : actifs supplémentaires par emploi public (p)
                    "travail_regle": None, "interets_detenteurs": False,
@@ -1625,6 +1626,10 @@ class Modele:
         masse = self._idx_masse(A, t, w, n_br, niv["n_nm"], self._extra(ex, "emploi_additionnel", t))
         pib_nom = A["pib_nom_idx"][t]                         # PIB nominal (indice, base B)
         prest = (A["pc"][t - 1] / A["pc"][B]) * float(ex.prestations_volume[t]) / float(ex.prestations_volume[B])
+        _k_ix = float(SPEC.get("indexation_prestations_k", 1.0))
+        if _k_ix != 1.0 and getattr(ex, "_pc_reference", None) is not None and (t - 1) in ex._pc_reference.index:
+            # mandat Z3 (test, défaut inactif) : indexation partielle des prestations sur l'ÉCART de prix à la référence
+            prest *= (A["pc"][t - 1] / float(ex._pc_reference[t - 1])) ** (_k_ix - 1.0)
         d1 = mb.d1 * masse + (_niv(ex, "salaire_public", t)) * self.apu.loc[B].d1pay * self._idx_w_public(A, t, w) * (niv["n_nm"] / self.n_nm0)
         ebe, d4 = self._revenus_patrimoine(t, A, ex, pc)
         if SPEC["interets_detenteurs"]:

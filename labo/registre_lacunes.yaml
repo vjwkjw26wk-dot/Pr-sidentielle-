@@ -1668,3 +1668,11 @@
   titre: "Ancrage nominal de la dette en cas d'écart d'inflation durable (taux longs, prime de risque, indexations) : sans lui, les écarts de dette des programmes en B (−160 à +68) ne sont pas interprétables"
   statut: ouverte
   date: 2026-12-14
+- id: Z-05-statut
+  titre: "Transmission nominale vers la dette auditée : pas d'anomalie comptable (résidu nul). Mélenchon B −82 = mesures −21, prix relatifs −17, intérêts −44 (boule de neige, prime), stock hérité −9. +1 pt de taux = +33 pts de dette en 2046 ; +1 % de prix ≈ −7 pts à taux figés. Libellés de Z2 (−103/+68) corrigés"
+  statut: diagnostiquee
+  date: 2026-12-14
+- id: Z-06
+  titre: "Indexations non explicites : autres dépenses ∝ PIB nominal (≈ 8 % du PIB), rémunérations publiques = salaire privé sans délai, prestations = prix t−1 sans distinction pensions/autres"
+  statut: ouverte
+  date: 2026-12-14
