@@ -1708,3 +1708,23 @@
   titre: "Signe de l'écart de dette 2046 non identifiable pour Mélenchon (−64 à +12) et Philippe (−24 à +22) : dépend de ρ et de Z ; u* n'agit que via la fermeture (≈ 15 pts/pt sous Z, ≈ 0 sans). Le Pen robuste (+17 à +38). Z historique (K0) abandonné pour publication, gelé pour non-régression ; 5 mécanismes à traiter avant de retirer Z (DOSSIER_Z6 §5)"
   statut: diagnostiquee
   date: 2026-12-14
+- id: G-01
+  titre: "Référence A1 pessimiste (dette 157 % en 2036, 216 % en 2046 ; chômage 9,5 %) : effort R2 croissant et fermeture intégrale sur l'écart de production (écart −1,4 % permanent, u − u* 2,5 pts) ; au-dessus d'un scénario externe de blocage (≈ 145 % en 2035). Niveaux non publiables ; écarts 2046 amplifiés par la boule de neige"
+  statut: documentee
+  date: 2026-12-14
+- id: G-02
+  titre: "Lecture B sous A1 : effort supplémentaire requis jusqu'à 14 (Le Pen), 10 (Philippe), 7 (Mélenchon) pts de PIB au milieu des années 2030 ; dépassement de la fermeture Z après 2032 (u − u* < 0, PIB Philippe 2046 > lecture A). Utilisée comme métrique d'effort jusqu'en 2032 seulement"
+  statut: documentee
+  date: 2026-12-14
+- id: G-03
+  titre: "Décomposition de la dette par canaux non additive en 2046 (interactions ±20 à 30 pts : boule de neige, Zdev) ; additivité acceptable en 2031-2036 (interactions ≤ 12 pts)"
+  statut: documentee
+  date: 2026-12-14
+- id: G-04
+  titre: "Couverture : 14 mesures sur 66 non modélisées (dont Le Pen P09 17,5 Md€ d'économies retraites non détaillées ; Philippe H04 enseignants, H10 famille ; Mélenchon L12, L25) ; 23 traduites avec simplification"
+  statut: documentee
+  date: 2026-12-14
+- id: G-05
+  titre: "Conclusions v40 révisées sous A1 (socle v2 et C1, sans recalibrage) : pouvoir d'achat Mélenchon 2036 +2,2 → +0,6 % ; dette Philippe 2036/2046 +11/+19 → 0/−15 (conditionnel Z) ; dette Le Pen 2046 +21 → +32. Pont g06"
+  statut: documentee
+  date: 2026-12-14

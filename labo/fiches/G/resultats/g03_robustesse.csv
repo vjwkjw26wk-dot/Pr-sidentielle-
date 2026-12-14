@@ -1,0 +1,136 @@
+programme,annee,indicateur,central_A1,min,max,lecture_B,statut
+melenchon,2031,PIB réel (%),-0.500,-1.590,1.186,-2.775,non concluant
+melenchon,2031,PIB nominal (%),5.449,4.344,7.118,3.270,robuste
+melenchon,2031,Emploi (milliers),-49.375,-216.304,200.424,-362.232,non concluant
+melenchon,2031,Chômage (pt),-0.928,-1.606,-0.477,-0.080,robuste
+melenchon,2031,u* (pt),1.323,0.506,2.315,1.323,robuste
+melenchon,2031,Salaire réel (%),3.590,2.712,5.102,2.802,robuste
+melenchon,2031,Pouvoir d'achat RDB (%),1.416,0.893,2.219,-5.407,robuste
+melenchon,2031,Consommation (%),1.104,0.514,1.998,-5.134,robuste
+melenchon,2031,Investissement FBCF (%),10.633,10.062,11.487,7.800,robuste
+melenchon,2031,Recettes (pt PIB),2.136,1.994,2.226,5.565,robuste
+melenchon,2031,Dépenses (pt PIB),0.658,-0.537,1.449,1.970,conditionnel (fermeture Z)
+melenchon,2031,Solde (pt PIB),1.477,0.777,2.531,3.595,robuste
+melenchon,2031,Dette (pt PIB),-13.320,-17.412,-10.503,-15.331,robuste
+melenchon,2031,Prix à la consommation (%),3.474,2.879,4.369,3.618,robuste
+melenchon,2031,Croissance réelle moyenne (pt/an),-0.100,-0.318,0.237,-0.555,non concluant
+melenchon,2036,PIB réel (%),-3.047,-4.515,0.190,-6.128,conditionnel (fermeture Z)
+melenchon,2036,PIB nominal (%),3.847,1.719,8.909,-1.480,robuste
+melenchon,2036,Emploi (milliers),-666.773,-1007.030,17.027,-1351.180,conditionnel (fermeture Z)
+melenchon,2036,Chômage (pt),0.616,-1.240,1.568,2.454,non concluant
+melenchon,2036,u* (pt),1.323,0.506,2.315,1.323,robuste
+melenchon,2036,Salaire réel (%),3.550,2.380,5.427,1.685,robuste
+melenchon,2036,Pouvoir d'achat RDB (%),0.640,-0.006,2.439,-12.669,conditionnel (rho)
+melenchon,2036,Consommation (%),-0.555,-1.317,1.368,-12.629,non concluant
+melenchon,2036,Investissement FBCF (%),8.867,8.146,10.763,4.974,robuste
+melenchon,2036,Recettes (pt PIB),2.200,1.990,2.295,8.670,robuste
+melenchon,2036,Dépenses (pt PIB),2.122,-1.121,3.380,3.574,conditionnel (fermeture Z)
+melenchon,2036,Solde (pt PIB),0.078,-1.121,3.111,5.096,non concluant
+melenchon,2036,Dette (pt PIB),-12.795,-31.771,-3.589,-30.307,robuste
+melenchon,2036,Prix à la consommation (%),3.974,3.217,5.130,2.558,robuste
+melenchon,2036,Croissance réelle moyenne (pt/an),-0.305,-0.451,0.019,-0.613,conditionnel (fermeture Z)
+melenchon,2046,PIB réel (%),-2.916,-4.102,-1.217,-1.709,robuste
+melenchon,2046,PIB nominal (%),1.298,0.528,8.354,-0.473,robuste
+melenchon,2046,Emploi (milliers),-886.842,-1222.520,-378.982,-722.718,robuste
+melenchon,2046,Chômage (pt),1.229,-0.145,2.192,0.708,conditionnel (fermeture Z)
+melenchon,2046,u* (pt),1.323,0.506,2.315,1.323,robuste
+melenchon,2046,Salaire réel (%),2.219,1.701,5.625,0.936,robuste
+melenchon,2046,Pouvoir d'achat RDB (%),-0.089,-0.309,1.430,-6.558,non concluant
+melenchon,2046,Consommation (%),-0.314,-0.589,0.071,-6.778,non concluant
+melenchon,2046,Investissement FBCF (%),11.430,10.967,12.272,11.762,robuste
+melenchon,2046,Recettes (pt PIB),2.052,1.886,2.126,4.685,robuste
+melenchon,2046,Dépenses (pt PIB),2.355,-3.365,3.950,-2.901,conditionnel (fermeture Z)
+melenchon,2046,Solde (pt PIB),-0.303,-1.824,5.251,7.586,non concluant
+melenchon,2046,Dette (pt PIB),-3.795,-64.167,11.589,-85.557,non concluant
+melenchon,2046,Prix à la consommation (%),2.097,1.453,5.391,0.210,robuste
+melenchon,2046,Croissance réelle moyenne (pt/an),-0.146,-0.205,-0.061,-0.085,robuste
+le_pen,2031,PIB réel (%),-2.306,-2.379,-2.152,-9.933,robuste
+le_pen,2031,PIB nominal (%),-2.667,-2.730,-2.645,-11.800,robuste
+le_pen,2031,Emploi (milliers),-726.685,-730.261,-704.381,-2859.340,robuste
+le_pen,2031,Chômage (pt),-0.313,-0.377,-0.308,4.077,robuste
+le_pen,2031,u* (pt),0.000,-0.218,0.000,0.000,non concluant (≈ 0)
+le_pen,2031,Salaire réel (%),0.127,-0.003,0.137,-2.523,non concluant
+le_pen,2031,Pouvoir d'achat RDB (%),-0.842,-0.871,-0.816,-9.414,robuste
+le_pen,2031,Consommation (%),-0.881,-0.916,-0.798,-9.548,robuste
+le_pen,2031,Investissement FBCF (%),-0.531,-0.562,-0.488,-5.180,robuste
+le_pen,2031,Recettes (pt PIB),0.268,0.252,0.277,0.417,robuste
+le_pen,2031,Dépenses (pt PIB),0.970,0.915,0.998,-1.432,robuste
+le_pen,2031,Solde (pt PIB),-0.702,-0.720,-0.663,1.850,robuste
+le_pen,2031,Dette (pt PIB),5.141,5.063,5.275,10.704,robuste
+le_pen,2031,Prix à la consommation (%),-0.520,-0.664,-0.489,-1.361,robuste
+le_pen,2031,Croissance réelle moyenne (pt/an),-0.461,-0.476,-0.430,-1.987,robuste
+le_pen,2036,PIB réel (%),-3.371,-3.742,-2.749,-12.156,robuste
+le_pen,2036,PIB nominal (%),-3.556,-4.000,-2.872,-22.555,robuste
+le_pen,2036,Emploi (milliers),-1021.810,-1093.880,-912.916,-4441.080,robuste
+le_pen,2036,Chômage (pt),-0.314,-0.586,-0.133,5.350,robuste
+le_pen,2036,u* (pt),0.000,-0.249,0.000,0.000,non concluant (≈ 0)
+le_pen,2036,Salaire réel (%),0.393,0.234,0.645,-6.600,robuste
+le_pen,2036,Pouvoir d'achat RDB (%),-1.189,-1.377,-0.888,-16.143,robuste
+le_pen,2036,Consommation (%),-1.543,-1.702,-1.278,-16.201,robuste
+le_pen,2036,Investissement FBCF (%),-0.678,-0.880,-0.351,-5.507,robuste
+le_pen,2036,Recettes (pt PIB),0.405,0.349,0.436,0.185,robuste
+le_pen,2036,Dépenses (pt PIB),1.808,1.331,2.105,-5.274,robuste
+le_pen,2036,Solde (pt PIB),-1.403,-1.668,-0.982,5.459,robuste
+le_pen,2036,Dette (pt PIB),11.286,9.353,12.570,4.675,robuste
+le_pen,2036,Prix à la consommation (%),-0.410,-0.590,-0.267,-6.518,robuste
+le_pen,2036,Croissance réelle moyenne (pt/an),-0.337,-0.374,-0.275,-1.216,robuste
+le_pen,2046,PIB réel (%),-4.781,-5.057,-3.507,-3.519,robuste
+le_pen,2046,PIB nominal (%),-4.928,-5.769,-2.298,-4.511,robuste
+le_pen,2046,Emploi (milliers),-1429.440,-1506.850,-1129.400,-622.631,robuste
+le_pen,2046,Chômage (pt),-0.314,-1.080,-0.123,-3.320,robuste
+le_pen,2046,u* (pt),0.000,-0.306,0.000,0.000,non concluant (≈ 0)
+le_pen,2046,Salaire réel (%),0.615,0.235,1.713,-0.730,robuste
+le_pen,2046,Pouvoir d'achat RDB (%),-1.831,-2.065,-1.024,-4.569,robuste
+le_pen,2046,Consommation (%),-2.283,-2.398,-1.895,-6.425,robuste
+le_pen,2046,Investissement FBCF (%),-1.167,-1.275,-0.610,0.903,robuste
+le_pen,2046,Recettes (pt PIB),0.545,0.428,0.569,0.399,robuste
+le_pen,2046,Dépenses (pt PIB),3.654,1.747,4.187,-6.773,robuste
+le_pen,2046,Solde (pt PIB),-3.109,-3.618,-1.319,7.172,robuste
+le_pen,2046,Dette (pt PIB),32.413,17.501,37.583,-78.387,robuste
+le_pen,2046,Prix à la consommation (%),-0.389,-0.736,0.428,-0.999,non concluant
+le_pen,2046,Croissance réelle moyenne (pt/an),-0.239,-0.253,-0.175,-0.176,robuste
+philippe,2031,PIB réel (%),0.261,-0.528,0.783,-5.481,non concluant
+philippe,2031,PIB nominal (%),-0.158,-0.907,0.338,-6.498,non concluant
+philippe,2031,Emploi (milliers),-574.067,-679.720,-496.442,-1928.010,robuste
+philippe,2031,Chômage (pt),1.918,1.706,2.203,4.824,robuste
+philippe,2031,u* (pt),0.417,-0.279,1.202,0.417,non concluant
+philippe,2031,Salaire réel (%),3.361,2.756,3.831,1.429,robuste
+philippe,2031,Pouvoir d'achat RDB (%),0.012,-0.356,0.254,-9.745,non concluant (≈ 0)
+philippe,2031,Consommation (%),0.018,-0.381,0.318,-9.508,non concluant (≈ 0)
+philippe,2031,Investissement FBCF (%),0.602,0.193,0.872,-4.232,robuste
+philippe,2031,Recettes (pt PIB),-0.451,-0.506,-0.377,-0.480,robuste
+philippe,2031,Dépenses (pt PIB),-0.122,-0.475,0.422,-3.517,non concluant
+philippe,2031,Solde (pt PIB),-0.329,-0.798,-0.024,3.037,conditionnel (rho)
+philippe,2031,Dette (pt PIB),1.645,0.419,3.491,1.730,robuste
+philippe,2031,Prix à la consommation (%),-0.062,-0.533,0.476,-0.334,non concluant
+philippe,2031,Croissance réelle moyenne (pt/an),0.052,-0.106,0.157,-1.096,non concluant
+philippe,2036,PIB réel (%),2.461,0.498,3.477,-1.463,robuste
+philippe,2036,PIB nominal (%),0.072,-2.722,1.379,-10.142,non concluant
+philippe,2036,Emploi (milliers),-107.180,-487.277,128.155,-1696.020,non concluant
+philippe,2036,Chômage (pt),1.171,0.531,2.177,4.002,robuste
+philippe,2036,u* (pt),0.417,-0.279,1.202,0.417,non concluant
+philippe,2036,Salaire réel (%),2.363,1.171,3.083,-1.533,robuste
+philippe,2036,Pouvoir d'achat RDB (%),0.415,-0.648,0.879,-11.106,non concluant
+philippe,2036,Consommation (%),1.083,-0.118,1.642,-11.059,conditionnel (fermeture Z)
+philippe,2036,Investissement FBCF (%),1.440,0.237,2.003,-2.135,robuste
+philippe,2036,Recettes (pt PIB),-0.692,-0.763,-0.548,-1.185,robuste
+philippe,2036,Dépenses (pt PIB),-1.255,-2.034,0.577,-6.970,conditionnel (fermeture Z)
+philippe,2036,Solde (pt PIB),0.563,-1.125,1.293,5.786,non concluant
+philippe,2036,Dette (pt PIB),0.420,-4.607,10.805,-18.816,non concluant
+philippe,2036,Prix à la consommation (%),-1.317,-2.019,-0.726,-5.188,robuste
+philippe,2036,Croissance réelle moyenne (pt/an),0.246,0.050,0.348,-0.146,conditionnel (fermeture Z)
+philippe,2046,PIB réel (%),3.144,1.997,3.970,6.570,robuste
+philippe,2046,PIB nominal (%),1.573,-2.787,2.194,5.174,conditionnel (fermeture Z)
+philippe,2046,Emploi (milliers),343.882,2.457,588.725,1475.700,conditionnel (fermeture Z)
+philippe,2046,Chômage (pt),0.406,-0.274,1.293,-2.588,non concluant
+philippe,2046,u* (pt),0.417,-0.279,1.202,0.417,non concluant
+philippe,2046,Salaire réel (%),2.167,0.148,2.543,2.508,robuste
+philippe,2046,Pouvoir d'achat RDB (%),0.634,-0.348,0.800,2.044,conditionnel (fermeture Z)
+philippe,2046,Consommation (%),0.774,0.542,0.978,2.573,robuste
+philippe,2046,Investissement FBCF (%),1.503,0.973,1.867,4.618,robuste
+philippe,2046,Recettes (pt PIB),-0.753,-0.808,-0.637,-0.880,robuste
+philippe,2046,Dépenses (pt PIB),-2.610,-3.638,1.160,-9.067,conditionnel (fermeture Z)
+philippe,2046,Solde (pt PIB),1.857,-1.798,2.830,8.187,conditionnel (fermeture Z)
+philippe,2046,Dette (pt PIB),-14.842,-24.387,21.697,-97.293,conditionnel (fermeture Z)
+philippe,2046,Prix à la consommation (%),-0.735,-2.662,-0.232,-0.778,robuste
+philippe,2046,Croissance réelle moyenne (pt/an),0.157,0.100,0.199,0.329,robuste

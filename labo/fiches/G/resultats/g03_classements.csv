@@ -1,0 +1,46 @@
+annee,indicateur,classement_A1,identique_dans,autres
+2031,PIB réel (%),philippe > melenchon > le_pen,7/9,melenchon > philippe > le_pen
+2031,PIB nominal (%),melenchon > philippe > le_pen,9/9,
+2031,Emploi (milliers),melenchon > philippe > le_pen,9/9,
+2031,Chômage (pt),philippe > le_pen > melenchon,9/9,
+2031,u* (pt),melenchon > philippe > le_pen,8/9,melenchon > le_pen > philippe
+2031,Salaire réel (%),melenchon > philippe > le_pen,7/9,philippe > melenchon > le_pen
+2031,Pouvoir d'achat RDB (%),melenchon > philippe > le_pen,9/9,
+2031,Consommation (%),melenchon > philippe > le_pen,9/9,
+2031,Investissement FBCF (%),melenchon > philippe > le_pen,9/9,
+2031,Recettes (pt PIB),melenchon > le_pen > philippe,9/9,
+2031,Dépenses (pt PIB),le_pen > melenchon > philippe,4/9,le_pen > philippe > melenchon; melenchon > le_pen > philippe
+2031,Solde (pt PIB),melenchon > philippe > le_pen,8/9,melenchon > le_pen > philippe
+2031,Dette (pt PIB),le_pen > philippe > melenchon,9/9,
+2031,Prix à la consommation (%),melenchon > philippe > le_pen,9/9,
+2031,Croissance réelle moyenne (pt/an),philippe > melenchon > le_pen,7/9,melenchon > philippe > le_pen
+2036,PIB réel (%),philippe > melenchon > le_pen,6/9,philippe > le_pen > melenchon
+2036,PIB nominal (%),melenchon > philippe > le_pen,9/9,
+2036,Emploi (milliers),philippe > melenchon > le_pen,8/9,melenchon > philippe > le_pen
+2036,Chômage (pt),philippe > melenchon > le_pen,7/9,melenchon > philippe > le_pen; philippe > le_pen > melenchon
+2036,u* (pt),melenchon > philippe > le_pen,8/9,melenchon > le_pen > philippe
+2036,Salaire réel (%),melenchon > philippe > le_pen,7/9,philippe > melenchon > le_pen
+2036,Pouvoir d'achat RDB (%),melenchon > philippe > le_pen,7/9,philippe > melenchon > le_pen
+2036,Consommation (%),philippe > melenchon > le_pen,8/9,melenchon > philippe > le_pen
+2036,Investissement FBCF (%),melenchon > philippe > le_pen,9/9,
+2036,Recettes (pt PIB),melenchon > le_pen > philippe,9/9,
+2036,Dépenses (pt PIB),melenchon > le_pen > philippe,5/9,le_pen > melenchon > philippe; le_pen > philippe > melenchon
+2036,Solde (pt PIB),philippe > melenchon > le_pen,6/9,melenchon > le_pen > philippe; melenchon > philippe > le_pen
+2036,Dette (pt PIB),le_pen > philippe > melenchon,7/9,le_pen > melenchon > philippe; philippe > le_pen > melenchon
+2036,Prix à la consommation (%),melenchon > le_pen > philippe,9/9,
+2036,Croissance réelle moyenne (pt/an),philippe > melenchon > le_pen,6/9,philippe > le_pen > melenchon
+2046,PIB réel (%),philippe > melenchon > le_pen,9/9,
+2046,PIB nominal (%),philippe > melenchon > le_pen,6/9,melenchon > le_pen > philippe; melenchon > philippe > le_pen
+2046,Emploi (milliers),philippe > melenchon > le_pen,9/9,
+2046,Chômage (pt),melenchon > philippe > le_pen,8/9,philippe > melenchon > le_pen
+2046,u* (pt),melenchon > philippe > le_pen,9/9,
+2046,Salaire réel (%),melenchon > philippe > le_pen,6/9,melenchon > le_pen > philippe; philippe > melenchon > le_pen
+2046,Pouvoir d'achat RDB (%),philippe > melenchon > le_pen,8/9,melenchon > philippe > le_pen
+2046,Consommation (%),philippe > melenchon > le_pen,9/9,
+2046,Investissement FBCF (%),melenchon > philippe > le_pen,9/9,
+2046,Recettes (pt PIB),melenchon > le_pen > philippe,9/9,
+2046,Dépenses (pt PIB),le_pen > melenchon > philippe,6/9,le_pen > philippe > melenchon; melenchon > le_pen > philippe
+2046,Solde (pt PIB),philippe > melenchon > le_pen,7/9,melenchon > le_pen > philippe; melenchon > philippe > le_pen
+2046,Dette (pt PIB),le_pen > melenchon > philippe,6/9,le_pen > philippe > melenchon; philippe > le_pen > melenchon
+2046,Prix à la consommation (%),melenchon > le_pen > philippe,7/9,melenchon > philippe > le_pen
+2046,Croissance réelle moyenne (pt/an),philippe > melenchon > le_pen,9/9,

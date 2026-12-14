@@ -386,3 +386,7 @@ reproductible.
 
 ## 14 déc. 2026 — Z6 (branche z4-identification) : arbitrages, u* révisé, résultats consolidés
 - labo/fiches/Z6 : z6_commun (traductions révisées sur copies), z601 (9 blocs de simulation, sans produit cartésien), test_z6 ; dossier DOSSIER_Z6.md ; registre Z6-01, Z6-02 ; aucun changement du code du modèle ; non-régression p5 = 0.
+
+## 14 déc. 2026 — Phase G (branche simulation-globale) : simulation globale A1, robustesse, audit, storyboard
+- Configuration analytique A1 gelée (labo/CONFIGURATION_A1.md, empreinte labo/fiches/G/empreinte_A1.json, tests/test_non_regression_A1.py) ; central historique p5 inchangé (non-régression = 0).
+- labo/fiches/G : g01 (10 variantes, trajectoires annuelles), g02 (couverture), g03 (tableau comparatif, robustesse, classements), g04 (canaux), g06 (pont v40 → A1) ; DOSSIER_G_simulation_globale.md ; STORYBOARD_RAPPORT.md (à valider) ; registre G-01 à G-05.
