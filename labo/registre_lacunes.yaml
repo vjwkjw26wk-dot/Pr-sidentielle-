@@ -1700,3 +1700,11 @@
   titre: "Pente dette / u* = propriété de la fermeture : 18-22 pts/pt en 2046 (ρ 0,20), 12-15 (ρ 0,10), ≈ 0 sans fermeture ; 5-7 en 2036. ρ : demi-vie 4-7 ans pour ρ 0,10-0,35, compatible NAWRU ; non identifié, trois scénarios"
   statut: diagnostiquee
   date: 2026-12-14
+- id: Z6-01
+  titre: "u* révisé par mesure (Z6) : Mélenchon 0,51 / 1,32 / 2,32 (double compte SMIC WS supprimé, coût du travail calé CICE 0,024 pt/Md€) ; Philippe −0,28 / 0,42 / 1,20 (H11 recomposé : part des exonérations 73,8/211 Md€ ; RSA hors u* en central) ; Le Pen −0,31 / 0 / 0 (immigration sortie de u*). Configuration de travail W = pAC1 + résidu explicite + γ −0,40 + ρ 0,20"
+  statut: provisoire
+  date: 2026-12-14
+- id: Z6-02
+  titre: "Signe de l'écart de dette 2046 non identifiable pour Mélenchon (−64 à +12) et Philippe (−24 à +22) : dépend de ρ et de Z ; u* n'agit que via la fermeture (≈ 15 pts/pt sous Z, ≈ 0 sans). Le Pen robuste (+17 à +38). Z historique (K0) abandonné pour publication, gelé pour non-régression ; 5 mécanismes à traiter avant de retirer Z (DOSSIER_Z6 §5)"
+  statut: diagnostiquee
+  date: 2026-12-14

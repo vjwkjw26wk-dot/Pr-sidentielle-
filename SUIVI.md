@@ -383,3 +383,6 @@ reproductible.
 
 ## 14 déc. 2026 — Z5 (branche z4-identification) : comptabilité de Z, bornes de u*, ρ, interactions
 - z501-z506, dossier labo/fiches/Z5/DOSSIER_Z5.md ; aucun changement du code du modèle ; non-régression p5 = 0.
+
+## 14 déc. 2026 — Z6 (branche z4-identification) : arbitrages, u* révisé, résultats consolidés
+- labo/fiches/Z6 : z6_commun (traductions révisées sur copies), z601 (9 blocs de simulation, sans produit cartésien), test_z6 ; dossier DOSSIER_Z6.md ; registre Z6-01, Z6-02 ; aucun changement du code du modèle ; non-régression p5 = 0.
