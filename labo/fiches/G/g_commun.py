@@ -12,15 +12,19 @@ import m23_regimes as G, m25_programmes as P, m8_modele as M8, m27_corpus as C
 from z6_commun import reviser
 BETA0 = 0.018288146274586883
 A1 = {"architecture": "pAC1", "fermeture_comptable": False, "gamma": -0.0040, "rho": 0.20, "ustar": "centrale",
-      "fermeture_variantes": None, "lecture": "A"}
+      "fermeture_variantes": None, "lecture": "A", "regime": "R2"}
 VARIANTES = {"A1": {}, "V_ustar_bas": {"ustar": "basse"}, "V_ustar_haut": {"ustar": "haute"}, "V_ustar_ancien": {"ustar": "ancien"},
              "V_rho010": {"rho": 0.10}, "V_rho035": {"rho": 0.35}, "V_g066": {"gamma": -0.0066}, "V_g025": {"gamma": -0.0025},
-             "V_sansZ": {"rho": 0.0, "fermeture_variantes": "aucune"}, "V_B": {"lecture": "B"}}
+             "V_sansZ": {"rho": 0.0, "fermeture_variantes": "aucune"}, "V_B": {"lecture": "B"},
+             "V_refR1": {"regime": "R1"}, "V_refR0": {"regime": "R0"},
+             "V_prime0": {"regime": "R2|aucune"}, "V_refactive": {"regime": "R2_sym|centrale|active"}}   # contrôle 2 : référence non pessimiste / sans règle
 PROGS = ("melenchon", "le_pen", "philippe")
 def conf(nom):
     return {**A1, **VARIANTES[nom]}
-def charger():
-    env = G.Environnement.charger("pAC1", "part_constante"); reg = G.regime_central("R2", "centrale")
+def charger(code="R2"):
+    """code : "R2", ou "code|prime" ou "code|prime|mode" (contrôle 2 : référence alternative)."""
+    x = code.split("|"); prime = x[1] if len(x) > 1 else "centrale"; kw = {"mode": x[2]} if len(x) > 2 else {}
+    env = G.Environnement.charger("pAC1", "part_constante"); reg = G.regime_central(x[0], prime, **kw)
     eff = G.simuler(env, reg)["effort"]           # effort de la référence historique du régime (même convention qu'en Z)
     return env, reg, eff
 def variante_env(c):

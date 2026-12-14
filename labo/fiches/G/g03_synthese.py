@@ -2,9 +2,9 @@
 import pathlib, glob
 import numpy as np, pandas as pd
 D = pathlib.Path(__file__).parent / "resultats"
-VAR = ["A1", "V_ustar_bas", "V_ustar_haut", "V_ustar_ancien", "V_rho010", "V_rho035", "V_g066", "V_g025", "V_sansZ"]
+VAR = ["A1", "V_ustar_bas", "V_ustar_haut", "V_ustar_ancien", "V_rho010", "V_rho035", "V_g066", "V_g025", "V_sansZ", "V_prime0", "V_refR0"]
 FAMILLE = {"V_ustar_bas": "u*", "V_ustar_haut": "u*", "V_ustar_ancien": "u*", "V_rho010": "rho", "V_rho035": "rho",
-           "V_g066": "gamma", "V_g025": "gamma", "V_sansZ": "sansZ"}
+           "V_g066": "gamma", "V_g025": "gamma", "V_sansZ": "sansZ", "V_prime0": "reference", "V_refR0": "reference"}
 IND = {"PIB réel (%)": "pib_reel_ecart_%", "PIB nominal (%)": "pib_nominal_ecart_%", "Emploi (milliers)": "emploi_k_ecart_k",
        "Chômage (pt)": "chomage_%_ecart_pt", "u* (pt)": "u_star_%_ecart_pt", "Salaire réel (%)": "salaire_reel_ecart_%",
        "Pouvoir d'achat RDB (%)": "pouvoir_achat_rdb_ecart_%", "Consommation (%)": "conso_menages_vol_ecart_%",
@@ -40,6 +40,8 @@ def classer(s, central):
         return "robuste"
     if contraires == ["sansZ"]:
         return "conditionnel (fermeture Z)"
+    if contraires == ["reference"]:
+        return "conditionnel (référence)"
     return "non concluant" if len(contraires) > 1 or "u*" in contraires or "rho" in contraires and "sansZ" in contraires else f"conditionnel ({', '.join(contraires)})"
 R = []
 for p in ("melenchon", "le_pen", "philippe"):

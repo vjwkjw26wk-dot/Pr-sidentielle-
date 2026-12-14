@@ -6,11 +6,13 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import g_commun as K
 import numpy as np, pandas as pd
 OUT = pathlib.Path(__file__).parent / "resultats"
-GROUPES = {"depenses_publiques": ("conso_publique", "autres_investissements", "fbcf_apu_pib_supplement", "emploi_additionnel", "autres_depenses_pib"),
-           "prestations": ("ajust_prestations",),
+# emploi_additionnel = seniors maintenus en emploi (M9, âge de la retraite) : rattaché à la population active (correction
+# du 14 déc. 2026 : la première version le classait par erreur dans les dépenses publiques)
+GROUPES = {"depenses_publiques": ("conso_publique", "autres_investissements", "fbcf_apu_pib_supplement", "autres_depenses_pib"),
+           "prestations_dont_pensions": ("ajust_prestations",),
            "prelevements": ("calage", "taux_cotisations", "taux_is", "marges_branche"),
            "salaires_cout_travail_ustar": ("chomage_structurel", "niveaux", "choc_salaire", "productivite"),
-           "population_active": ("population_active",)}
+           "population_active_et_emploi_seniors": ("population_active", "emploi_additionnel")}
 env, reg, eff = K.charger(); c = K.conf("A1"); v = K.variante_env(c); sauv = K.appliquer_spec(env, c)
 b = K.G.simuler(env, reg, effort_impose=eff, variante_env=v)["trajectoire"]
 A = pickle.load(open(OUT / "g01_A1.pkl", "rb"))

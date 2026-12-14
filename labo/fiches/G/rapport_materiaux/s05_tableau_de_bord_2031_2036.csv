@@ -1,0 +1,73 @@
+programme,annee,indicateur,central_A1,min,max,statut_final
+Mélenchon,2031,PIB réel (%),-0.50,-1.59,1.19,non concluant
+Mélenchon,2031,Emploi (milliers),-49.38,-216.30,200.42,non concluant
+Mélenchon,2031,Chômage (pt),-0.93,-1.61,-0.48,robuste
+Mélenchon,2031,Salaire réel (%),3.59,2.71,5.10,robuste
+Mélenchon,2031,Pouvoir d'achat RDB (%),1.42,0.89,2.22,robuste
+Mélenchon,2031,Consommation (%),1.10,0.51,2.00,robuste
+Mélenchon,2031,Investissement FBCF (%),10.63,10.06,11.49,robuste
+Mélenchon,2031,Recettes (pt PIB),2.14,1.99,2.23,robuste
+Mélenchon,2031,Dépenses (pt PIB),0.66,-0.54,1.45,conditionnel (fermeture Z)
+Mélenchon,2031,Solde (pt PIB),1.48,0.78,2.53,robuste
+Mélenchon,2031,Dette (pt PIB),-13.32,-17.41,-10.50,robuste en signe ; ampleur conditionnelle (référence)
+Mélenchon,2031,Prix à la consommation (%),3.47,2.88,4.37,robuste
+Mélenchon,2036,PIB réel (%),-3.05,-4.51,0.19,conditionnel (fermeture Z)
+Mélenchon,2036,Emploi (milliers),-666.77,-1007.03,17.03,conditionnel (fermeture Z)
+Mélenchon,2036,Chômage (pt),0.62,-1.24,1.57,non concluant
+Mélenchon,2036,Salaire réel (%),3.55,2.38,5.43,robuste
+Mélenchon,2036,Pouvoir d'achat RDB (%),0.64,-0.01,2.44,conditionnel (rho)
+Mélenchon,2036,Consommation (%),-0.56,-1.32,1.37,non concluant
+Mélenchon,2036,Investissement FBCF (%),8.87,8.15,10.76,robuste
+Mélenchon,2036,Recettes (pt PIB),2.20,1.99,2.29,robuste
+Mélenchon,2036,Dépenses (pt PIB),2.12,-1.12,3.38,conditionnel (fermeture Z)
+Mélenchon,2036,Solde (pt PIB),0.08,-1.12,3.11,non concluant
+Mélenchon,2036,Dette (pt PIB),-12.79,-31.77,-3.59,robuste en signe ; ampleur conditionnelle (référence)
+Mélenchon,2036,Prix à la consommation (%),3.97,3.22,5.13,robuste
+Le Pen,2031,PIB réel (%),-2.31,-2.38,-2.15,robuste
+Le Pen,2031,Emploi (milliers),-726.68,-737.01,-704.38,robuste
+Le Pen,2031,Chômage (pt),-0.31,-0.38,-0.31,robuste
+Le Pen,2031,Salaire réel (%),0.13,-0.00,0.14,non concluant
+Le Pen,2031,Pouvoir d'achat RDB (%),-0.84,-0.88,-0.82,robuste
+Le Pen,2031,Consommation (%),-0.88,-0.92,-0.80,robuste
+Le Pen,2031,Investissement FBCF (%),-0.53,-0.56,-0.49,robuste
+Le Pen,2031,Recettes (pt PIB),0.27,0.25,0.28,robuste
+Le Pen,2031,Dépenses (pt PIB),0.97,0.92,1.00,robuste
+Le Pen,2031,Solde (pt PIB),-0.70,-0.72,-0.65,robuste
+Le Pen,2031,Dette (pt PIB),5.14,5.03,5.28,robuste en signe ; ampleur conditionnelle (référence)
+Le Pen,2031,Prix à la consommation (%),-0.52,-0.66,-0.49,robuste
+Le Pen,2036,PIB réel (%),-3.37,-3.74,-2.75,robuste
+Le Pen,2036,Emploi (milliers),-1021.81,-1093.88,-912.92,robuste
+Le Pen,2036,Chômage (pt),-0.31,-0.59,-0.13,robuste
+Le Pen,2036,Salaire réel (%),0.39,0.23,0.65,robuste
+Le Pen,2036,Pouvoir d'achat RDB (%),-1.19,-1.38,-0.89,robuste
+Le Pen,2036,Consommation (%),-1.54,-1.70,-1.28,robuste
+Le Pen,2036,Investissement FBCF (%),-0.68,-0.88,-0.35,robuste
+Le Pen,2036,Recettes (pt PIB),0.41,0.35,0.44,robuste
+Le Pen,2036,Dépenses (pt PIB),1.81,1.33,2.10,robuste
+Le Pen,2036,Solde (pt PIB),-1.40,-1.67,-0.98,robuste
+Le Pen,2036,Dette (pt PIB),11.29,9.35,12.57,robuste en signe ; ampleur conditionnelle (référence)
+Le Pen,2036,Prix à la consommation (%),-0.41,-0.59,-0.27,robuste
+Philippe,2031,PIB réel (%),0.26,-0.53,0.78,non concluant
+Philippe,2031,Emploi (milliers),-574.07,-679.72,-496.44,robuste
+Philippe,2031,Chômage (pt),1.92,1.71,2.20,robuste
+Philippe,2031,Salaire réel (%),3.36,2.76,3.83,robuste
+Philippe,2031,Pouvoir d'achat RDB (%),0.01,-0.36,0.25,non concluant (≈ 0)
+Philippe,2031,Consommation (%),0.02,-0.38,0.32,non concluant (≈ 0)
+Philippe,2031,Investissement FBCF (%),0.60,0.19,0.87,robuste
+Philippe,2031,Recettes (pt PIB),-0.45,-0.51,-0.38,robuste
+Philippe,2031,Dépenses (pt PIB),-0.12,-0.47,0.42,non concluant
+Philippe,2031,Solde (pt PIB),-0.33,-0.80,-0.02,conditionnel (rho)
+Philippe,2031,Dette (pt PIB),1.65,0.42,3.49,robuste en signe ; ampleur conditionnelle (référence)
+Philippe,2031,Prix à la consommation (%),-0.06,-0.53,0.48,non concluant
+Philippe,2036,PIB réel (%),2.46,0.50,3.48,robuste
+Philippe,2036,Emploi (milliers),-107.18,-487.28,128.16,non concluant
+Philippe,2036,Chômage (pt),1.17,0.53,2.18,robuste
+Philippe,2036,Salaire réel (%),2.36,1.17,3.08,robuste
+Philippe,2036,Pouvoir d'achat RDB (%),0.41,-0.65,0.88,non concluant
+Philippe,2036,Consommation (%),1.08,-0.12,1.64,conditionnel (fermeture Z)
+Philippe,2036,Investissement FBCF (%),1.44,0.24,2.00,robuste
+Philippe,2036,Recettes (pt PIB),-0.69,-0.76,-0.55,robuste
+Philippe,2036,Dépenses (pt PIB),-1.25,-2.03,0.58,conditionnel (fermeture Z)
+Philippe,2036,Solde (pt PIB),0.56,-1.12,1.29,non concluant
+Philippe,2036,Dette (pt PIB),0.42,-4.61,10.80,non concluant
+Philippe,2036,Prix à la consommation (%),-1.32,-2.02,-0.73,robuste

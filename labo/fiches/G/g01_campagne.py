@@ -6,9 +6,12 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import g_commun as K
 import pandas as pd
 OUT = pathlib.Path(__file__).parent / "resultats"
-env, reg, eff = K.charger()
+CHG = {}
 for nom in sys.argv[1:]:
-    t0 = time.time(); c = K.conf(nom); v = K.variante_env(c); sauv = K.appliquer_spec(env, c)
+    t0 = time.time(); c = K.conf(nom)
+    if c["regime"] not in CHG:
+        CHG[c["regime"]] = K.charger(c["regime"])
+    env, reg, eff = CHG[c["regime"]]; v = K.variante_env(c); sauv = K.appliquer_spec(env, c)
     try:
         b = K.G.simuler(env, reg, effort_impose=eff, variante_env=v)["trajectoire"]
         TR = {"reference": b}; tb = K.table_annuelle(b); lignes = [tb.assign(programme="reference", type="niveau")]

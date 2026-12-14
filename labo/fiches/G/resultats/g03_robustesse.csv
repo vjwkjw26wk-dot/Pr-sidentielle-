@@ -46,17 +46,17 @@ melenchon,2046,Prix à la consommation (%),2.097,1.453,5.391,0.210,robuste
 melenchon,2046,Croissance réelle moyenne (pt/an),-0.146,-0.205,-0.061,-0.085,robuste
 le_pen,2031,PIB réel (%),-2.306,-2.379,-2.152,-9.933,robuste
 le_pen,2031,PIB nominal (%),-2.667,-2.730,-2.645,-11.800,robuste
-le_pen,2031,Emploi (milliers),-726.685,-730.261,-704.381,-2859.340,robuste
+le_pen,2031,Emploi (milliers),-726.685,-737.011,-704.381,-2859.340,robuste
 le_pen,2031,Chômage (pt),-0.313,-0.377,-0.308,4.077,robuste
 le_pen,2031,u* (pt),0.000,-0.218,0.000,0.000,non concluant (≈ 0)
 le_pen,2031,Salaire réel (%),0.127,-0.003,0.137,-2.523,non concluant
-le_pen,2031,Pouvoir d'achat RDB (%),-0.842,-0.871,-0.816,-9.414,robuste
+le_pen,2031,Pouvoir d'achat RDB (%),-0.842,-0.877,-0.816,-9.414,robuste
 le_pen,2031,Consommation (%),-0.881,-0.916,-0.798,-9.548,robuste
 le_pen,2031,Investissement FBCF (%),-0.531,-0.562,-0.488,-5.180,robuste
 le_pen,2031,Recettes (pt PIB),0.268,0.252,0.277,0.417,robuste
 le_pen,2031,Dépenses (pt PIB),0.970,0.915,0.998,-1.432,robuste
-le_pen,2031,Solde (pt PIB),-0.702,-0.720,-0.663,1.850,robuste
-le_pen,2031,Dette (pt PIB),5.141,5.063,5.275,10.704,robuste
+le_pen,2031,Solde (pt PIB),-0.702,-0.720,-0.647,1.850,robuste
+le_pen,2031,Dette (pt PIB),5.141,5.030,5.275,10.704,robuste
 le_pen,2031,Prix à la consommation (%),-0.520,-0.664,-0.489,-1.361,robuste
 le_pen,2031,Croissance réelle moyenne (pt/an),-0.461,-0.476,-0.430,-1.987,robuste
 le_pen,2036,PIB réel (%),-3.371,-3.742,-2.749,-12.156,robuste
@@ -80,9 +80,9 @@ le_pen,2046,Emploi (milliers),-1429.440,-1506.850,-1129.400,-622.631,robuste
 le_pen,2046,Chômage (pt),-0.314,-1.080,-0.123,-3.320,robuste
 le_pen,2046,u* (pt),0.000,-0.306,0.000,0.000,non concluant (≈ 0)
 le_pen,2046,Salaire réel (%),0.615,0.235,1.713,-0.730,robuste
-le_pen,2046,Pouvoir d'achat RDB (%),-1.831,-2.065,-1.024,-4.569,robuste
-le_pen,2046,Consommation (%),-2.283,-2.398,-1.895,-6.425,robuste
-le_pen,2046,Investissement FBCF (%),-1.167,-1.275,-0.610,0.903,robuste
+le_pen,2046,Pouvoir d'achat RDB (%),-1.831,-2.122,-1.024,-4.569,robuste
+le_pen,2046,Consommation (%),-2.283,-2.486,-1.895,-6.425,robuste
+le_pen,2046,Investissement FBCF (%),-1.167,-1.342,-0.610,0.903,robuste
 le_pen,2046,Recettes (pt PIB),0.545,0.428,0.569,0.399,robuste
 le_pen,2046,Dépenses (pt PIB),3.654,1.747,4.187,-6.773,robuste
 le_pen,2046,Solde (pt PIB),-3.109,-3.618,-1.319,7.172,robuste

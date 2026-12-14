@@ -104,23 +104,35 @@ Il n’y a pas de classement unique des programmes : l’ordre dépend de l’in
 au milieu des années 2030, parce que la référence dérive. Au-delà de 2032, la fermeture Z produit un **dépassement** : u − u\* devient négatif, et le PIB de Philippe en 2046 passe au-dessus de la lecture A. La lecture B n’est donc utilisée que comme **mesure de l’effort requis jusqu’en 2032**, pas comme trajectoire. Statut : non concluante au-delà de 2032.
 
 ## 4. Mécanismes : contributions par groupe de canaux (`resultats/g04_canaux_*.csv`)
-Chaque groupe est simulé seul ; l’interaction est l’écart entre le total et la somme des groupes. Dette en pts de PIB, 2036 (2046) :
+Chaque groupe est simulé seul ; l’interaction est l’écart entre le total et la somme des groupes.
+
+**Correction du 14 déc.** : `emploi_additionnel` (seniors maintenus en emploi, M9) avait d’abord été rangé par erreur dans les dépenses publiques. Il est rattaché à la population active.
+
+Dette en pts de PIB, 2036 (2046) :
 
 | Groupe | Mélenchon | Le Pen | Philippe |
 |---|---|---|---|
-| Dépenses publiques (consommation, investissement, emploi public) | −3,0 (−1,9) | +10,2 (+7,8) | −5,6 (−15,2) |
-| Prestations (retraites, transferts) | −0,6 (+1,3) | +2,5 (+10,2) | −3,7 (−10,6) |
+| Dépenses publiques (consommation, investissement, autres dépenses) | −10,0 (−9,3) | +1,0 (−3,0) | −2,0 (−7,8) |
+| Prestations, dont pensions | −0,6 (+1,3) | +2,5 (+10,2) | −3,7 (−10,6) |
 | Prélèvements (recettes, cotisations, IS, marges) | **−20,1 (−53,3)** | −2,5 (−5,4) | +10,7 (+24,8) |
-| Salaires, coût du travail, u\*, niveaux (dont TVA pour Le Pen) | −0,6 (+12,8) | +4,4 (+13,3) | −8,8 (−22,4) |
-| Population active (âge de la retraite, immigration, RSA, temps de travail) | −0,2 (+7,2) | +3,9 (**+27,7**) | −3,2 (−13,8) |
-| Interaction | +11,7 (+30,1) | −7,1 (−21,2) | +11,0 (+22,3) |
+| Salaires, coût et durée du travail, u\*, niveaux (dont TVA pour Le Pen) | −0,6 (+12,8) | +4,4 (+13,3) | −8,8 (−22,4) |
+| Population active et emploi des seniors (âge de la retraite, immigration, RSA) | +5,3 (+12,8) | **+11,5 (+35,9)** | −6,3 (−19,9) |
+| Interaction | +13,2 (+31,9) | −5,5 (−18,6) | +10,6 (+21,0) |
+
+Emploi en 2036, en milliers : principaux groupes (total) :
+
+| Programme | Principaux groupes | Total |
+|---|---|---|
+| Mélenchon | dépenses +464 ; population active et seniors −619 ; coût du travail −504 | −667 |
+| Le Pen | population active et seniors −841 ; dépenses −227 | −1 022 |
+| Philippe | population active et seniors +369 ; coût et durée du travail −236 ; dépenses −172 | −107 |
 
 Les mécanismes déterminants sont les suivants :
-- **Mélenchon** : les recettes nouvelles réduisent la dette. Le coût du travail (SMIC) et la retraite à 62 ans pèsent sur l’emploi. La boucle prix-salaires relève le PIB nominal.
-- **Le Pen** : la contraction de la population active (immigration, 62 ans) explique l’essentiel de la baisse du PIB (−3,5 % sur −3,4 % en 2036) et de l’emploi.
-- **Philippe** : la population active (65 ans, temps de travail) porte la hausse du PIB. La bascule impôts de production / aides coûte en recettes.
+- **Mélenchon** : les prélèvements nouveaux et la dynamique nominale des dépenses réduisent la dette. Le coût du travail (SMIC, cotisations) et la retraite à 62 ans pèsent sur l’emploi. L’emploi public et l’investissement le soutiennent.
+- **Le Pen** : la contraction de la population active (62 ans, immigration) explique la quasi-totalité de la baisse du PIB et de l’emploi, et l’essentiel de la hausse de la dette.
+- **Philippe** : la population active (65 ans) et la durée du travail soutiennent le PIB. Les 37 heures et la baisse de l’emploi public réduisent l’emploi à 5 ans. La bascule impôts de production / aides coûte en recettes.
 
-Les interactions sont fortes en 2046 (±20 à 30 pts) à cause de la boule de neige de la dette et de la fermeture : **on ne peut pas présenter une décomposition additive de la dette en 2046**.
+L’interaction atteint jusqu’à 13 pts en 2036 et 32 pts en 2046 (boule de neige, Zdev). **On ne peut pas présenter une décomposition additive de la dette** ; on en donne les ordres de grandeur en 2031-2036.
 
 ## 5. Audit
 1. **Identités comptables** : les résidus B8g et B9 sont nuls dans toutes les simulations (10 variantes). L’identité emplois-ressources n’est pas bouclée : le résidu explicite Z vaut 3,8 % du PIB en 2046 dans la référence. C’est un défaut connu, documenté (Z5, Z6).
