@@ -1692,3 +1692,11 @@
   titre: "u* des programmes : sans déplacement, Mélenchon −13 (au lieu de +33,5), Philippe −32 (au lieu de −15). Double compte SMIC (composition + WS) ; coin ≈ 2× OCDE (Bassanini-Duval 0,28/pt) ; H11 Philippe = hypothèse non publiée (+1,2) ; effets de participation (RSA, immigration) dans u*. Fourchettes : M +0,8 à +2,3 ; P −0,3 à +1,2 ; LP −0,3 à 0"
   statut: arbitrage_utilisateur
   date: 2026-12-14
+- id: Z5-01
+  titre: "Comptabilité de Z : K0 (ménages) crée désépargne et TVA fictives (épargne 8,9 %, +7 pts de dette de référence, +14 pts sur Mélenchon) ; K2 (résidu explicite + Zdev au solde extérieur) proposé ; K3 rejeté"
+  statut: arbitrage_utilisateur
+  date: 2026-12-14
+- id: Z5-02
+  titre: "Pente dette / u* = propriété de la fermeture : 18-22 pts/pt en 2046 (ρ 0,20), 12-15 (ρ 0,10), ≈ 0 sans fermeture ; 5-7 en 2036. ρ : demi-vie 4-7 ans pour ρ 0,10-0,35, compatible NAWRU ; non identifié, trois scénarios"
+  statut: diagnostiquee
+  date: 2026-12-14

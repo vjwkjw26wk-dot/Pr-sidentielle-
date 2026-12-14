@@ -380,3 +380,6 @@ reproductible.
 
 ## 14 déc. 2026 — Branche z4-identification : C1 formalisée (pAC1), formulations de Z, u* par mesure
 - Configuration pAC1 (ancrage automatique sur la référence de la variante) ; labo/ARCHITECTURE_C1.md ; z401-z403 ; dossier labo/fiches/Z4/DOSSIER_Z4_identification.md (matière du rapport ultérieur) ; non-régression p5 = 0.
+
+## 14 déc. 2026 — Z5 (branche z4-identification) : comptabilité de Z, bornes de u*, ρ, interactions
+- z501-z506, dossier labo/fiches/Z5/DOSSIER_Z5.md ; aucun changement du code du modèle ; non-régression p5 = 0.
